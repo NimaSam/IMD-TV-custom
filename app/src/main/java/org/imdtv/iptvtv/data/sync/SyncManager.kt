@@ -197,8 +197,12 @@ class SyncManager(
 
         private fun loop() {
             while (!socket.isClosed) {
-                try { socket.accept().use { handle(it) } } catch (e: IOException) { /* closed, or a client went away */ }
-                catch (e: Exception) { Log.w(TAG, "Sync request failed", e) }
+                val c = try { socket.accept() } catch (e: IOException) { continue /* closed */ }
+                // A thread each: a history merge waiting on a guide import's write held up every hello and pull (1.3.0).
+                Thread({
+                    try { c.use { handle(it) } } catch (e: IOException) { /* a client went away */ }
+                    catch (e: Exception) { Log.w(TAG, "Sync request failed", e) }
+                }, "sync-request").apply { isDaemon = true }.start()
             }
         }
 
