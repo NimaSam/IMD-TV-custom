@@ -166,11 +166,22 @@ class EpgMatcher(
         if (shown.isEmpty()) return { rows -> rows.mapTo(HashSet()) { it.first } } // channels not loaded yet: keep everything
         // Also the names their guides have for them, as [rematch] looks pictures up by those too.
         val keys = (shown.map { it.name } + db.epgDao().linkedGuideNames(providerId)).distinct().map { NameKeys(it, normaliser) }
-        val direct = shown.mapNotNullTo(HashSet()) { it.tvgId?.takeIf(String::isNotBlank) } + db.epgDao().links(providerId).filter { it.manual }.map { it.xmltvId }
+        val links = db.epgDao().links(providerId)
+        val direct = shown.mapNotNullTo(HashSet()) { it.tvgId?.takeIf(String::isNotBlank) } + links.filter { it.manual }.map { it.xmltvId }
+        // What the last match linked shown channels to (borrowed and fill links too): matching sees every guide channel, so a
+        // link it made that the names below miss lost its titles (1.3, 22 Dec: 118 channels with a guide, 150+ on 1.2.1).
+        val shownIds = shown.mapTo(HashSet()) { it.id }
+        val linked = links.filter { it.channelId in shownIds }.flatMapTo(HashSet()) { listOfNotNull(it.xmltvId, it.fillXmltvId) }
         return { rows ->
             val index = indexOf(0, rows, normaliser)
             rows.mapTo(HashSet()) { it.first }.filterTo(HashSet()) { it in direct }.also { out ->
                 for (k in keys) { (nameId(k, index) ?: k.compact?.let { index.near.find(it) })?.let(out::add); out += shortIds(k, index) }
+                val missed = rows.filter { it.first in linked && it.first !in out }.distinctBy { it.first }
+                if (missed.isNotEmpty()) {
+                    missed.mapTo(out) { it.first }
+                    runCatching { android.util.Log.i(EpgImporter.TAG, "guide filter: ${missed.size} linked channels kept that names missed, e.g. " +
+                        missed.take(8).joinToString { "${it.first} (${it.second})" }) }
+                }
             }
         }
     }

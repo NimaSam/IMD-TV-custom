@@ -328,4 +328,16 @@ class EpgMatcherTest {
         assertEquals(EpgLinkEntity(c, own, "cricket.own", manual = false, fillSourceId = open, fillXmltvId = "Sky.Sports.Cricket.uk"), link(c))
         assertEquals(setOf("Sky.Sports.Cricket.uk"), m.wanted(p)(listOf("Sky.Sports.Cricket.uk" to "Sky Sports Cricket", "rai1.it" to "Rai 1"))) // and the import keeps its programmes
     }
+
+    /** 1.3 dropped the titles of channels the match linked but the import's name filter missed (22 Dec: 118 of 150+). */
+    @Test
+    fun importKeepsWhatShownChannelsAreLinkedTo() = runTest {
+        val own = source(0)
+        val shown = channel("1", "Mystery Channel")
+        val hidden = channel("2", "Other Thing")
+        db.channelDao().upsert(listOf(db.channelDao().byProvider(p).single { it.id == hidden }.copy(hidden = true)))
+        db.epgDao().upsertLinks(listOf(EpgLinkEntity(shown, own, "x.uk", manual = false), EpgLinkEntity(hidden, own, "y.uk", manual = false)))
+        val keep = EpgMatcher(db).wanted(p)(listOf("x.uk" to "Totally Different", "y.uk" to "Also Different"))
+        assertEquals(setOf("x.uk"), keep) // the shown channel's link; not the hidden one's
+    }
 }
