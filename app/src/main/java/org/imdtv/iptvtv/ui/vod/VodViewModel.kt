@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.vod
 
+import org.imdtv.iptvtv.data.repo.inPlaylistOrder
 import org.imdtv.iptvtv.data.db.login
 import org.imdtv.iptvtv.R
 
@@ -112,8 +113,12 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     private val c = (app as IptvApp).container
     val player get() = c.playerManager
 
-    private val provider: StateFlow<ProviderEntity?> = c.providerRepository.activeProviderId
-        .flatMapLatest { id -> id?.let { c.db.providerDao().observe(it) } ?: flowOf(null) } // an edit applies at once
+    val kind = MutableStateFlow(Kind.MOVIE)
+    /** The playlist in use; one with this tab's kind switched off gives way to the first that has it (#251: Live and films from two playlists). */
+    private val provider: StateFlow<ProviderEntity?> = combine(c.providerRepository.activeProviderId, kind, c.db.providerDao().observeAll(), c.settings.settings.map { it.playlistOrder }.distinctUntilChanged()) { id, k, all, order ->
+        val active = all.find { it.id == id }
+        active?.takeIf { it.loads(k) } ?: all.inPlaylistOrder(order).firstOrNull { it.enabled && it.loads(k) } ?: active
+    }.distinctUntilChanged() // an edit applies at once
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     // One source per provider row: Xtream checks credentials once per instance; an edited row gets a new one.
@@ -123,7 +128,6 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
 
     /** The playlist in use: the rail's section header for its categories. */
     val activeProvider: StateFlow<ProviderEntity?> get() = provider
-    val kind = MutableStateFlow(Kind.MOVIE)
     // Rows key on the id only: the provider row also changes on every sync and name clean-up edit.
     private val providerId = provider.filterNotNull().map { it.id }.distinctUntilChanged()
 
@@ -204,7 +208,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
 
     /** The rail's sections for the other playlists (this tab's kind on), and which are opened (this session only). */
     val otherPlaylists: StateFlow<List<org.imdtv.iptvtv.data.repo.OtherPlaylist>> =
-        org.imdtv.iptvtv.data.repo.otherPlaylists(c.db, c.providerRepository.activeProviderId, kind, c.settings.settings.map { it.playlistOrder }.distinctUntilChanged())
+        org.imdtv.iptvtv.data.repo.otherPlaylists(c.db, provider.map { it?.id }.distinctUntilChanged(), kind, c.settings.settings.map { it.playlistOrder }.distinctUntilChanged())
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList()) // only while a rail shows: counts re-run on every sync write
     val expandedPlaylists = MutableStateFlow<Set<Long>>(emptySet())
     private var pendingGrid: CategoryEntity? = null
@@ -214,12 +218,12 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private var serverGrid: Long? = null // the media-server grid openOther opened, kept when the rail's categories change
     /**
-     * OK on another playlist's category. A media server's grid opens right here: switching to it made it the active
+     * OK on another playlist's category. A media server's grid (or that of a playlist with Live TV off, #251) opens right here: switching to it made it the active
      * playlist, which emptied Live TV and moved the open-source guide sync onto it (Reddit / Thomson report, 0.7.0).
      * True = the caller switches to that playlist (IPTV playlists, as before).
      */
     fun openOther(cat: CategoryEntity): Boolean {
-        if (otherPlaylists.value.find { it.provider.id == cat.providerId }?.provider?.type?.mediaServer != true) {
+        if (otherPlaylists.value.find { it.provider.id == cat.providerId }?.provider?.let { it.type.mediaServer || !it.loads(Kind.LIVE) } != true) {
             openAfterSwitch(cat); return true
         }
         serverGrid = cat.id; gridCategory.value = cat; focused.value = null

@@ -289,7 +289,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     /** On: show only the TV's language (and categories with none detected); new categories at sync follow it. Off: show all. */
     fun setMatchTvLanguage(on: Boolean) = launchFor { p ->
         c.settings.update { it.copy(matchTvLanguage = on) }
-        categoryRepo.matchLanguage(p, if (on) tvLanguage else null)
+        // #278: every playlist, as updates already do; only the one in use changed.
+        c.db.providerDao().ids().forEach { categoryRepo.matchLanguage(it, tvLanguage, on, keepHidden = it != p) }
     }
 
     fun setCountriesShown(countries: List<String?>, shown: Boolean) = launchFor { p ->

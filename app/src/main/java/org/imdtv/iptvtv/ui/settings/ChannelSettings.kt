@@ -491,6 +491,8 @@ private fun LanguagesPage(vm: SettingsViewModel, first: FocusRequester) {
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         SwitchRow(stringResource(R.string.set_a_match_tv_language), stringResource(R.string.set_a_match_tv_language_expl, vm.tvLanguage),
             s.matchTvLanguage, Modifier.focusRequester(first).padding(bottom = 12.dp)) { vm.setMatchTvLanguage(it) }
+        // #278: categories shown by hand since: the switch, already on, had nothing to do.
+        if (s.matchTvLanguage) SettingRow(stringResource(R.string.set_a_match_again), stringResource(R.string.set_a_match_again_expl, vm.tvLanguage), null, Modifier.padding(bottom = 12.dp)) { vm.setMatchTvLanguage(true) }
         if (langs.isEmpty()) Text(stringResource(R.string.set_a_no_categories), fontSize = 15.sp, color = LocalTheme.current.colors.muted)
         langs.forEach { l ->
             val shown = l.countries.count { it.shown }
