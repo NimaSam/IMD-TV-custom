@@ -71,6 +71,8 @@ fun AppearanceAppRows(vm: SettingsViewModel, first: FocusRequester, openers: Map
                 }
             }
         }
+    }
+    if (s.colourable() || s.theme == ThemeId.CELESTIAL_Q) {
         ChoiceRow(stringResource(R.string.set_a_theme_mode), stringResource(R.string.set_a_theme_mode_expl), listOf(false, true), s.themeDark, { if (it) stringResource(R.string.set_a_mode_dark) else stringResource(R.string.set_a_mode_light) }, default = AppSettings().themeDark, onPick = { d -> vm.update { it.copy(themeDark = d) } })
     }
     SettingsHeading(R.string.set_h_menu_top_bar)

@@ -76,6 +76,9 @@ class TmdbRefused(val status: TmdbStatus) : Exception(status.name)
 
 data class TmdbMatch(val score: Double?, val id: Long?, val genres: List<Int> = emptyList(), val popularity: Double = 0.0)
 
+/** One episode as TMDB has it (Discord, 25 Dec); [score] null = too few votes. */
+data class TmdbEpisode(val plot: String?, val still: String?, val score: Double?, val aired: String?)
+
 class TmdbClient(private val http: OkHttpClient, private val base: HttpUrl = "https://api.themoviedb.org/".toHttpUrl()) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -90,6 +93,19 @@ class TmdbClient(private val http: OkHttpClient, private val base: HttpUrl = "ht
         val avg = first["vote_average"]?.jsonPrimitive?.doubleOrNull
         return TmdbMatch(avg?.takeIf { votes >= MIN_VOTES }?.let { Math.round(it * 10) / 10.0 }, first["id"]?.jsonPrimitive?.longOrNull,
             genreIds(first), first["popularity"]?.jsonPrimitive?.doubleOrNull ?: 0.0)
+    }
+
+    /** [season]'s episodes by number, texts in [language] (ISO 639-1; TMDB leaves out what it has no translation of). */
+    suspend fun season(key: String, seriesId: Long, season: Int, language: String): Map<Int, TmdbEpisode> {
+        val url = base.newBuilder().addPathSegments("3/tv/$seriesId/season/$season").addQueryParameter("language", language).build()
+        return json.parseToJsonElement(get(key, url)).jsonObject["episodes"]?.jsonArray.orEmpty().mapNotNull { e ->
+            val o = e.jsonObject
+            fun text(k: String) = o[k]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+            val n = o["episode_number"]?.jsonPrimitive?.longOrNull?.toInt() ?: return@mapNotNull null
+            val voted = (o["vote_count"]?.jsonPrimitive?.longOrNull ?: 0) >= MIN_VOTES
+            n to TmdbEpisode(text("overview"), text("still_path")?.let { "https://image.tmdb.org/t/p/w500$it" },
+                o["vote_average"]?.jsonPrimitive?.doubleOrNull?.takeIf { voted }?.let { Math.round(it * 10) / 10.0 }, text("air_date"))
+        }.toMap()
     }
 
     /** Genre id → name in [language] (ISO 639-1). */
@@ -184,6 +200,13 @@ class TmdbRatings(private val client: TmdbClient, private val dao: TmdbDao,
                     android.util.Log.i("IptvTmdb", "No TMDB score: ${it.javaClass.simpleName}") }
                 .getOrNull()?.score
         }
+    }
+
+    /** [season] of the series called [name], by the match its score came from; empty when TMDB has none or can't be asked. */
+    suspend fun season(key: String, name: String, year: Int?, season: Int, language: String): Map<Int, TmdbEpisode> {
+        score(key, true, name, year)
+        val id = tmdbKey(true, name, year)?.let { dao.get(it) }?.tmdbId ?: return emptyMap()
+        return runCatching { client.season(key, id, season, language) }.getOrDefault(emptyMap())
     }
 
     companion object {

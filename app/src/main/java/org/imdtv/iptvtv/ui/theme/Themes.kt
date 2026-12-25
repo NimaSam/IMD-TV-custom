@@ -51,6 +51,11 @@ fun colorsOf(id: ThemeId, colour: ThemeColour = ThemeColour.DEFAULT, dark: Boole
             val (d, m) = (if (colour == ThemeColour.DEFAULT) listOf(0xFF0B2A5A, 0xFF0E5C8C) else colour.glass.take(2)).map { themeStop(it, dark) }
             base.copy(bg = listOf(d, m), panel = d.copy(alpha = .94f), onFocus = d, vodBg = d)
         }
+        // Dark only (Discord, 23 Dec): its colours are its own. The rows are drawn at 35% alpha, so they keep more of their blue.
+        ThemeId.CELESTIAL_Q -> {
+            fun dim(c: Color, pull: Float = DARK_PULL) = if (dark) lerp(c, Color.Black, pull) else c
+            base.copy(bg = base.bg.map { dim(it) }, panel = dim(base.panel), cellDim = dim(base.cellDim, .4f), onFocus = dim(base.onFocus, .5f), vodBg = dim(base.vodBg), vodCard = dim(base.vodCard, .6f))
+        }
         else -> base
     }
 }

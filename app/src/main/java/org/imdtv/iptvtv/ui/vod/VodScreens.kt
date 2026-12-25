@@ -596,6 +596,8 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
             val next = nextEpisode(eps, seriesRows)
             val sel = season ?: next?.episode?.season ?: seasons.firstOrNull()
             var menuFor by remember(item.id) { mutableStateOf<Episode?>(null) }
+            LaunchedEffect(item.id, sel) { sel?.let { delay(300); vm.loadTmdbSeason(item, it) } } // not for every season passed on the way
+            val tmdbEps = vm.tmdbEpisodes.collectAsState().value[item.id to (sel ?: -1)].orEmpty()
             Column(Modifier.padding(start = 50.dp, top = 55.dp).width(430.dp)) {
                 Hero(item, d, Modifier, extra = seasons.size.takeIf { it > 0 }?.let { androidx.compose.ui.res.pluralStringResource(R.plurals.vod_seasons, it, it) }, resolution = resolution, tmdb = tmdb)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 16.dp).wrapContentWidth(Alignment.Start, unbounded = true)) { // four buttons may run past the column
@@ -634,6 +636,7 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(13.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(end = 50.dp)) {
                     items(eps.filter { it.season == sel }, key = { it.remoteId }) { ep ->
                         val r = seriesRows.find { it.episode == ep.remoteId }
+                        val t = tmdbEps[ep.number]
                         FocusBox(onClick = { onPlay(ep.streamUrl, episodeTitle(ep), ep.remoteId, resumeAt(r)) },
                             modifier = Modifier.width(216.dp).onLongOk { menuFor = ep }) { f ->
                             Column {
@@ -642,7 +645,7 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
                                         .border(2.dp, if (f) Color.White else Color.Transparent, RoundedCornerShape(8.dp)).padding(3.dp)
                                         .size(210.dp, 118.dp).clip(RoundedCornerShape(6.dp)).background(LocalTheme.current.colors.vodCard),
                                 ) {
-                                    (ep.thumb ?: d?.backdrop)?.let { AsyncImage(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+                                    (ep.thumb ?: t?.still ?: d?.backdrop)?.let { AsyncImage(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                                     Chip(stringResource(R.string.vod_episode_short, ep.number), Modifier.align(Alignment.BottomStart))
                                     ep.durationSecs?.takeIf { it > 0 }?.let { Chip(duration(it * 1000L), Modifier.align(Alignment.BottomEnd)) }
                                     if (r != null && !r.completed && r.durationMs > 0) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp).background(Color(0x66FFFFFF))) {
@@ -652,7 +655,14 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
                                 }
                                 Text(ep.title, fontSize = 12.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1,
                                     overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp, bottom = 3.dp))
-                                ep.plot?.let { Text(it, fontSize = 9.5.sp, lineHeight = 13.sp, color = LocalTheme.current.colors.muted, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                                val muted = LocalTheme.current.colors.muted
+                                // Discord, 25 Dec: TMDB's score and first showing, and its description where the playlist has none.
+                                listOfNotNull(t?.score?.let { "★ %.1f".format(it) }, t?.aired?.let(::airDate)).takeIf { it.isNotEmpty() }?.let {
+                                    Text(it.joinToString(" · "), fontSize = 9.5.sp, color = muted, maxLines = 1) }
+                                (ep.plot?.takeIf { it.isNotBlank() } ?: t?.plot)?.let {
+                                    if (f) org.imdtv.iptvtv.ui.ScrollingText(it, maxLines = 2, fontSize = 9.5.sp, lineHeight = 13.sp, color = muted)
+                                    else Text(it, fontSize = 9.5.sp, lineHeight = 13.sp, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                }
                             }
                         }
                     }
@@ -674,6 +684,10 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
         }
     }
 }
+
+/** TMDB's "2021-03-12" as the TV writes dates; null when it isn't one. */
+private fun airDate(iso: String): String? = runCatching {
+    java.time.LocalDate.parse(iso).format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)) }.getOrNull()
 
 private class SourcePick(val title: String, val episode: String, val startMs: Long, val links: List<Pair<String, String>>)
 

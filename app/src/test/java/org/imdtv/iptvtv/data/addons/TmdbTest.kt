@@ -53,6 +53,17 @@ class TmdbTest {
         assertEquals("Bearer eyJhbGciOi.x.y", r.getHeader("Authorization"))
     }
 
+    @Test fun seasonGivesEpisodesByNumber() = runTest {
+        server.enqueue(found(8.0, 100))
+        server.enqueue(MockResponse().setBody("""{"episodes":[{"episode_number":1,"overview":"It starts.","still_path":"/a.jpg","vote_average":8.14,"vote_count":50,"air_date":"2022-02-18"},
+            {"episode_number":2,"overview":"","still_path":null,"vote_average":9.0,"vote_count":2,"air_date":null}]}"""))
+        val eps = ratings.season("k", "Severance", 2022, 1, "de")
+        server.takeRequest()
+        assertEquals("/3/tv/603/season/1", server.takeRequest().requestUrl!!.encodedPath)
+        assertEquals(TmdbEpisode("It starts.", "https://image.tmdb.org/t/p/w500/a.jpg", 8.1, "2022-02-18"), eps[1])
+        assertEquals(TmdbEpisode(null, null, null, null), eps[2])
+    }
+
     @Test fun fewerThanTenVotesGivesNoScore() = runTest {
         server.enqueue(found(9.9, 9))
         assertNull(ratings.score("k", false, "Tiny Film", null))

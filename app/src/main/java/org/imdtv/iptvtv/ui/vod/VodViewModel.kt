@@ -269,6 +269,19 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     /** Add-ons › TMDB: scores by [detailKey], looked up when a detail page opens. */
     val tmdb = MutableStateFlow<Map<Pair<Kind, Long>, Double>>(emptyMap())
 
+    /** Add-ons › TMDB: a series' episodes by (series, season), then number. */
+    val tmdbEpisodes = MutableStateFlow<Map<Pair<Long, Int>, Map<Int, org.imdtv.iptvtv.data.addons.TmdbEpisode>>>(emptyMap())
+
+    fun loadTmdbSeason(item: VodItem, season: Int) {
+        if (tmdbEpisodes.value[item.id to season].orEmpty().isNotEmpty()) return
+        viewModelScope.launch {
+            val s = c.settings.settings.first()
+            if (!s.tmdbOn) return@launch
+            val eps = c.tmdb.season(s.tmdbKey, item.name, item.year, season, java.util.Locale.getDefault().language)
+            tmdbEpisodes.value += (item.id to season) to eps
+        }
+    }
+
     fun loadTmdb(item: VodItem) {
         if (tmdb.value.containsKey(item.detailKey)) return
         viewModelScope.launch {
