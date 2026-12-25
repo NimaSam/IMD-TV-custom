@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
             hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
         } }
         CatalogueSyncWorker.runOnLaunch(this)
-        lifecycleScope.launch { (application as IptvApp).container.updater.checkWhatsNew() }
+        lifecycleScope.launch { (application as IptvApp).container.run { if (settings.settings.first().whatsNewOn) updater.checkWhatsNew() } }
         // Audio decoder (spec §4.4): the player rebuilds when idle, else from the next stream.
         lifecycleScope.launch {
             (application as IptvApp).container.settings.settings.map { it.audioDecoder }.distinctUntilChanged()
@@ -171,6 +171,7 @@ class MainActivity : ComponentActivity() {
                 org.imdtv.iptvtv.ui.LocalShowNumbers provides app.settings.collectAsState().value.showChannelNumbers,
                 org.imdtv.iptvtv.ui.LocalRailHoldJump provides app.settings.collectAsState().value.railHoldJump,
                 org.imdtv.iptvtv.ui.LocalShowCategoryCounts provides app.settings.collectAsState().value.showCategoryCounts,
+                org.imdtv.iptvtv.ui.LocalPlayerTags provides app.settings.collectAsState().value.playerTags,
                 org.imdtv.iptvtv.ui.LocalArrowsSkip provides app.settings.collectAsState().value.arrowsSkip,
                 org.imdtv.iptvtv.ui.LocalShowNavHints provides app.settings.collectAsState().value.showNavHints,
                 org.imdtv.iptvtv.ui.LocalRailHoldSides provides app.settings.collectAsState().value.let { it.railHoldJump && it.railHoldSides },

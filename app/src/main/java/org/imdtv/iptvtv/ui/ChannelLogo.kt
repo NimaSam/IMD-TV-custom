@@ -32,6 +32,8 @@ val LocalShowNumbers = androidx.compose.runtime.staticCompositionLocalOf { true 
 val LocalRailHoldJump = androidx.compose.runtime.staticCompositionLocalOf { true }
 /** #203: the channel count beside each category name. */
 val LocalShowCategoryCounts = androidx.compose.runtime.staticCompositionLocalOf { true }
+/** The resolution, frame rate and sound tags in the player. */
+val LocalPlayerTags = androidx.compose.runtime.staticCompositionLocalOf { true }
 /** Settings › Remote: Left/Right skip in films and catch-up while the controls are hidden. */
 val LocalArrowsSkip = androidx.compose.runtime.staticCompositionLocalOf { true }
 /** #188: the hold-key hint texts in the guides and category lists. */

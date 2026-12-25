@@ -386,7 +386,7 @@ private fun GlassVodInfo(player: PlayerManager, title: String, meta: String, sho
             Text(title, fontSize = 26.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = Color.White, maxLines = 1)
             if (meta.isNotEmpty()) Text(meta, fontSize = 13.sp, color = Color.White.copy(alpha = .8f), modifier = Modifier.padding(top = 4.dp))
             androidx.compose.foundation.layout.Row(Modifier.padding(top = 6.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-                org.imdtv.iptvtv.player.badges(formats).forEach { b ->
+                if (LocalPlayerTags.current) org.imdtv.iptvtv.player.badges(formats).forEach { b ->
                     Text(b, fontSize = 10.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = Color.White,
                         modifier = Modifier.border(1.dp, Color(0xB3FFFFFF), RoundedCornerShape(3.dp)).padding(horizontal = 5.dp, vertical = 1.dp))
                 }

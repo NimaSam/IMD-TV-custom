@@ -112,8 +112,8 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     private val autoGenres: kotlinx.coroutines.flow.Flow<List<RailItem>?> = combine(providerId, c.settings.settings.map { it.autoGuideCountry.takeIf { _ -> it.autoGuide } }.distinctUntilChanged(), ::Pair)
         .flatMapLatest { (p, country) -> if (country == null) flowOf(null) else railRepo.autoGuide(p, country) }
 
-    val rail: StateFlow<List<RailItem>?> = combine(globalGroupsOf(providerId).flatMapLatest { (p, g) -> railRepo.rail(p, g) }, autoGenres, c.settings.settings.map { listOf(it.showRecent, it.catchUpOn, it.categoriesAz, it.genreGroups, it.showCatchUpCategory || it.theme == org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q) }.distinctUntilChanged()) { r, auto, (recent, catchUp, az, genres, catchUpEntry) ->
-        r.filter { (recent || it.entry != RailEntry.Recent) && (catchUp && catchUpEntry || it.entry != RailEntry.CatchUp) }
+    val rail: StateFlow<List<RailItem>?> = combine(globalGroupsOf(providerId).flatMapLatest { (p, g) -> railRepo.rail(p, g, all = true) }, autoGenres, c.settings.settings.map { listOf(it.showRecent, it.catchUpOn, it.categoriesAz, it.genreGroups, it.showCatchUpCategory || it.theme == org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q, it.allChannels) }.distinctUntilChanged()) { r, auto, on -> val (recent, catchUp, az, genres, catchUpEntry) = on
+        r.filter { (recent || it.entry != RailEntry.Recent) && (on[5] || it.entry != RailEntry.All) && (catchUp && catchUpEntry || it.entry != RailEntry.CatchUp) }
             .let { if (az) org.imdtv.iptvtv.data.repo.providerCategoriesAz(it) else it }
             .let { if (auto != null) org.imdtv.iptvtv.data.repo.withAutoGenres(it, auto) else if (genres) org.imdtv.iptvtv.data.repo.withGenres(it) else it }
     }
@@ -164,9 +164,11 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         .distinctUntilChangedBy { (p, e, by) -> Triple(p, e?.key, by) }
         .flatMapLatest { (p, e, by) ->
             if (e == null) flowOf(null to emptyList())
-            else combine(railRepo.channels(p, e), hideHeaders, strip, mergedArchive) { list, hide, s, days ->
+            else combine(railRepo.channels(p, e), hideHeaders, strip, mergedArchive, c.settings.settings.map { it.numberPerCategory }.distinctUntilChanged()) { list, hide, s, days, renumber ->
                 e.key to ChannelSort.sorted(if (hide) list.filterNot { isHeaderChannel(it.name) } else list, by, s)
                     .let { l -> if (days.isEmpty()) l else l.map { ch -> days[ch.id]?.let { ch.copy(archiveDays = it) } ?: ch } }
+                    // Shown only, never saved: Change number is hidden meanwhile.
+                    .let { l -> if (renumber) l.mapIndexed { i, ch -> ch.copy(customNumber = i + 1) } else l }
             }
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null to emptyList())
@@ -313,7 +315,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
                     ?: entries.firstOrNull { it.key == entry.value?.key }
                     ?: entries.firstOrNull { it.key == saved }
                     ?: entries.firstOrNull { it is RailEntry.Provider && it.category.id == playing?.categoryId }
-                    ?: entries.firstOrNull { it != RailEntry.CatchUp } ?: entries.firstOrNull() // the guide still opens on a category, not on Catch-up
+                    ?: entries.firstOrNull { it != RailEntry.CatchUp && it != RailEntry.All } ?: entries.firstOrNull() // the guide still opens on a category, not on Catch-up
             }
         }
     }
@@ -656,6 +658,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Displayed number [n] (custom first) among the active playlist's visible channels; the selected list wins, else any category. */
     suspend fun channelByNumber(n: Int): ChannelEntity? {
+        if (settings.value.numberPerCategory) return channels.value.getOrNull(n - 1)
         val found = c.db.channelDao().byNumber(provider.value?.id ?: return null, n)
         val here = channels.value.mapTo(HashSet()) { it.id }
         return found.firstOrNull { it.id in here } ?: found.firstOrNull()
@@ -1016,7 +1019,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
                     val all = c.db.channelDao().allByCategory(at.category.id)
                     CategoryRepository(c.db).moveChannel(at.category.id, ch.id, all.indexOfFirst { it.id == target.id } - all.indexOfFirst { it.id == ch.id })
                 }
-                RailEntry.Recent, RailEntry.CatchUp, is RailEntry.Genres -> Unit
+                RailEntry.Recent, RailEntry.CatchUp, RailEntry.All, is RailEntry.Genres -> Unit
             }
         } }
     }

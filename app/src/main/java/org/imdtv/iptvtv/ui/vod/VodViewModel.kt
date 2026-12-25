@@ -203,6 +203,8 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         .mapLatest { favs -> items(kind.value, favs.map(FavouriteEntity::itemId)) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    val settings: StateFlow<org.imdtv.iptvtv.data.settings.AppSettings> = c.settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, org.imdtv.iptvtv.data.settings.AppSettings())
+
     /** Category shown as a full poster grid (picked from the rail); null = home rows. */
     val gridCategory = MutableStateFlow<CategoryEntity?>(null)
 
@@ -352,6 +354,16 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     /** This movie's progress row, or one of this series' episodes ([episode] = its remoteId). */
     fun progressOf(item: VodItem, episode: String = ""): ProgressEntity? =
         progress.value.find { it.kind == item.kind && it.itemId == item.id && it.episode == episode }
+
+    /** Takes [item] out of Continue watching: forgets where it (a series: every episode of it) was left; a media server is told too, or it came back from there. */
+    // shortcut: a box synced with this one that also played it brings it back; carry removals in the sync if people report it.
+    fun removeFromContinue(item: VodItem) {
+        val rows = progress.value.filter { it.kind == item.kind && it.itemId == item.id }
+        viewModelScope.launch {
+            c.db.progressDao().deleteForItems(item.providerId, item.kind, listOf(item.id))
+            rows.filter { !it.completed }.forEach { c.providerRepository.reportProgress(it.copy(positionMs = 0)) }
+        }
+    }
 
     /** Mark watched (Play then starts over) or unwatched (forgets the position too). */
     fun setWatched(item: VodItem, watched: Boolean, episode: String = "") {

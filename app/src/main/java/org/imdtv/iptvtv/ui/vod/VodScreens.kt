@@ -232,23 +232,30 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
                 val gap = if (twoRows) 8.dp else 18.dp
                 val density = androidx.compose.ui.platform.LocalDensity.current
                 val rowSpec = remember(density) { with(density) { rowToTop((ROW_TITLE + 12.dp).toPx()) } }
+                val settings by vm.settings.collectAsState()
+                var drop by remember { mutableStateOf<VodItem?>(null) }
+                drop?.let { ContinueMenu(vm, it) { drop = null } }
+                val catRow: @Composable (RailCategory, Boolean) -> Unit = { rc, leads ->
+                    val cont = rc.category.id == VodViewModel.CONTINUE_ID
+                    val items by if (cont) vm.continueWatching.collectAsState()
+                        else produceState<List<VodItem>?>(null, rc) { value = vm.inCategory(rc.category.id, ROW_SHOWN + 1) }
+                    val rows by vm.progress.collectAsState()
+                    PosterRow(rc.category.name.ifEmpty { stringResource(R.string.vod_uncategorised) }, items, firstItem.takeIf { back == null && leads }, vm, onOpen, openRail, claim,
+                        progress = { if (cont) progressFraction(it, rows) else null }, poster = poster, gap = gap, sideways = sideways,
+                        back = back?.takeIf { it.row == rc.category.id }?.index?.let { it to firstItem }, onOpened = { opened(rc.category.id, it, rows = true) },
+                        onMore = { vm.gridCategory.value = rc.category }, wide = cont && settings.continueWide, onLong = if (cont) ({ drop = it }) else null)
+                }
                 BoxWithConstraints(Modifier.fillMaxSize()) { androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides rowSpec) {
                 LazyColumn(Modifier.fillMaxSize(), state = rowsState, contentPadding = androidx.compose.foundation.layout.PaddingValues(
                     bottom = (maxHeight - rowHeight(poster, gap)).coerceAtLeast(0.dp))) {
+                    // #247: Continue watching (the categories' first) above Favourites.
+                    val lead = if (settings.continueFirst && favs.isNotEmpty() && cats.firstOrNull()?.category?.id == VodViewModel.CONTINUE_ID) 1 else 0
+                    if (lead == 1) item(key = VodViewModel.CONTINUE_ID) { catRow(cats[0], true) }
                     if (favs.isNotEmpty()) item(key = "fav") {
-                        PosterRow(stringResource(R.string.vod_favourites_row), favs, firstItem.takeIf { back == null }, vm, onOpen, openRail, claim, poster = poster, gap = gap, sideways = sideways,
+                        PosterRow(stringResource(R.string.vod_favourites_row), favs, firstItem.takeIf { back == null && lead == 0 }, vm, onOpen, openRail, claim, poster = poster, gap = gap, sideways = sideways,
                             back = back?.takeIf { it.row == "fav" }?.index?.let { it to firstItem }, onOpened = { opened("fav", it, rows = true) })
                     }
-                    itemsIndexed(cats, key = { _, c -> c.category.id }) { i, rc ->
-                        val cont = rc.category.id == VodViewModel.CONTINUE_ID
-                        val items by if (cont) vm.continueWatching.collectAsState()
-                            else produceState<List<VodItem>?>(null, rc) { value = vm.inCategory(rc.category.id, ROW_SHOWN + 1) }
-                        val rows by vm.progress.collectAsState()
-                        PosterRow(rc.category.name.ifEmpty { stringResource(R.string.vod_uncategorised) }, items, firstItem.takeIf { back == null && i == 0 && favs.isEmpty() }, vm, onOpen, openRail, claim,
-                            progress = { if (cont) progressFraction(it, rows) else null }, poster = poster, gap = gap, sideways = sideways,
-                            back = back?.takeIf { it.row == rc.category.id }?.index?.let { it to firstItem }, onOpened = { opened(rc.category.id, it, rows = true) },
-                            onMore = { vm.gridCategory.value = rc.category })
-                    }
+                    itemsIndexed(cats.drop(lead), key = { _, c -> c.category.id }) { i, rc -> catRow(rc, i == 0 && favs.isEmpty()) }
                     // All covers every playlist in use: the other playlists' categories follow, "Plex (Home) › Films".
                     others.forEach { o ->
                         items(o.categories, key = { "o${it.first.id}" }) { (cat, _) ->
@@ -312,7 +319,7 @@ private fun rowHeight(poster: androidx.compose.ui.unit.Dp, gap: androidx.compose
 private fun PosterRow(title: String, items: List<VodItem>?, focus: FocusRequester?, vm: VodViewModel, onOpen: (VodItem) -> Unit, openRail: () -> Unit, claim: @Composable () -> Unit,
                       progress: (VodItem) -> Float? = { null }, poster: androidx.compose.ui.unit.Dp = 165.dp, gap: androidx.compose.ui.unit.Dp = 18.dp,
                       sideways: androidx.compose.foundation.gestures.BringIntoViewSpec,
-                      back: Pair<Int, FocusRequester>? = null, onOpened: (Int) -> Unit = {}, onMore: (() -> Unit)? = null) {
+                      back: Pair<Int, FocusRequester>? = null, onOpened: (Int) -> Unit = {}, onMore: (() -> Unit)? = null, wide: Boolean = false, onLong: ((VodItem) -> Unit)? = null) {
     val railLeft = rememberRailLeft(openRail)
     // [back]: the poster opened before (#55) takes the screen's first focus, with the row scrolled to it.
     val target = (back?.first ?: 0).let { if (items != null) it.coerceAtMost(items.lastIndex.coerceAtLeast(0)) else it }
@@ -334,8 +341,8 @@ private fun PosterRow(title: String, items: List<VodItem>?, focus: FocusRequeste
             itemsIndexed((if (onMore != null) items?.take(ROW_SHOWN) else items) ?: List(PLACEHOLDERS) { null }, key = { i, _ -> i }) { i, item ->
                 if (i == target && req != null) claim()
                 Poster(item, Modifier.then(if (i == target && req != null) Modifier.focusRequester(req) else Modifier)
-                    .onPreviewKeyEvent { i == 0 && railLeft(it) },
-                    progress = item?.let(progress), height = poster, onFocused = { item?.let { vm.focused.value = it } }, onClick = { item?.let { onOpened(i); onOpen(it) } })
+                    .onPreviewKeyEvent { i == 0 && railLeft(it) }.then(if (onLong != null && item != null) Modifier.onLongOk { onLong(item) } else Modifier),
+                    progress = item?.let(progress), height = poster, wide = if (wide && item != null) vm else null, onFocused = { item?.let { vm.focused.value = it } }, onClick = { item?.let { onOpened(i); onOpen(it) } })
             }
             // User, 21 Dec: a row stops at six posters and a See More card opens the whole category (less to lay out per row).
             if (onMore != null && items != null && items.size > ROW_SHOWN) item(key = "more") { SeeMore(poster, onMore) }
@@ -368,8 +375,11 @@ private fun SeeMore(height: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
 @Composable
 /** [progress] 0–1 draws a watched-so-far bar along the bottom. */
 fun Poster(item: VodItem?, modifier: Modifier = Modifier, caption: Boolean = false, progress: Float? = null, source: String? = null,
-           height: androidx.compose.ui.unit.Dp = 165.dp, onFocused: () -> Unit, onClick: () -> Unit) {
-    val width = height * 2 / 3
+           height: androidx.compose.ui.unit.Dp = 165.dp, /** #247: a landscape card with the title's backdrop (its poster until that is known), from this view model. */ wide: VodViewModel? = null,
+           onFocused: () -> Unit, onClick: () -> Unit) {
+    val width = if (wide != null) height * 16 / 9 else height * 2 / 3
+    if (wide != null && item != null) LaunchedEffect(item.detailKey) { wide.loadDetail(item) }
+    val picture = item?.let { wide?.details?.collectAsState()?.value?.get(it.detailKey)?.backdrop ?: it.poster }
     FocusBox(onClick = onClick, onFocused = onFocused, modifier = modifier) { f -> Column(Modifier.width(width + 6.dp)) {
         // A placeholder that already has focus becomes this item without a focus change: report it now.
         if (f && item != null) LaunchedEffect(item.detailKey) { onFocused() }
@@ -381,7 +391,7 @@ fun Poster(item: VodItem?, modifier: Modifier = Modifier, caption: Boolean = fal
         ) {
             if (item != null) {
                 Text(item.name, fontSize = 11.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 3, modifier = Modifier.padding(7.dp))
-                if (item.poster != null) AsyncImage(item.poster, item.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                if (picture != null) AsyncImage(picture, item.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 // User, 21 Dec: the TMDB score as a small tag in the top-right corner (Plex posters can carry a 4K badge top left).
                 org.imdtv.iptvtv.ui.LocalTmdbKey.current?.let { key ->
                     val ratings = (androidx.compose.ui.platform.LocalContext.current.applicationContext as org.imdtv.iptvtv.IptvApp).container.tmdb
@@ -672,3 +682,8 @@ private fun Chip(text: String, modifier: Modifier) {
     Text(text, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color.White,
         modifier = modifier.padding(7.dp).clip(RoundedCornerShape(3.dp)).background(Color(0x99000000)).padding(horizontal = 5.dp, vertical = 1.5.dp))
 }
+
+/** Long OK on a title in Continue watching (Discord, 23 Dec): take just that one out. */
+@Composable
+fun ContinueMenu(vm: VodViewModel, item: VodItem, onDismiss: () -> Unit) =
+    org.imdtv.iptvtv.ui.ContextMenu(item.name, listOf(stringResource(R.string.vod_remove_continue) to { vm.removeFromContinue(item); onDismiss() })) { onDismiss() }

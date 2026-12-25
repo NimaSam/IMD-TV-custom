@@ -176,7 +176,7 @@ internal fun Rail(
                         .then(if (rc.entry.key == focusKey) Modifier.focusRequester(keyFocus) else Modifier)
                         .then(track(rc.entry.key))
                         // Every entry but Recently watched has a menu.
-                        .then(if (rc.entry != RailEntry.Recent && rc.entry != RailEntry.CatchUp) Modifier.onLongOk { onLongPress(rc.entry) } else Modifier)
+                        .then(if (rc.entry != RailEntry.Recent && rc.entry != RailEntry.CatchUp && rc.entry != RailEntry.All) Modifier.onLongOk { onLongPress(rc.entry) } else Modifier)
                         .onPreviewKeyEvent { e -> if (e.railSide(Key.DirectionRight, sides)) { onPick(rc.entry); true } else false },
                 ) { f ->
                     Row(

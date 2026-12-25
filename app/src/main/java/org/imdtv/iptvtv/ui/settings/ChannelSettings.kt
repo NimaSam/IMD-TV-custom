@@ -145,6 +145,7 @@ private fun ChannelsPageRows(vm: SettingsViewModel, first: FocusRequester, opene
             vm.update { it.copy(hideHeaderChannels = on) }
         }
         SwitchRow(stringResource(R.string.set_a_channel_numbers), stringResource(R.string.set_a_channel_numbers_expl), s.showChannelNumbers) { n -> vm.update { it.copy(showChannelNumbers = n) } }
+        if (s.showChannelNumbers) SwitchRow(stringResource(R.string.set_a_number_per_category), stringResource(R.string.set_a_number_per_category_expl), s.numberPerCategory) { on -> vm.update { it.copy(numberPerCategory = on) } }
         ChoiceRow(stringResource(R.string.set_a_guide_logos), stringResource(R.string.set_a_guide_logos_expl), org.imdtv.iptvtv.data.settings.GuideChannelDisplay.entries, s.guideDisplay,
             { stringResource(it.labelRes) }, default = AppSettings().guideDisplay) { v -> vm.update { it.copy(guideDisplay = v) } }
     }
@@ -172,6 +173,7 @@ fun ChannelPageView(
                     val s by vm.settings.collectAsState()
                     SettingsHeading(R.string.set_h_category_list)
                     SwitchRow(stringResource(R.string.set_a_recently_watched), stringResource(R.string.set_a_recently_watched_expl), s.showRecent) { on -> vm.update { it.copy(showRecent = on) } }
+                    SwitchRow(stringResource(R.string.set_a_all_channels), stringResource(R.string.set_a_all_channels_expl), s.allChannels) { on -> vm.update { it.copy(allChannels = on) } }
                     SwitchRow(stringResource(R.string.set_a_categories_az), stringResource(R.string.set_a_categories_az_expl), s.categoriesAz) { on -> vm.update { it.copy(categoriesAz = on) } }
                     SwitchRow(stringResource(R.string.set_a_rail_other_playlists), stringResource(R.string.set_a_rail_other_playlists_expl), s.railOtherPlaylists) { on -> vm.update { it.copy(railOtherPlaylists = on) } }
                     SwitchRow(stringResource(R.string.set_a_global_groups), stringResource(R.string.set_a_global_groups_expl), s.globalGroups) { on -> vm.update { it.copy(globalGroups = on) } }

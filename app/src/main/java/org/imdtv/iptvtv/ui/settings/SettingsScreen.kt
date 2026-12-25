@@ -310,6 +310,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         SwitchRow(stringResource(R.string.set_b_last_channel), stringResource(R.string.set_b_last_channel_expl), s.lastChannelOnStart) { on ->
                             vm.update { it.copy(lastChannelOnStart = on) }
                         }
+                        if (s.lastChannelOnStart) SwitchRow(stringResource(R.string.set_b_start_favourite), stringResource(R.string.set_b_start_favourite_expl), s.startOnFavourite) { on -> vm.update { it.copy(startOnFavourite = on) } }
                         SettingsHeading(R.string.set_h_tv_guide)
                         SwitchRow(stringResource(R.string.set_b_wrap_list), stringResource(R.string.set_b_wrap_list_expl), s.wrapChannelList) { on -> vm.update { it.copy(wrapChannelList = on) } }
                         SwitchRow(stringResource(R.string.set_b_reminder_switch), stringResource(R.string.set_b_reminder_switch_expl), s.reminderSwitch) { on -> vm.update { it.copy(reminderSwitch = on) } }
@@ -325,6 +326,8 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                             { stringResource(it.labelRes) }, default = AppSettings().vodSort) { v -> vm.update { it.copy(vodSort = v) } }
                         SwitchRow(stringResource(R.string.set_b_vod_all_one), stringResource(R.string.set_b_vod_all_one_expl), s.vodAllOneList) { on -> vm.update { it.copy(vodAllOneList = on) } }
                         SwitchRow(stringResource(R.string.set_b_vod_tidy), stringResource(R.string.set_b_vod_tidy_expl), s.vodTidyTitles) { on -> vm.update { it.copy(vodTidyTitles = on) } }
+                        SwitchRow(stringResource(R.string.set_b_continue_first), stringResource(R.string.set_b_continue_first_expl), s.continueFirst) { on -> vm.update { it.copy(continueFirst = on) } }
+                        SwitchRow(stringResource(R.string.set_b_continue_wide), stringResource(R.string.set_b_continue_wide_expl), s.continueWide) { on -> vm.update { it.copy(continueWide = on) } }
                         SettingsHeading(R.string.set_h_vod_categories)
                         SwitchRow(stringResource(R.string.set_b_vod_recent), stringResource(R.string.set_b_vod_recent_expl), s.vodRecentlyAdded) { on -> vm.update { it.copy(vodRecentlyAdded = on) } }
                         // Trending and the automatic library come from TMDB: without a key they say where to add one.
@@ -408,6 +411,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         SwitchRow(stringResource(R.string.set_b_home_vod), stringResource(R.string.set_b_home_vod_expl), s.homeVod) { on -> vm.update { it.copy(homeVod = on) } }
                         SettingsHeading(R.string.set_h_general)
                         LanguageChoiceRow()
+                        SwitchRow(stringResource(R.string.set_b_whats_new_on), stringResource(R.string.set_b_whats_new_on_expl), s.whatsNewOn) { on -> vm.update { it.copy(whatsNewOn = on) } }
                         var confirmHistory by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
                         val historyCleared = stringResource(R.string.set_b_clear_history)
                         val cleared = stringResource(R.string.set_b_history_cleared)

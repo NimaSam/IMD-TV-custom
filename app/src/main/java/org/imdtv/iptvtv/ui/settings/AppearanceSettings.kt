@@ -121,6 +121,9 @@ fun AppearanceLiveRows(vm: SettingsViewModel, first: FocusRequester) {
     SettingsHeading(R.string.set_h_playlist_name)
     SwitchRow(stringResource(R.string.set_a_playlist_guide), stringResource(R.string.set_a_playlist_guide_expl), s.playlistInGuide) { on -> vm.update { it.copy(playlistInGuide = on) } }
     SwitchRow(stringResource(R.string.set_a_playlist_player), stringResource(R.string.set_a_playlist_player_expl), s.playlistInPlayer) { on -> vm.update { it.copy(playlistInPlayer = on) } }
+    SettingsHeading(R.string.set_h_player_info)
+    SwitchRow(stringResource(R.string.set_b_player_tags), stringResource(R.string.set_b_player_tags_expl), s.playerTags) { on -> vm.update { it.copy(playerTags = on) } }
+    SwitchRow(stringResource(R.string.set_b_player_description), stringResource(R.string.set_b_player_description_expl), s.playerDescription) { on -> vm.update { it.copy(playerDescription = on) } }
     SettingsHeading(R.string.set_h_text)
     ChoiceRow(stringResource(R.string.set_a_title_size), stringResource(R.string.set_a_title_size_live_expl), TitleSize.entries, s.titleSize, { stringResource(it.labelRes) }, default = AppSettings().titleSize, onPick = { v -> vm.update { it.copy(titleSize = v) } })
     ChoiceRow(stringResource(R.string.set_a_logo_size), stringResource(R.string.set_a_logo_size_expl), org.imdtv.iptvtv.data.settings.LogoSize.entries, s.logoSize, { stringResource(it.labelRes) }, default = AppSettings().logoSize, onPick = { v -> vm.update { it.copy(logoSize = v) } })

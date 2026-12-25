@@ -155,11 +155,13 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
                 if (vm.settings.collectAsState().value.playlistInPlayer) vm.playlistNames.collectAsState().value[ch.providerId]?.let {
                     Text(it, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp)) }
                 if (ch.hasCatchUp) CatchUpClock(Color.White)
-                badges(formats).forEach { b -> // resolution, the FPS counter (#127), audio
+                if (vm.settings.collectAsState().value.playerTags) badges(formats).forEach { b -> // resolution, the FPS counter (#127), audio
                     Text(b, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
                         modifier = Modifier.border(1.dp, Color(0xB3FFFFFF), RoundedCornerShape(3.dp)).padding(horizontal = 5.dp, vertical = 1.dp))
                 }
             }
+            if (vm.settings.collectAsState().value.playerDescription) cur?.desc?.takeIf { it.isNotBlank() }?.let {
+                Text(it, fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .85f), maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp).widthIn(max = 640.dp)) }
             // The timeline: live pause's kept stretch when it's on, else how far through the programme.
             Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(cur?.let { clockTime(it.start) }.orEmpty(), fontSize = 13.sp, color = Color.White, modifier = Modifier.width(64.dp))

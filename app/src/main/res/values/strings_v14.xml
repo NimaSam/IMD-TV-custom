@@ -6,4 +6,24 @@
     <string name="set_a_match_again">Match again now</string>
     <string name="set_a_match_again_expl">Hides every category that isn\'t %1$s again, in every playlist</string>
     <string name="live_picker_not_loaded">Its programmes load once you pick it</string>
+    <string name="live_rail_all">All Channels</string>
+    <string name="live_menu_sort_number">Channel Number</string>
+    <string name="vod_remove_continue">Remove from Continue Watching</string>
+    <string name="set_b_start_favourite">Start on First Favourite</string>
+    <string name="set_b_start_favourite_expl">Opens your first favourite instead of the last channel. Channel up and down then go through Favourites</string>
+    <string name="set_b_continue_first">Continue Watching First</string>
+    <string name="set_b_continue_first_expl">Puts the Continue Watching row above Favourites</string>
+    <string name="set_b_continue_wide">Wide Continue Watching Cards</string>
+    <string name="set_b_continue_wide_expl">Shows Continue Watching as landscape pictures instead of posters</string>
+    <string name="set_b_whats_new_on">Show What\'s New</string>
+    <string name="set_b_whats_new_on_expl">Shows the list of changes once after an update</string>
+    <string name="set_a_number_per_category">Number from 1 in Each Category</string>
+    <string name="set_a_number_per_category_expl">Counts channels by their place in the category instead of the playlist\'s numbers. The number buttons follow it</string>
+    <string name="set_a_all_channels">All Channels</string>
+    <string name="set_a_all_channels_expl">Adds a category with every channel of the categories you show (up to 5,000)</string>
+    <string name="set_b_player_tags">Stream Tags</string>
+    <string name="set_b_player_tags_expl">Shows tags such as FHD, 50 FPS and 5.1 in the player</string>
+    <string name="set_b_player_description">Programme Description</string>
+    <string name="set_b_player_description_expl">Shows what the programme is about in the live player</string>
+    <string name="set_h_player_info">Player Info</string>
 </resources>

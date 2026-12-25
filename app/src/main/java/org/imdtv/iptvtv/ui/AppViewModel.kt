@@ -141,6 +141,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             hasProvider = active != null
             // A home screen card (#67): its channel plays, whatever Last channel on start says.
             val s = c.settings.settings.first().let { if (link == org.imdtv.iptvtv.home.WatchNext.LIVE) it.copy(lastChannelOnStart = true) else it }
+                .let { if (link == null) onFavourite(it) else it }
             // Must belong to the active playlist: the id may be left over from one since switched or deleted.
             val last = s.lastLiveChannelId?.let { c.db.channelDao().getMerged(it) }?.takeIf { it.providerId == active }
             val start = startStack(hasProvider, s, last != null)
@@ -157,12 +158,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** #268: "First favourite" as the channel on start: it becomes the last channel, watched in Favourites, so channel up and down go through those. */
+    private suspend fun onFavourite(s: AppSettings): AppSettings {
+        if (!s.lastChannelOnStart || !s.startOnFavourite) return s
+        val active = c.providerRepository.activeProviderId.first() ?: return s
+        val fav = org.imdtv.iptvtv.data.repo.RailEntry.Favourites
+        val list = c.db.channelDao().observeFavourites(active, s.favouritesPerPlaylist).first()
+        val first = org.imdtv.iptvtv.data.repo.ChannelSort.sorted(list, org.imdtv.iptvtv.data.repo.ChannelSort.observe(c.db, c.settings, active, fav).first(), emptyList())
+            .firstOrNull { it.providerId == active } ?: return s // no favourites: the last channel
+        c.settings.update { it.copy(lastLiveChannelId = first.id, lastLiveEntryKey = fav.key) }
+        return c.settings.settings.first()
+    }
+
     /** #228: back after a while away (the TV switched off) on the guide or Home: "Last channel on start" plays it full screen, as a fresh start would. */
     fun lastChannelAfterAway() {
         val top = stack.value.last()
         if (top != Screen.Live && top != Screen.Home) return
         viewModelScope.launch {
-            val s = c.settings.settings.first()
+            val s = c.settings.settings.first().let { onFavourite(it) }
             if (!s.lastChannelOnStart) return@launch
             val last = s.lastLiveChannelId?.let { c.db.channelDao().getMerged(it) }?.takeIf { it.providerId == c.providerRepository.activeProviderId.first() } ?: return@launch
             if (stack.value.last() != top) return@launch

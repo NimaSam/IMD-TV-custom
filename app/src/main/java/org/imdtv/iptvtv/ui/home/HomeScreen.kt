@@ -65,6 +65,7 @@ import org.imdtv.iptvtv.ui.live.backgroundBitmap
 import org.imdtv.iptvtv.ui.theme.LocalGlassBackdrop
 import org.imdtv.iptvtv.ui.theme.LocalTheme
 import org.imdtv.iptvtv.ui.theme.glass
+import org.imdtv.iptvtv.ui.onLongOk
 import org.imdtv.iptvtv.ui.vod.Poster
 import org.imdtv.iptvtv.ui.vod.VodItem
 import org.imdtv.iptvtv.ui.vod.detailKey
@@ -73,6 +74,8 @@ import org.imdtv.iptvtv.ui.vod.progressFraction
 
 private const val HOUR = 3_600_000L
 private val NOT_EVENT = Regex("""(?i)\b(highlights?|hlts|review|replay|rewind|classics?|preview|reaction)\b""")
+/** What event channels show between events (#263): "Next game: Arsenal v Spurs". */
+private val FILLER = Regex("""(?i)\b(next (?:game|match|event|fixture|broadcast)|(?:up|on) next|coming up|upcoming|no (?:live )?(?:events?|games?|match(?:es)?))\b""")
 private val LIVE_MARK = Regex("""(?i)^\W*live\b|\blive\s*[:|-]""")
 private val FIXTURE = Regex("""(?i)\S\s+(?:v|vs\.?|versus)\s+\S""")
 
@@ -81,7 +84,8 @@ private val FIXTURE = Regex("""(?i)\S\s+(?:v|vs\.?|versus)\s+\S""")
  * ("Arsenal v Spurs"), or a game SportsHub has in progress. Highlights, reviews and replays never.
  */
 internal fun isSportEvent(p: GuideProgramme, playing: List<org.imdtv.iptvtv.data.sports.Game>): Boolean {
-    if (NOT_EVENT.containsMatchIn(p.title)) return false
+    if (NOT_EVENT.containsMatchIn(p.title) || FILLER.containsMatchIn(p.title)) return false
+    if (FILLER.find(p.desc.orEmpty())?.range?.first.let { it != null && it < 5 }) return false
     if (LIVE_MARK.containsMatchIn(p.title) || FIXTURE.containsMatchIn(p.title)) return true
     // Short titles ("MNF", "FNF") carry the fixture in the description instead.
     val d = p.desc.orEmpty()
@@ -137,7 +141,9 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
     val games by produceState(emptyList<org.imdtv.iptvtv.data.sports.Game>(), sportOn, settings.sportsTab) { if (sportOn && settings.sportsTab) value = sports.savedToday() }
     val sport = remember(sportOn, sportChannels, sportNow, games, now) {
         val playing = games.filter { it.state != org.imdtv.iptvtv.data.sports.GameState.POST && it.start <= now && now - it.start < 4 * 3_600_000L } // saved states go stale: started, not finished, within 4 h
-        if (!sportOn) emptyList() else sportChannels.mapNotNull { ch -> sportNow?.let { onNow(it, ch, now) }?.takeIf { isSportEvent(it, playing) }?.let { ch to it } }.take(20)
+        if (!sportOn) emptyList() else sportChannels.mapNotNull { ch -> sportNow?.let { onNow(it, ch, now) }?.takeIf { isSportEvent(it, playing) }?.let { ch to it } }
+            // The same event on a channel's HD, FHD and 4K copies: one card.
+            .distinctBy { (ch, p) -> org.imdtv.iptvtv.data.repo.mergeKey(ch.name).ifEmpty { ch.name } to p.title }.take(20)
     }
 
     val rows = listOfNotNull(
@@ -155,6 +161,9 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
     // OK on a programme still to come offers Record and Remind me, as in the guide.
     val menus = remember(live) { org.imdtv.iptvtv.ui.live.GuideState(live, 0, androidx.compose.foundation.lazy.LazyListState(), false, previews = false) }
     org.imdtv.iptvtv.ui.live.GuideMenus(live, menus)
+
+    var drop by remember { mutableStateOf<VodItem?>(null) }
+    drop?.let { org.imdtv.iptvtv.ui.vod.ContinueMenu(vod, it) { drop = null } }
 
     // What the top shows: the card highlighted, else the channel in the preview.
     var hero by remember { mutableStateOf<Any?>(null) }
@@ -213,7 +222,7 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
                         contentPadding = PaddingValues(start = start, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
                         if (r.posters.isNotEmpty()) items(r.posters.size, key = { r.posters[it].id }) { i ->
                             val item = r.posters[i]
-                            Poster(item, if (keyOf(r, i) == target) Modifier.focusRequester(first) else Modifier, progress = progressFraction(item, progress), height = 150.dp,
+                            Poster(item, (if (keyOf(r, i) == target) Modifier.focusRequester(first) else Modifier).onLongOk { drop = item }, progress = progressFraction(item, progress), height = 150.dp,
                                 onFocused = { hero = item }, onClick = { live.homeKey = keyOf(r, i); onOpen(item) })
                         } else items(r.channels.size, key = { r.channels[it].first.id }) { i ->
                             val (ch, p) = r.channels[i]
