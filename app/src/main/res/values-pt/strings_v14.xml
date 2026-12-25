@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_shift_live">Ir para o direto</string>
+    <string name="set_b_arrows_skip">Esquerda e Direita saltam</string>
+    <string name="set_b_arrows_skip_expl">Em filmes, séries e em Rever, Esquerda e Direita saltam logo enquanto os controlos estão ocultos. Desligado: mostram primeiro os controlos. OK mostra-os sempre.</string>
+    <string name="set_a_match_again">Filtrar de novo agora</string>
+    <string name="set_a_match_again_expl">Oculta outra vez, em todas as listas, cada categoria que não seja %1$s</string>
+    <string name="live_picker_not_loaded">A programação carrega quando o escolher</string>
+    <string name="live_rail_all">Todos os canais</string>
+    <string name="live_menu_sort_number">Número do canal</string>
+    <string name="vod_remove_continue">Remover de Continuar a ver</string>
+    <string name="set_b_start_favourite">Começar no primeiro favorito</string>
+    <string name="set_b_start_favourite_expl">Abre o seu primeiro favorito em vez do último canal. Canal acima e abaixo percorrem então os favoritos</string>
+    <string name="set_b_continue_first">Continuar a ver primeiro</string>
+    <string name="set_b_continue_first_expl">Coloca a linha Continuar a ver acima dos favoritos</string>
+    <string name="set_b_continue_wide">Cartões largos em Continuar a ver</string>
+    <string name="set_b_continue_wide_expl">Mostra Continuar a ver com imagens horizontais em vez de cartazes</string>
+    <string name="set_b_whats_new_on">Mostrar novidades</string>
+    <string name="set_b_whats_new_on_expl">Mostra uma vez a lista de alterações após uma atualização</string>
+    <string name="set_a_number_per_category">Numerar a partir de 1 em cada categoria</string>
+    <string name="set_a_number_per_category_expl">Conta os canais pelo lugar na categoria em vez dos números da lista. Os botões numéricos seguem esta contagem</string>
+    <string name="set_a_all_channels">Todos os canais</string>
+    <string name="set_a_all_channels_expl">Adiciona uma categoria com todos os canais das categorias visíveis (até 5.000)</string>
+    <string name="set_b_player_tags">Etiquetas da transmissão</string>
+    <string name="set_b_player_tags_expl">Mostra etiquetas como FHD, 50 FPS e 5.1 no leitor</string>
+    <string name="set_b_player_description">Descrição do programa</string>
+    <string name="set_b_player_description_expl">Mostra no leitor em direto de que trata o programa</string>
+    <string name="set_h_player_info">Informações do leitor</string>
+    <string name="set_b_up_preview">Cima seleciona a pré-visualização</string>
+    <string name="set_b_up_preview_expl">Cima no primeiro canal vai para a pré-visualização. OK abre-a em ecrã inteiro, Cima outra vez vai para o menu</string>
+    <string name="set_b_back_last">Voltar vai para o último canal</string>
+    <string name="set_b_back_last_expl">Na TV em direto em ecrã inteiro, Voltar alterna entre os dois últimos canais. Mantenha Voltar premido para sair</string>
+    <string name="sports_followed_only">Apenas jogos que segue</string>
+    <string name="sports_followed_only_expl">A lista mostra apenas as ligas e equipas que segue</string>
+    <string name="sports_no_followed">Nenhuma liga ou equipa que segue joga neste dia</string>
+    <string name="live_menu_move_to">Mover para outra categoria</string>
+    <string name="live_menu_move_to_title">Mover %1$s para</string>
+    <string name="live_menu_move_back">Repor na sua categoria</string>
+    <string name="set_b_backup_nas">Guardar numa partilha de rede</string>
+    <string name="set_b_backup_nas_expl">As cópias vão para o seu NAS ou PC, numa pasta chamada IMD TV Backups. Restaurar mostra-as em todas as boxes com a mesma partilha. As gravações também usam esta partilha</string>
+</resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_shift_live">Μετάβαση στη ζωντανή μετάδοση</string>
+    <string name="set_b_arrows_skip">Αριστερά και Δεξιά για μετακίνηση</string>
+    <string name="set_b_arrows_skip_expl">Σε ταινίες, σειρές και catch-up, το Αριστερά και το Δεξιά μετακινούν αμέσως όσο τα χειριστήρια είναι κρυφά. Ανενεργό: εμφανίζουν πρώτα τα χειριστήρια. Το OK τα εμφανίζει πάντα.</string>
+    <string name="set_a_match_again">Νέο φιλτράρισμα τώρα</string>
+    <string name="set_a_match_again_expl">Κρύβει ξανά, σε κάθε λίστα, όλες τις κατηγορίες που δεν είναι %1$s</string>
+    <string name="live_picker_not_loaded">Το πρόγραμμά του φορτώνει μόλις το επιλέξετε</string>
+    <string name="live_rail_all">Όλα τα κανάλια</string>
+    <string name="live_menu_sort_number">Αριθμός καναλιού</string>
+    <string name="vod_remove_continue">Αφαίρεση από τη Συνέχεια προβολής</string>
+    <string name="set_b_start_favourite">Έναρξη από το πρώτο αγαπημένο</string>
+    <string name="set_b_start_favourite_expl">Ανοίγει το πρώτο αγαπημένο σας αντί για το τελευταίο κανάλι. Τα κουμπιά καναλιών κινούνται τότε στα αγαπημένα</string>
+    <string name="set_b_continue_first">Πρώτα η Συνέχεια προβολής</string>
+    <string name="set_b_continue_first_expl">Βάζει τη σειρά Συνέχεια προβολής πάνω από τα αγαπημένα</string>
+    <string name="set_b_continue_wide">Πλατιές κάρτες στη Συνέχεια προβολής</string>
+    <string name="set_b_continue_wide_expl">Εμφανίζει τη Συνέχεια προβολής με οριζόντιες εικόνες αντί για αφίσες</string>
+    <string name="set_b_whats_new_on">Εμφάνιση νέων λειτουργιών</string>
+    <string name="set_b_whats_new_on_expl">Εμφανίζει μία φορά τη λίστα αλλαγών μετά από ενημέρωση</string>
+    <string name="set_a_number_per_category">Αρίθμηση από το 1 σε κάθε κατηγορία</string>
+    <string name="set_a_number_per_category_expl">Μετρά τα κανάλια με βάση τη θέση τους στην κατηγορία και όχι τους αριθμούς της λίστας. Τα αριθμητικά κουμπιά ακολουθούν</string>
+    <string name="set_a_all_channels">Όλα τα κανάλια</string>
+    <string name="set_a_all_channels_expl">Προσθέτει μια κατηγορία με όλα τα κανάλια των κατηγοριών που εμφανίζετε (έως 5.000)</string>
+    <string name="set_b_player_tags">Ετικέτες ροής</string>
+    <string name="set_b_player_tags_expl">Εμφανίζει ετικέτες όπως FHD, 50 FPS και 5.1 στην αναπαραγωγή</string>
+    <string name="set_b_player_description">Περιγραφή προγράμματος</string>
+    <string name="set_b_player_description_expl">Εμφανίζει στη ζωντανή αναπαραγωγή το θέμα του προγράμματος</string>
+    <string name="set_h_player_info">Πληροφορίες αναπαραγωγής</string>
+    <string name="set_b_up_preview">Το Πάνω επιλέγει την προεπισκόπηση</string>
+    <string name="set_b_up_preview_expl">Το Πάνω στο πρώτο κανάλι πηγαίνει στην προεπισκόπηση. Το OK την ανοίγει σε πλήρη οθόνη, ξανά Πάνω πηγαίνει στο μενού</string>
+    <string name="set_b_back_last">Το Πίσω πάει στο τελευταίο κανάλι</string>
+    <string name="set_b_back_last_expl">Στη ζωντανή TV σε πλήρη οθόνη, το Πίσω εναλλάσσει τα δύο τελευταία κανάλια. Κρατήστε πατημένο το Πίσω για έξοδο</string>
+    <string name="sports_followed_only">Μόνο αγώνες που ακολουθείτε</string>
+    <string name="sports_followed_only_expl">Η λίστα δείχνει μόνο τις διοργανώσεις και τις ομάδες που ακολουθείτε</string>
+    <string name="sports_no_followed">Καμία διοργάνωση ή ομάδα που ακολουθείτε δεν παίζει αυτή τη μέρα</string>
+    <string name="live_menu_move_to">Μετακίνηση σε άλλη κατηγορία</string>
+    <string name="live_menu_move_to_title">Μετακίνηση του %1$s σε</string>
+    <string name="live_menu_move_back">Επαναφορά στη δική του κατηγορία</string>
+    <string name="set_b_backup_nas">Αποθήκευση σε κοινόχρηστο φάκελο δικτύου</string>
+    <string name="set_b_backup_nas_expl">Τα αντίγραφα πηγαίνουν στο NAS ή στον υπολογιστή σας, σε φάκελο με όνομα IMD TV Backups. Η επαναφορά τα εμφανίζει σε κάθε συσκευή με τον ίδιο κοινόχρηστο φάκελο. Τον χρησιμοποιούν και οι εγγραφές</string>
+</resources>

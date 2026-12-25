@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_shift_live">Revenir au direct</string>
+    <string name="set_b_arrows_skip">Gauche et Droite avancent</string>
+    <string name="set_b_arrows_skip_expl">Dans les films, les séries et le rattrapage, Gauche et Droite avancent ou reculent aussitôt quand les commandes sont masquées. Désactivé : elles affichent d\'abord les commandes. OK les affiche toujours.</string>
+    <string name="set_a_match_again">Refaire le tri maintenant</string>
+    <string name="set_a_match_again_expl">Masque à nouveau, dans chaque playlist, toutes les catégories qui ne sont pas en %1$s</string>
+    <string name="live_picker_not_loaded">Ses programmes se chargent une fois la chaîne choisie</string>
+    <string name="live_rail_all">Toutes les chaînes</string>
+    <string name="live_menu_sort_number">Numéro de chaîne</string>
+    <string name="vod_remove_continue">Retirer de Reprendre la lecture</string>
+    <string name="set_b_start_favourite">Démarrer sur le premier favori</string>
+    <string name="set_b_start_favourite_expl">Ouvre votre premier favori au lieu de la dernière chaîne. Chaîne + et - parcourent alors les favoris</string>
+    <string name="set_b_continue_first">Reprendre la lecture en premier</string>
+    <string name="set_b_continue_first_expl">Place la ligne Reprendre la lecture au-dessus des favoris</string>
+    <string name="set_b_continue_wide">Grandes cartes pour Reprendre la lecture</string>
+    <string name="set_b_continue_wide_expl">Affiche Reprendre la lecture avec des images en paysage au lieu d\'affiches</string>
+    <string name="set_b_whats_new_on">Afficher les nouveautés</string>
+    <string name="set_b_whats_new_on_expl">Affiche une fois la liste des changements après une mise à jour</string>
+    <string name="set_a_number_per_category">Numéroter à partir de 1 par catégorie</string>
+    <string name="set_a_number_per_category_expl">Compte les chaînes selon leur place dans la catégorie et non selon les numéros de la playlist. Les touches numériques suivent</string>
+    <string name="set_a_all_channels">Toutes les chaînes</string>
+    <string name="set_a_all_channels_expl">Ajoute une catégorie avec toutes les chaînes des catégories affichées (jusqu\'à 5 000)</string>
+    <string name="set_b_player_tags">Infos du flux</string>
+    <string name="set_b_player_tags_expl">Affiche des étiquettes comme FHD, 50 FPS et 5.1 dans le lecteur</string>
+    <string name="set_b_player_description">Description du programme</string>
+    <string name="set_b_player_description_expl">Affiche le sujet du programme dans le lecteur en direct</string>
+    <string name="set_h_player_info">Infos du lecteur</string>
+    <string name="set_b_up_preview">Haut sélectionne l\'aperçu</string>
+    <string name="set_b_up_preview_expl">Haut sur la première chaîne va à l\'aperçu. OK l\'ouvre en plein écran, Haut encore une fois va au menu</string>
+    <string name="set_b_back_last">Retour va à la dernière chaîne</string>
+    <string name="set_b_back_last_expl">En direct et en plein écran, Retour alterne entre les deux dernières chaînes. Maintenez Retour pour quitter</string>
+    <string name="sports_followed_only">Matchs suivis uniquement</string>
+    <string name="sports_followed_only_expl">La liste n\'affiche que les compétitions et les équipes que vous suivez</string>
+    <string name="sports_no_followed">Aucune compétition ni équipe suivie ne joue ce jour-là</string>
+    <string name="live_menu_move_to">Déplacer vers une autre catégorie</string>
+    <string name="live_menu_move_to_title">Déplacer %1$s vers</string>
+    <string name="live_menu_move_back">Remettre dans sa catégorie</string>
+    <string name="set_b_backup_nas">Enregistrer sur un partage réseau</string>
+    <string name="set_b_backup_nas_expl">Les sauvegardes vont sur votre NAS ou PC, dans un dossier nommé IMD TV Backups. Restaurer les affiche sur chaque boîtier qui utilise ce partage. Les enregistrements utilisent aussi ce partage</string>
+</resources>

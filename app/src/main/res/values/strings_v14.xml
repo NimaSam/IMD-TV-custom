@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="live_shift_live">Go to live</string>
-    <string name="set_b_arrows_skip">Left and Right skip</string>
+    <string name="live_shift_live">Go to Live</string>
+    <string name="set_b_arrows_skip">Left and Right Skip</string>
     <string name="set_b_arrows_skip_expl">In movies, series and catch-up, Left and Right skip straight away while the controls are hidden. Off: they show the controls first. OK always shows them.</string>
-    <string name="set_a_match_again">Match again now</string>
+    <string name="set_a_match_again">Match Again Now</string>
     <string name="set_a_match_again_expl">Hides every category that isn\'t %1$s again, in every playlist</string>
     <string name="live_picker_not_loaded">Its programmes load once you pick it</string>
     <string name="live_rail_all">All Channels</string>

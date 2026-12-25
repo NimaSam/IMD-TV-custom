@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_shift_live">Zu Live wechseln</string>
+    <string name="set_b_arrows_skip">Links und Rechts spulen</string>
+    <string name="set_b_arrows_skip_expl">In Filmen, Serien und Catch-up spulen Links und Rechts sofort, solange die Steuerung ausgeblendet ist. Aus: Sie zeigen zuerst die Steuerung. OK zeigt sie immer.</string>
+    <string name="set_a_match_again">Jetzt erneut abgleichen</string>
+    <string name="set_a_match_again_expl">Blendet in jeder Playlist wieder alle Kategorien aus, die nicht %1$s sind</string>
+    <string name="live_picker_not_loaded">Das Programm wird geladen, sobald du ihn auswählst</string>
+    <string name="live_rail_all">Alle Sender</string>
+    <string name="live_menu_sort_number">Sendernummer</string>
+    <string name="vod_remove_continue">Aus „Weiterschauen“ entfernen</string>
+    <string name="set_b_start_favourite">Mit erstem Favoriten starten</string>
+    <string name="set_b_start_favourite_expl">Öffnet deinen ersten Favoriten statt des letzten Senders. Sender auf und ab gehen dann durch die Favoriten</string>
+    <string name="set_b_continue_first">„Weiterschauen“ zuerst</string>
+    <string name="set_b_continue_first_expl">Zeigt die Reihe „Weiterschauen“ über den Favoriten</string>
+    <string name="set_b_continue_wide">Breite Karten bei „Weiterschauen“</string>
+    <string name="set_b_continue_wide_expl">Zeigt „Weiterschauen“ mit Bildern im Querformat statt mit Postern</string>
+    <string name="set_b_whats_new_on">Neuerungen anzeigen</string>
+    <string name="set_b_whats_new_on_expl">Zeigt nach einem Update einmal die Liste der Änderungen</string>
+    <string name="set_a_number_per_category">Jede Kategorie ab 1 nummerieren</string>
+    <string name="set_a_number_per_category_expl">Zählt Sender nach ihrem Platz in der Kategorie statt nach den Nummern der Playlist. Die Zifferntasten richten sich danach</string>
+    <string name="set_a_all_channels">Alle Sender</string>
+    <string name="set_a_all_channels_expl">Fügt eine Kategorie mit allen Sendern deiner sichtbaren Kategorien hinzu (bis zu 5.000)</string>
+    <string name="set_b_player_tags">Stream-Angaben</string>
+    <string name="set_b_player_tags_expl">Zeigt Angaben wie FHD, 50 FPS und 5.1 im Player</string>
+    <string name="set_b_player_description">Sendungsbeschreibung</string>
+    <string name="set_b_player_description_expl">Zeigt im Live-Player, worum es in der Sendung geht</string>
+    <string name="set_h_player_info">Player-Infos</string>
+    <string name="set_b_up_preview">Hoch wählt die Vorschau</string>
+    <string name="set_b_up_preview_expl">Hoch auf dem obersten Sender geht zur Vorschau. OK öffnet sie im Vollbild, nochmal Hoch geht zum Menü</string>
+    <string name="set_b_back_last">Zurück geht zum letzten Sender</string>
+    <string name="set_b_back_last_expl">Bei Live-TV im Vollbild wechselt Zurück zwischen den letzten zwei Sendern. Zurück halten zum Verlassen</string>
+    <string name="sports_followed_only">Nur Spiele, denen du folgst</string>
+    <string name="sports_followed_only_expl">Die Liste zeigt nur die Ligen und Teams, denen du folgst</string>
+    <string name="sports_no_followed">An diesem Tag spielt keine Liga und kein Team, dem du folgst</string>
+    <string name="live_menu_move_to">In andere Kategorie verschieben</string>
+    <string name="live_menu_move_to_title">%1$s verschieben nach</string>
+    <string name="live_menu_move_back">Zurück in die eigene Kategorie</string>
+    <string name="set_b_backup_nas">Auf Netzwerkfreigabe speichern</string>
+    <string name="set_b_backup_nas_expl">Backups kommen auf dein NAS oder deinen PC, in den Ordner IMD TV Backups. „Wiederherstellen“ zeigt sie auf jeder Box mit derselben Freigabe. Aufnahmen nutzen diese Freigabe auch</string>
+</resources>

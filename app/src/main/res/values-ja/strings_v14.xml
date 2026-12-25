@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_shift_live">ライブに戻る</string>
+    <string name="set_b_arrows_skip">左右キーでスキップ</string>
+    <string name="set_b_arrows_skip_expl">映画、シリーズ、見逃し配信で、操作パネルが非表示のとき左右キーですぐにスキップします。オフ: 先に操作パネルを表示します。OKキーでは常に表示します。</string>
+    <string name="set_a_match_again">今すぐ再フィルター</string>
+    <string name="set_a_match_again_expl">すべてのプレイリストで、%1$s以外のカテゴリをもう一度非表示にします</string>
+    <string name="live_picker_not_loaded">選択すると番組が読み込まれます</string>
+    <string name="live_rail_all">すべてのチャンネル</string>
+    <string name="live_menu_sort_number">チャンネル番号</string>
+    <string name="vod_remove_continue">「続きを見る」から削除</string>
+    <string name="set_b_start_favourite">最初のお気に入りで起動</string>
+    <string name="set_b_start_favourite_expl">最後のチャンネルの代わりに最初のお気に入りを開きます。チャンネル上下キーはお気に入り内を移動します</string>
+    <string name="set_b_continue_first">「続きを見る」を先頭に</string>
+    <string name="set_b_continue_first_expl">「続きを見る」の行をお気に入りの上に表示します</string>
+    <string name="set_b_continue_wide">「続きを見る」を横長カードに</string>
+    <string name="set_b_continue_wide_expl">「続きを見る」をポスターではなく横長の画像で表示します</string>
+    <string name="set_b_whats_new_on">新機能を表示</string>
+    <string name="set_b_whats_new_on_expl">アップデート後に変更点の一覧を一度表示します</string>
+    <string name="set_a_number_per_category">カテゴリごとに1から番号を付ける</string>
+    <string name="set_a_number_per_category_expl">プレイリストの番号ではなく、カテゴリ内の順番で番号を付けます。数字キーもこれに従います</string>
+    <string name="set_a_all_channels">すべてのチャンネル</string>
+    <string name="set_a_all_channels_expl">表示中のカテゴリの全チャンネルをまとめたカテゴリを追加します（最大5,000）</string>
+    <string name="set_b_player_tags">ストリーム情報タグ</string>
+    <string name="set_b_player_tags_expl">FHD、50 FPS、5.1などのタグをプレーヤーに表示します</string>
+    <string name="set_b_player_description">番組の説明</string>
+    <string name="set_b_player_description_expl">ライブプレーヤーに番組の内容を表示します</string>
+    <string name="set_h_player_info">プレーヤー情報</string>
+    <string name="set_b_up_preview">上キーでプレビューを選択</string>
+    <string name="set_b_up_preview_expl">一番上のチャンネルで上キーを押すとプレビューに移動します。OKで全画面表示、もう一度上キーでメニューに移動します</string>
+    <string name="set_b_back_last">戻るキーで前のチャンネルへ</string>
+    <string name="set_b_back_last_expl">ライブTVの全画面表示中、戻るキーで直前の2チャンネルを切り替えます。終了するには戻るキーを長押しします</string>
+    <string name="sports_followed_only">フォロー中の試合のみ</string>
+    <string name="sports_followed_only_expl">フォロー中のリーグとチームだけを一覧に表示します</string>
+    <string name="sports_no_followed">この日はフォロー中のリーグやチームの試合がありません</string>
+    <string name="live_menu_move_to">別のカテゴリに移動</string>
+    <string name="live_menu_move_to_title">%1$sの移動先</string>
+    <string name="live_menu_move_back">元のカテゴリに戻す</string>
+    <string name="set_b_backup_nas">ネットワーク共有に保存</string>
+    <string name="set_b_backup_nas_expl">バックアップはNASまたはPCの「IMD TV Backups」フォルダに保存されます。同じ共有を使うすべての機器の復元画面に表示されます。録画もこの共有を使います</string>
+</resources>

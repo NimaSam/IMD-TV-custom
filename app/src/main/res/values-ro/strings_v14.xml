@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_shift_live">Mergi la live</string>
+    <string name="set_b_arrows_skip">Stânga și Dreapta derulează</string>
+    <string name="set_b_arrows_skip_expl">În filme, seriale și catch-up, Stânga și Dreapta derulează imediat cât timp comenzile sunt ascunse. Dezactivat: afișează întâi comenzile. OK le afișează mereu.</string>
+    <string name="set_a_match_again">Filtrează din nou acum</string>
+    <string name="set_a_match_again_expl">Ascunde din nou, în fiecare playlist, toate categoriile care nu sunt în %1$s</string>
+    <string name="live_picker_not_loaded">Programele se încarcă după ce îl alegi</string>
+    <string name="live_rail_all">Toate canalele</string>
+    <string name="live_menu_sort_number">Numărul canalului</string>
+    <string name="vod_remove_continue">Elimină din Continuă vizionarea</string>
+    <string name="set_b_start_favourite">Pornește cu primul favorit</string>
+    <string name="set_b_start_favourite_expl">Deschide primul favorit în locul ultimului canal. Canal sus și jos trec apoi prin favorite</string>
+    <string name="set_b_continue_first">Continuă vizionarea primul</string>
+    <string name="set_b_continue_first_expl">Pune rândul Continuă vizionarea deasupra favoritelor</string>
+    <string name="set_b_continue_wide">Carduri late la Continuă vizionarea</string>
+    <string name="set_b_continue_wide_expl">Afișează Continuă vizionarea cu imagini orizontale în loc de postere</string>
+    <string name="set_b_whats_new_on">Afișează noutățile</string>
+    <string name="set_b_whats_new_on_expl">Afișează o dată lista modificărilor după o actualizare</string>
+    <string name="set_a_number_per_category">Numerotează de la 1 în fiecare categorie</string>
+    <string name="set_a_number_per_category_expl">Numără canalele după locul lor în categorie, nu după numerele din playlist. Tastele numerice urmează această ordine</string>
+    <string name="set_a_all_channels">Toate canalele</string>
+    <string name="set_a_all_channels_expl">Adaugă o categorie cu toate canalele din categoriile afișate (până la 5.000)</string>
+    <string name="set_b_player_tags">Etichete de flux</string>
+    <string name="set_b_player_tags_expl">Afișează în player etichete precum FHD, 50 FPS și 5.1</string>
+    <string name="set_b_player_description">Descrierea programului</string>
+    <string name="set_b_player_description_expl">Afișează în playerul live despre ce este programul</string>
+    <string name="set_h_player_info">Informații în player</string>
+    <string name="set_b_up_preview">Sus selectează previzualizarea</string>
+    <string name="set_b_up_preview_expl">Sus pe primul canal merge la previzualizare. OK o deschide pe ecran complet, iar încă o dată Sus merge la meniu</string>
+    <string name="set_b_back_last">Înapoi merge la ultimul canal</string>
+    <string name="set_b_back_last_expl">La TV live pe ecran complet, Înapoi comută între ultimele două canale. Ține apăsat Înapoi pentru a ieși</string>
+    <string name="sports_followed_only">Doar meciurile urmărite</string>
+    <string name="sports_followed_only_expl">Lista afișează doar ligile și echipele pe care le urmărești</string>
+    <string name="sports_no_followed">Nicio ligă sau echipă urmărită nu joacă în această zi</string>
+    <string name="live_menu_move_to">Mută în altă categorie</string>
+    <string name="live_menu_move_to_title">Mută %1$s în</string>
+    <string name="live_menu_move_back">Pune înapoi în categoria sa</string>
+    <string name="set_b_backup_nas">Salvează pe o resursă de rețea</string>
+    <string name="set_b_backup_nas_expl">Backupurile merg pe NAS sau PC, într-un folder numit IMD TV Backups. Restaurarea le afișează pe orice box care folosește aceeași resursă. Și înregistrările folosesc această resursă</string>
+</resources>

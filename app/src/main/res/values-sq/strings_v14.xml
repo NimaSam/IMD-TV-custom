@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_shift_live">Shko te transmetimi live</string>
+    <string name="set_b_arrows_skip">Majtas dhe Djathtas kapërcejnë</string>
+    <string name="set_b_arrows_skip_expl">Te filmat, serialet dhe rishikim, Majtas dhe Djathtas kapërcejnë menjëherë kur komandat janë të fshehura. Joaktive: shfaqin së pari komandat. OK i shfaq gjithmonë.</string>
+    <string name="set_a_match_again">Filtro përsëri tani</string>
+    <string name="set_a_match_again_expl">Fsheh përsëri në çdo listë çdo kategori që nuk është %1$s</string>
+    <string name="live_picker_not_loaded">Programet ngarkohen pasi ta zgjedhësh</string>
+    <string name="live_rail_all">Të gjitha kanalet</string>
+    <string name="live_menu_sort_number">Numri i kanalit</string>
+    <string name="vod_remove_continue">Hiqe nga Vazhdo shikimin</string>
+    <string name="set_b_start_favourite">Nis me të preferuarin e parë</string>
+    <string name="set_b_start_favourite_expl">Hap të preferuarin tënd të parë në vend të kanalit të fundit. Kanali lart dhe poshtë kalojnë pastaj nëpër të preferuarat</string>
+    <string name="set_b_continue_first">Vazhdo shikimin në fillim</string>
+    <string name="set_b_continue_first_expl">Vendos rreshtin Vazhdo shikimin mbi të preferuarat</string>
+    <string name="set_b_continue_wide">Karta të gjera te Vazhdo shikimin</string>
+    <string name="set_b_continue_wide_expl">Shfaq Vazhdo shikimin me pamje horizontale në vend të posterave</string>
+    <string name="set_b_whats_new_on">Shfaq të rejat</string>
+    <string name="set_b_whats_new_on_expl">Shfaq një herë listën e ndryshimeve pas një përditësimi</string>
+    <string name="set_a_number_per_category">Numëro nga 1 në çdo kategori</string>
+    <string name="set_a_number_per_category_expl">I numëron kanalet sipas vendit në kategori dhe jo sipas numrave të listës. Butonat me numra e ndjekin këtë</string>
+    <string name="set_a_all_channels">Të gjitha kanalet</string>
+    <string name="set_a_all_channels_expl">Shton një kategori me çdo kanal të kategorive që shfaq (deri në 5.000)</string>
+    <string name="set_b_player_tags">Etiketat e transmetimit</string>
+    <string name="set_b_player_tags_expl">Shfaq etiketa si FHD, 50 FPS dhe 5.1 në lexues</string>
+    <string name="set_b_player_description">Përshkrimi i programit</string>
+    <string name="set_b_player_description_expl">Shfaq në lexuesin live se për çfarë është programi</string>
+    <string name="set_h_player_info">Informacioni i lexuesit</string>
+    <string name="set_b_up_preview">Lart zgjedh pamjen paraprake</string>
+    <string name="set_b_up_preview_expl">Lart te kanali i parë shkon te pamja paraprake. OK e hap në ekran të plotë, Lart edhe një herë shkon te menyja</string>
+    <string name="set_b_back_last">Prapa shkon te kanali i fundit</string>
+    <string name="set_b_back_last_expl">Te TV live në ekran të plotë, Prapa kalon mes dy kanaleve të fundit. Mbaj Prapa për të dalë</string>
+    <string name="sports_followed_only">Vetëm ndeshjet që ndjek</string>
+    <string name="sports_followed_only_expl">Lista shfaq vetëm ligat dhe ekipet që ndjek</string>
+    <string name="sports_no_followed">Asnjë ligë apo ekip që ndjek nuk luan këtë ditë</string>
+    <string name="live_menu_move_to">Zhvendos në një kategori tjetër</string>
+    <string name="live_menu_move_to_title">Zhvendos %1$s te</string>
+    <string name="live_menu_move_back">Ktheje në kategorinë e vet</string>
+    <string name="set_b_backup_nas">Ruaj në një ndarje rrjeti</string>
+    <string name="set_b_backup_nas_expl">Kopjet rezervë shkojnë në NAS ose PC, në një dosje me emrin IMD TV Backups. Rikthimi i liston në çdo pajisje që përdor të njëjtën ndarje. Edhe regjistrimet e përdorin këtë ndarje</string>
+</resources>

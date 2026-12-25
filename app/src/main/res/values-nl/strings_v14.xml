@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_shift_live">Naar live</string>
+    <string name="set_b_arrows_skip">Links en Rechts spoelen</string>
+    <string name="set_b_arrows_skip_expl">In films, series en bij Terugkijken spoelen Links en Rechts meteen terwijl de bediening verborgen is. Uit: ze tonen eerst de bediening. OK toont die altijd.</string>
+    <string name="set_a_match_again">Nu opnieuw filteren</string>
+    <string name="set_a_match_again_expl">Verbergt in elke playlist opnieuw elke categorie die niet %1$s is</string>
+    <string name="live_picker_not_loaded">De programma\'s laden zodra je hem kiest</string>
+    <string name="live_rail_all">Alle zenders</string>
+    <string name="live_menu_sort_number">Zendernummer</string>
+    <string name="vod_remove_continue">Verwijderen uit Verder kijken</string>
+    <string name="set_b_start_favourite">Starten op eerste favoriet</string>
+    <string name="set_b_start_favourite_expl">Opent je eerste favoriet in plaats van de laatste zender. Zender omhoog en omlaag gaan dan door je favorieten</string>
+    <string name="set_b_continue_first">Verder kijken eerst</string>
+    <string name="set_b_continue_first_expl">Zet de rij Verder kijken boven de favorieten</string>
+    <string name="set_b_continue_wide">Brede kaarten bij Verder kijken</string>
+    <string name="set_b_continue_wide_expl">Toont Verder kijken met liggende beelden in plaats van posters</string>
+    <string name="set_b_whats_new_on">Nieuwe functies tonen</string>
+    <string name="set_b_whats_new_on_expl">Toont na een update één keer de lijst met wijzigingen</string>
+    <string name="set_a_number_per_category">Elke categorie vanaf 1 nummeren</string>
+    <string name="set_a_number_per_category_expl">Telt zenders op hun plaats in de categorie in plaats van de nummers van de playlist. De cijfertoetsen volgen dit</string>
+    <string name="set_a_all_channels">Alle zenders</string>
+    <string name="set_a_all_channels_expl">Voegt een categorie toe met elke zender uit de categorieën die je toont (tot 5.000)</string>
+    <string name="set_b_player_tags">Streamlabels</string>
+    <string name="set_b_player_tags_expl">Toont labels zoals FHD, 50 FPS en 5.1 in de speler</string>
+    <string name="set_b_player_description">Programmabeschrijving</string>
+    <string name="set_b_player_description_expl">Toont in de live speler waar het programma over gaat</string>
+    <string name="set_h_player_info">Spelerinfo</string>
+    <string name="set_b_up_preview">Omhoog kiest het voorbeeld</string>
+    <string name="set_b_up_preview_expl">Omhoog op de bovenste zender gaat naar het voorbeeld. OK opent het op volledig scherm, nog eens Omhoog gaat naar het menu</string>
+    <string name="set_b_back_last">Terug gaat naar de laatste zender</string>
+    <string name="set_b_back_last_expl">Bij live tv op volledig scherm wisselt Terug tussen de laatste twee zenders. Houd Terug ingedrukt om te sluiten</string>
+    <string name="sports_followed_only">Alleen gevolgde wedstrijden</string>
+    <string name="sports_followed_only_expl">De lijst toont alleen de competities en teams die je volgt</string>
+    <string name="sports_no_followed">Geen competitie of team dat je volgt speelt op deze dag</string>
+    <string name="live_menu_move_to">Naar een andere categorie verplaatsen</string>
+    <string name="live_menu_move_to_title">%1$s verplaatsen naar</string>
+    <string name="live_menu_move_back">Terugzetten in eigen categorie</string>
+    <string name="set_b_backup_nas">Opslaan op een netwerkshare</string>
+    <string name="set_b_backup_nas_expl">Back-ups gaan naar je NAS of pc, in een map met de naam IMD TV Backups. Herstellen toont ze op elke box met dezelfde share. Opnamen gebruiken deze share ook</string>
+</resources>

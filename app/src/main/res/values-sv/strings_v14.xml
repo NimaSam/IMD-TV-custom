@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_shift_live">Gå till live</string>
+    <string name="set_b_arrows_skip">Vänster och Höger spolar</string>
+    <string name="set_b_arrows_skip_expl">I filmer, serier och catch-up spolar Vänster och Höger direkt när kontrollerna är dolda. Av: de visar kontrollerna först. OK visar dem alltid.</string>
+    <string name="set_a_match_again">Filtrera igen nu</string>
+    <string name="set_a_match_again_expl">Döljer på nytt varje kategori som inte är %1$s, i alla spellistor</string>
+    <string name="live_picker_not_loaded">Programmen läses in när du har valt den</string>
+    <string name="live_rail_all">Alla kanaler</string>
+    <string name="live_menu_sort_number">Kanalnummer</string>
+    <string name="vod_remove_continue">Ta bort från Fortsätt titta</string>
+    <string name="set_b_start_favourite">Starta på första favoriten</string>
+    <string name="set_b_start_favourite_expl">Öppnar din första favorit i stället för den senaste kanalen. Kanal upp och ned går sedan genom favoriterna</string>
+    <string name="set_b_continue_first">Fortsätt titta först</string>
+    <string name="set_b_continue_first_expl">Lägger raden Fortsätt titta ovanför favoriterna</string>
+    <string name="set_b_continue_wide">Breda kort i Fortsätt titta</string>
+    <string name="set_b_continue_wide_expl">Visar Fortsätt titta med liggande bilder i stället för affischer</string>
+    <string name="set_b_whats_new_on">Visa nyheter</string>
+    <string name="set_b_whats_new_on_expl">Visar listan med ändringar en gång efter en uppdatering</string>
+    <string name="set_a_number_per_category">Numrera från 1 i varje kategori</string>
+    <string name="set_a_number_per_category_expl">Räknar kanalerna efter plats i kategorin i stället för spellistans nummer. Sifferknapparna följer detta</string>
+    <string name="set_a_all_channels">Alla kanaler</string>
+    <string name="set_a_all_channels_expl">Lägger till en kategori med alla kanaler från kategorierna du visar (upp till 5 000)</string>
+    <string name="set_b_player_tags">Strömetiketter</string>
+    <string name="set_b_player_tags_expl">Visar etiketter som FHD, 50 FPS och 5.1 i spelaren</string>
+    <string name="set_b_player_description">Programbeskrivning</string>
+    <string name="set_b_player_description_expl">Visar i livespelaren vad programmet handlar om</string>
+    <string name="set_h_player_info">Spelarinfo</string>
+    <string name="set_b_up_preview">Upp väljer förhandsvisningen</string>
+    <string name="set_b_up_preview_expl">Upp på den översta kanalen går till förhandsvisningen. OK öppnar den i helskärm, Upp igen går till menyn</string>
+    <string name="set_b_back_last">Tillbaka går till senaste kanalen</string>
+    <string name="set_b_back_last_expl">I live-tv i helskärm växlar Tillbaka mellan de två senaste kanalerna. Håll in Tillbaka för att lämna</string>
+    <string name="sports_followed_only">Bara matcher du följer</string>
+    <string name="sports_followed_only_expl">Listan visar bara ligorna och lagen du följer</string>
+    <string name="sports_no_followed">Ingen liga eller inget lag du följer spelar den här dagen</string>
+    <string name="live_menu_move_to">Flytta till en annan kategori</string>
+    <string name="live_menu_move_to_title">Flytta %1$s till</string>
+    <string name="live_menu_move_back">Lägg tillbaka i sin egen kategori</string>
+    <string name="set_b_backup_nas">Spara på en nätverksresurs</string>
+    <string name="set_b_backup_nas_expl">Säkerhetskopior hamnar på din NAS eller dator, i en mapp som heter IMD TV Backups. Återställ visar dem på varje box som använder samma resurs. Inspelningar använder också den här resursen</string>
+</resources>

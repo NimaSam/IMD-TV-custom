@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_shift_live">Przejdź do transmisji na żywo</string>
+    <string name="set_b_arrows_skip">Lewo i Prawo przewijają</string>
+    <string name="set_b_arrows_skip_expl">W filmach, serialach i przy oglądaniu wstecz Lewo i Prawo przewijają od razu, gdy sterowanie jest ukryte. Wył.: najpierw pokazują sterowanie. OK zawsze je pokazuje.</string>
+    <string name="set_a_match_again">Filtruj ponownie teraz</string>
+    <string name="set_a_match_again_expl">Ponownie ukrywa na każdej playliście wszystkie kategorie inne niż %1$s</string>
+    <string name="live_picker_not_loaded">Program wczyta się po wybraniu</string>
+    <string name="live_rail_all">Wszystkie kanały</string>
+    <string name="live_menu_sort_number">Numer kanału</string>
+    <string name="vod_remove_continue">Usuń z Kontynuuj oglądanie</string>
+    <string name="set_b_start_favourite">Zacznij od pierwszego ulubionego</string>
+    <string name="set_b_start_favourite_expl">Otwiera pierwszy ulubiony kanał zamiast ostatniego. Kanał w górę i w dół przechodzi wtedy po ulubionych</string>
+    <string name="set_b_continue_first">Najpierw Kontynuuj oglądanie</string>
+    <string name="set_b_continue_first_expl">Umieszcza wiersz Kontynuuj oglądanie nad ulubionymi</string>
+    <string name="set_b_continue_wide">Szerokie karty w Kontynuuj oglądanie</string>
+    <string name="set_b_continue_wide_expl">Pokazuje Kontynuuj oglądanie jako poziome obrazy zamiast plakatów</string>
+    <string name="set_b_whats_new_on">Pokazuj nowości</string>
+    <string name="set_b_whats_new_on_expl">Pokazuje raz listę zmian po aktualizacji</string>
+    <string name="set_a_number_per_category">Numeruj od 1 w każdej kategorii</string>
+    <string name="set_a_number_per_category_expl">Liczy kanały według miejsca w kategorii zamiast numerów z playlisty. Przyciski numeryczne też z tego korzystają</string>
+    <string name="set_a_all_channels">Wszystkie kanały</string>
+    <string name="set_a_all_channels_expl">Dodaje kategorię ze wszystkimi kanałami z widocznych kategorii (do 5000)</string>
+    <string name="set_b_player_tags">Oznaczenia strumienia</string>
+    <string name="set_b_player_tags_expl">Pokazuje w odtwarzaczu oznaczenia takie jak FHD, 50 FPS i 5.1</string>
+    <string name="set_b_player_description">Opis programu</string>
+    <string name="set_b_player_description_expl">Pokazuje w odtwarzaczu na żywo, o czym jest program</string>
+    <string name="set_h_player_info">Informacje w odtwarzaczu</string>
+    <string name="set_b_up_preview">Góra wybiera podgląd</string>
+    <string name="set_b_up_preview_expl">Góra na pierwszym kanale przechodzi do podglądu. OK otwiera go na pełnym ekranie, a kolejna Góra przechodzi do menu</string>
+    <string name="set_b_back_last">Wstecz wraca do ostatniego kanału</string>
+    <string name="set_b_back_last_expl">W telewizji na żywo na pełnym ekranie Wstecz przełącza dwa ostatnie kanały. Przytrzymaj Wstecz, aby wyjść</string>
+    <string name="sports_followed_only">Tylko obserwowane mecze</string>
+    <string name="sports_followed_only_expl">Lista pokazuje tylko ligi i drużyny, które obserwujesz</string>
+    <string name="sports_no_followed">Tego dnia nie gra żadna obserwowana liga ani drużyna</string>
+    <string name="live_menu_move_to">Przenieś do innej kategorii</string>
+    <string name="live_menu_move_to_title">Przenieś %1$s do</string>
+    <string name="live_menu_move_back">Przywróć do własnej kategorii</string>
+    <string name="set_b_backup_nas">Zapisuj w udziale sieciowym</string>
+    <string name="set_b_backup_nas_expl">Kopie trafiają na NAS lub komputer, do folderu IMD TV Backups. Przywracanie pokazuje je na każdym urządzeniu z tym samym udziałem. Nagrania też korzystają z tego udziału</string>
+</resources>
