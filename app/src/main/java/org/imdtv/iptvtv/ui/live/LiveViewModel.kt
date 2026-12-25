@@ -470,7 +470,11 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     fun toPreviousChannel(dir: Int) { history.step(dir)?.let(::switchTo) }
 
     /** A remote button set to Last channel: flips between the two channels watched last. */
-    fun lastChannel() { history.flip()?.let(::switchTo) }
+    fun lastChannel(): Boolean = history.flip()?.let(::switchTo) != null
+
+    /** The preview as a stop above the guide's top row (PreviewLink.byKey); [leavePreview] true = back to the row. */
+    val previewFocus = androidx.compose.ui.focus.FocusRequester()
+    var leavePreview: ((Boolean) -> Unit)? = null
 
     private var previewJob: kotlinx.coroutines.Job? = null
 
@@ -751,6 +755,9 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun addToGroup(ch: ChannelEntity, groupId: Long) { viewModelScope.launch { c.db.customGroupDao().addChannel(groupId, ch.id) } }
+
+    /** #211: into another of its playlist's categories; null puts it back in its own. */
+    fun moveToCategory(ch: ChannelEntity, cat: CategoryEntity?) { viewModelScope.launch { c.db.channelDao().run { if (cat == null) clearMove(ch.id) else moveToCategory(ch.id, cat.id) } } }
 
     /** #104: copies every channel of [cat], in its order, into your category [groupId], or a new one called [newName]. */
     fun copyCategory(cat: CategoryEntity, groupId: Long?, newName: String? = null) {

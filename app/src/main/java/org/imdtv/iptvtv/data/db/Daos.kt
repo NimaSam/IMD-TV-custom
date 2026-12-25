@@ -285,6 +285,10 @@ abstract class ChannelDao {
     @Query("UPDATE channel SET customName = :name WHERE id = :id") abstract suspend fun setCustomName(id: Long, name: String?)
     @Query("UPDATE channel SET customNumber = :n WHERE id = :id") abstract suspend fun setCustomNumber(id: Long, n: Int?)
     @Query("UPDATE channel SET parentalLock = :on WHERE id = :id") abstract suspend fun setParentalLock(id: Long, on: Boolean)
+    /** #211: into another category, keeping the first one it came from; [clearMove] puts it back there (if it still exists). */
+    @Query("UPDATE channel SET movedFrom = coalesce(movedFrom, categoryId, 0), categoryId = :cat, sortOrder = NULL WHERE id = :id") abstract suspend fun moveToCategory(id: Long, cat: Long)
+    @Query("UPDATE channel SET categoryId = (SELECT id FROM category WHERE id = movedFrom), movedFrom = NULL, sortOrder = NULL WHERE id = :id AND movedFrom IS NOT NULL") abstract suspend fun clearMove(id: Long)
+    @Query("UPDATE channel SET categoryId = (SELECT id FROM category WHERE id = movedFrom), movedFrom = NULL, sortOrder = NULL WHERE providerId = :p AND movedFrom IS NOT NULL") abstract suspend fun clearMoves(p: Long)
     /** Other channels of the playlist already showing number [n]. */
     @Query("SELECT * FROM channel WHERE providerId = :p AND id != :id AND coalesce(customNumber, number) = :n")
     abstract suspend fun numberHolders(p: Long, id: Long, n: Int): List<ChannelEntity>

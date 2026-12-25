@@ -54,6 +54,8 @@ data class BPlaylist(
     val channelNumbers: List<BChannelNumber> = emptyList(),
     /** Channels with Parental Lock on, by remote id (older backups have none). */
     val lockedChannels: List<String> = emptyList(),
+    /** Channels moved to another of the playlist's categories (#211; older backups have none). */
+    val movedChannels: List<BMove> = emptyList(),
     /** Channels hidden one by one, by remote id (older backups have none; a sync follower kept showing them, #22). */
     val hiddenChannels: List<String> = emptyList(),
     /** Renamed channels and channels with their own guide offset (older backups have none). */
@@ -88,6 +90,9 @@ data class BGuideLink(val channel: String, val source: String, val xmltvId: Stri
 /** [member] plays through [head]; both remote ids. */
 @Serializable
 data class BMerge(val member: String, val head: String)
+
+@Serializable
+data class BMove(val channel: String, val category: String)
 
 @Serializable
 data class BChannelNumber(val channel: String, val number: Int)
@@ -277,6 +282,8 @@ data class BSettings(
     val leftHoldCatchUp: Boolean = DEFAULTS.leftHoldCatchUp,
     val wrapChannelList: Boolean = DEFAULTS.wrapChannelList,
     val reminderSwitch: Boolean = DEFAULTS.reminderSwitch,
+    val upToPreview: Boolean = DEFAULTS.upToPreview,
+    val backLastChannel: Boolean = DEFAULTS.backLastChannel,
     val arrowsSkip: Boolean = DEFAULTS.arrowsSkip,
     val playerTags: Boolean = DEFAULTS.playerTags,
     val playerDescription: Boolean = DEFAULTS.playerDescription,
@@ -323,6 +330,7 @@ data class BSettings(
             epgUpdateOnStart = epgUpdateOnStart,
             updateSpeed = org.imdtv.iptvtv.data.settings.UpdateSpeed.entries.find { it.name == updateSpeed } ?: d.updateSpeed,
             leftHoldCatchUp = leftHoldCatchUp, wrapChannelList = wrapChannelList, reminderSwitch = reminderSwitch,
+            upToPreview = upToPreview, backLastChannel = backLastChannel,
             arrowsSkip = arrowsSkip, playerTags = playerTags, playerDescription = playerDescription, whatsNewOn = whatsNewOn, numberPerCategory = numberPerCategory, continueFirst = continueFirst, continueWide = continueWide, allChannels = allChannels, sportsFollowedOnly = sportsFollowedOnly, startOnFavourite = startOnFavourite,
             epgUpdateOnPlaylistChange = epgUpdateOnPlaylistChange,
             epgDaysToKeep = epgDaysToKeep,
@@ -363,6 +371,7 @@ data class BSettings(
             zapLeftRight = s.zapLeftRight, dpadKeys = s.dpadKeys, backToFullScreen = s.backToFullScreen, backToCategories = s.backToCategories, showChannelNumbers = s.showChannelNumbers, clock24h = s.clock24h,
             playerClockMode = s.playerClock.name, showDate = s.showDate, themeLooks = s.themeLooks, guidesOff = s.guidesOff.toList(), topMenuOrder = s.topMenuOrder, topMenuNames = s.topMenuNames, topMenuHidden = s.topMenuHidden.toList(), topMenuStyle = s.topMenuStyle.name, topMenuDim = s.topMenuDim.name, topMenuOpenOnHighlight = s.topMenuOpenOnHighlight, homeHidden = s.homeHidden.toList(), homeOn = s.homeOn, homeOrder = s.homeOrder, logoCountries = s.logoCountries?.toList(), liveSubtitlesOn = s.liveSubtitlesOn, showRecent = s.showRecent, showOverlayRecents = s.showOverlayRecents, showLiveBadge = s.showLiveBadge, showCatchUpCategory = s.showCatchUpCategory, showNavHints = s.showNavHints, showCategoryCounts = s.showCategoryCounts, railHoldJump = s.railHoldJump, railHoldSides = s.railHoldSides, genreGroups = s.genreGroups, autoGuide = s.autoGuide, autoGuideCountry = s.autoGuideCountry, onlineSubs = s.onlineSubs, globalGroups = s.globalGroups, favouritesPerPlaylist = s.favouritesPerPlaylist, customColours = s.customColours, railOtherPlaylists = s.railOtherPlaylists, autoHideMenu = s.autoHideMenu, railOpenOnFocus = s.railOpenOnFocus, dateMonthFirst = s.dateFormat.monthFirst, dateFormat = s.dateFormat.name, clock12Colon = s.clock12Colon, categoriesAz = s.categoriesAz, wideGuideNames = s.channelWidth == org.imdtv.iptvtv.data.settings.ChannelWidth.XLARGE, channelWidth = s.channelWidth.name, markPlaying = s.markPlaying, playlistInPlayer = s.playlistInPlayer, playlistInGuide = s.playlistInGuide, railDocked = s.railDocked, multiPip = s.multiPip, multiFrame = s.multiFrame, autoplayNext = s.autoplayNext, externalPlayer = s.externalPlayer, videoAspect = s.videoAspect.name, vodTwoRows = s.vodTwoRows, titleSize = s.titleSize.name, logoSize = s.logoSize.name, vodTitleSize = s.vodTitleSize.name, epgTextSize = s.epgTextSize.name, guideDisplay = s.guideDisplay.name, vodSort = s.vodSort.name, parentalOn = s.parentalOn, parentalPin = s.parentalPin, parentalWord = s.parentalWord, ageLimit = s.ageLimit.name, unlockFor = s.unlockFor.name, lockUnrated = s.lockUnrated, lockSettings = s.lockSettings, catchUpOn = s.catchUpOn, holdBackOther = s.holdBackOther, holdBackToPlaying = s.holdBackToPlaying, guideTimeoutMin = s.guideTimeoutMin, descScrollSec = s.descScrollSec, favouritesSortBy = s.favouritesSortBy?.name,
             updateSpeed = s.updateSpeed.name, leftHoldCatchUp = s.leftHoldCatchUp, wrapChannelList = s.wrapChannelList, reminderSwitch = s.reminderSwitch,
+            upToPreview = s.upToPreview, backLastChannel = s.backLastChannel,
             arrowsSkip = s.arrowsSkip, playerTags = s.playerTags, playerDescription = s.playerDescription, whatsNewOn = s.whatsNewOn, numberPerCategory = s.numberPerCategory, continueFirst = s.continueFirst, continueWide = s.continueWide, allChannels = s.allChannels, sportsFollowedOnly = s.sportsFollowedOnly, startOnFavourite = s.startOnFavourite, headerSize = s.headerSize.name, previewFade = s.previewFade, themeDark = s.themeDark, guideKinds = s.guideOrder.map { it.name },
             removeNameSymbols = s.removeNameSymbols, capitaliseNames = s.capitaliseNames, mergeChannels = s.mergeChannels, mergeAcross = s.mergeAcross, mergeBy = s.mergeBy.name,
             recordingOn = s.recordingOn, recordButtons = s.recordButtons, recordTo = s.recordTo.name, shiftTo = s.shiftTo.name, startEarlyMin = s.startEarlyMin, endLateMin = s.endLateMin,

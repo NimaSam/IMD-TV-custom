@@ -179,6 +179,20 @@ class BackupTest {
         assertEquals(listOf<Int?>(null), b.db.channelDao().allByCategory(sport.id).map { it.sortOrder })
     }
 
+    @Test fun movedChannelsRoundTrip() = runTest { // #211
+        val a = env()
+        val p = a.providers.add(xtream()).also { a.providers.syncNow(it) }
+        val sport = a.db.categoryDao().all(p, Kind.LIVE).first { it.remoteId == "6" }.id
+        a.db.channelDao().moveToCategory(a.db.channelDao().byProvider(p).first { it.remoteId == "1" }.id, sport)
+        val decoded = decodeBackup(encodeBackup(a.backup.create()))
+
+        val b = env()
+        b.providers.add(xtream().copy(name = "Other")).also { b.providers.syncNow(it) }
+        b.backup.restorePlaylist(decoded.playlists.single(), "alice-user", "s3cret-pw") {}
+        val q = b.db.providerDao().all().last().id
+        assertEquals(b.db.categoryDao().all(q, Kind.LIVE).first { it.remoteId == "6" }.id, b.db.channelDao().byProvider(q).first { it.remoteId == "1" }.categoryId)
+    }
+
     @Test fun topMenuRoundTrips() {
         val s = AppSettings(topMenuOrder = listOf("SETTINGS", "LIVE"), topMenuNames = mapOf("LIVE" to "TV Guide = now"), topMenuHidden = setOf("SPORTS"),
             topMenuStyle = TopMenuStyle.ICON, topMenuDim = TopMenuDim.STRONG, topMenuOpenOnHighlight = true, homeHidden = setOf("sport"), homeOrder = listOf("recent", "sport"))

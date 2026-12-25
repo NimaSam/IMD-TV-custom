@@ -375,12 +375,14 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                     SettingsGroup.REMOTE -> {
                         SettingsHeading(R.string.set_h_full_screen, top = false)
                         WatchingRows(vm, rowsFocus)
+                        SwitchRow(stringResource(R.string.set_b_back_last), stringResource(R.string.set_b_back_last_expl), s.backLastChannel) { on -> vm.update { it.copy(backLastChannel = on) } }
                         SettingsHeading(R.string.set_h_tv_guide)
                         ChoiceRow(stringResource(R.string.set_b_back_guide), stringResource(R.string.set_b_back_guide_expl),
                             listOf(0, 1, 2), if (s.backToFullScreen) 2 else if (s.backToCategories) 1 else 0,
                             { stringResource(when (it) { 2 -> R.string.set_b_go_fullscreen; 1 -> R.string.set_b_go_categories; else -> R.string.set_b_go_menu }) }, default = 0) { v ->
                             vm.update { it.copy(backToFullScreen = v == 2, backToCategories = v == 1) } }
                         SwitchRow(stringResource(R.string.set_b_hold_back), stringResource(R.string.set_b_hold_back_expl), s.holdBackOther) { on -> vm.update { it.copy(holdBackOther = on) } }
+                        SwitchRow(stringResource(R.string.set_b_up_preview), stringResource(R.string.set_b_up_preview_expl), s.upToPreview) { on -> vm.update { it.copy(upToPreview = on) } }
                         SwitchRow(stringResource(R.string.set_b_hold_back_playing), stringResource(R.string.set_b_hold_back_playing_expl), s.holdBackToPlaying) { on -> vm.update { it.copy(holdBackToPlaying = on) } }
                         SwitchRow(stringResource(R.string.set_a_rail_open_on_focus), stringResource(R.string.set_a_rail_open_on_focus_expl), s.railOpenOnFocus) { on -> vm.update { it.copy(railOpenOnFocus = on) } }
                         // #129: Off / Up and down / Left and right, kept as the two switches it was built from.

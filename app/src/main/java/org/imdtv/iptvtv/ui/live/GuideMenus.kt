@@ -31,6 +31,7 @@ import org.imdtv.iptvtv.ui.TextPrompt
 internal sealed interface GuideMenu {
     data class Channel(val ch: ChannelEntity) : GuideMenu
     data class AddTo(val ch: ChannelEntity) : GuideMenu
+    data class MoveTo(val ch: ChannelEntity) : GuideMenu
     data class NewGroup(val ch: ChannelEntity) : GuideMenu
     /** Category menu › Copy channels to (#104): one of your categories, or a new one. */
     data class CopyTo(val cat: CategoryEntity) : GuideMenu
@@ -114,7 +115,7 @@ private fun GuideMenusFor(vm: LiveViewModel, state: GuideState, m: GuideMenu) {
         is GuideMenu.Channel -> {
             // Items opening another menu (a ›): Add to category, Recording, Catch-up, Guide options, Merge options, Change logo.
             val more = setOf(R.string.live_menu_add_to_category, R.string.live_menu_recording, R.string.live_menu_catchup, R.string.live_menu_guide_options,
-                R.string.live_menu_merge_options, R.string.live_menu_change_logo).map { stringResource(it) }.toSet()
+                R.string.live_menu_merge_options, R.string.live_menu_change_logo, R.string.live_menu_move_to).map { stringResource(it) }.toSet()
             ContextMenu(m.ch.displayName(strip), buildList {
             val fav = m.ch.id in favourites
             add((if (fav) stringResource(R.string.live_menu_fav_remove) else stringResource(R.string.live_menu_fav_add)) to {
@@ -122,6 +123,7 @@ private fun GuideMenusFor(vm: LiveViewModel, state: GuideState, m: GuideMenu) {
                 vm.toggleFavourite(m.ch); state.menu = null
             })
             add(stringResource(R.string.live_menu_add_to_category) to { state.menu = GuideMenu.AddTo(m.ch) })
+            if (entry is RailEntry.Provider) add(stringResource(R.string.live_menu_move_to) to { state.menu = GuideMenu.MoveTo(m.ch) })
             (entry as? RailEntry.Custom)?.let { e ->
                 add(stringResource(R.string.live_menu_remove_from_group, e.group.name) to { state.refocusOnChange = true; vm.removeFromGroup(m.ch, e.group.id); state.menu = null })
             }
@@ -228,6 +230,15 @@ private fun GuideMenusFor(vm: LiveViewModel, state: GuideState, m: GuideMenu) {
         is GuideMenu.AddTo -> ContextMenu(stringResource(R.string.live_menu_add_to_title, m.ch.displayName(strip)),
             groups.map { g -> g.name to { vm.addToGroup(m.ch, g.id); state.menu = null } } +
                 (stringResource(R.string.live_menu_new_category_item) to { state.menu = GuideMenu.NewGroup(m.ch) })) { state.menu = null }
+        is GuideMenu.MoveTo -> {
+            val cats = rail.orEmpty().mapNotNull { it.entry as? RailEntry.Provider }.filter { it.category.providerId == m.ch.providerId && it.category.id != m.ch.categoryId }.map { it to it.titleText() }
+            val back = stringResource(R.string.live_menu_move_back)
+            ContextMenu(stringResource(R.string.live_menu_move_to_title, m.ch.displayName(strip)), buildList {
+                fun to(cat: CategoryEntity?) { state.refocusOnChange = true; vm.moveToCategory(m.ch, cat); state.menu = null }
+                if (m.ch.movedFrom != null) add(back to { to(null) })
+                cats.forEach { (e, name) -> add(name to { to(e.category) }) }
+            }) { state.menu = GuideMenu.Channel(m.ch) }
+        }
         is GuideMenu.NewGroup -> TextPrompt(stringResource(R.string.live_menu_new_category), "", stringResource(R.string.live_menu_category_name),
             onSave = { if (it.isNotEmpty()) vm.addToNewGroup(m.ch, it); state.menu = null }) { state.menu = null }
         is GuideMenu.Rename -> TextPrompt(stringResource(R.string.live_menu_rename_channel), m.ch.customName ?: m.ch.displayName(strip), stringResource(R.string.live_menu_rename_hint),

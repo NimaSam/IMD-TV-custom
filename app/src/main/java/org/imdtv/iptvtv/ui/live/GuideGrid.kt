@@ -173,6 +173,7 @@ fun GuideGrid(
     /** Left held down; null = as [onLeftAtStart] (Celestial Q: a tap goes to the menu, a hold to the categories). */ onHoldLeft: (() -> Unit)? = null,
     /** Celestial Q's Catch-Up TV: programmes that started before now only. */ pastOnly: Boolean = false,
 ) {
+    val previewLink = LocalPreviewLink.current
     val multiLine = vm.settings.collectAsState().value.multiLineGuide
     val epg = vm.settings.collectAsState().value.epgTextSize.scale
     val logoSource by vm.logoSource.collectAsState()
@@ -290,6 +291,11 @@ fun GuideGrid(
                                     return@onPreviewKeyEvent true
                                 }
                                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                                if (i == 0 && e.key == Key.DirectionUp && state.previewing && previewLink?.byKey == true) {
+                                    vm.leavePreview = { toRow -> state.heldFocus = null; if (toRow) state.refocus() }
+                                    state.heldFocus = vm.previewFocus; state.refocus()
+                                    return@onPreviewKeyEvent true
+                                }
                                 if (vm.settings.value.wrapChannelList) wrapRow(i, channels.size, e.key)?.let { j ->
                                     // Held, the list stops at its end; a fresh press goes round.
                                     if (e.nativeKeyEvent.repeatCount == 0) { state.focusIndex = j; scope.launch { state.list.scrollToItem(j); state.refocus() } }

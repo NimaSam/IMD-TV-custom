@@ -231,6 +231,8 @@ class MainActivity : ComponentActivity() {
                     Unit
                 }
                 val guideToMenu = { if (settings.theme == ThemeId.CELESTIAL_RETRO) live.retroGuideOpen = false else runCatching { menuFocus.requestFocus() }; Unit }
+                val previewLink = remember(inGuide, settings.upToPreview, settings.theme) {
+                    if (inGuide) org.imdtv.iptvtv.ui.live.PreviewLink(settings.upToPreview, guideToFull, guideToMenu) else null }
                 // Uptime of the last key press, for the guide timeout; plain, so a key press doesn't recompose this screen.
                 val lastKey = remember { longArrayOf(0) }
                 // Hold Back: 1 = pressed, 2 = held (the other action done; its release must not also be a Back).
@@ -400,7 +402,8 @@ class MainActivity : ComponentActivity() {
                             onLeave = { close -> if (close) app.multi.value = emptyList(); app.back() })
                     }
                     val screens = @androidx.compose.runtime.Composable { card: XcubeCard? ->
-                    CompositionLocalProvider(org.imdtv.iptvtv.ui.live.LocalHoldPreview provides (leaving != null)) { when (top) {
+                    CompositionLocalProvider(org.imdtv.iptvtv.ui.live.LocalHoldPreview provides (leaving != null),
+                        org.imdtv.iptvtv.ui.live.LocalPreviewLink provides previewLink) { when (top) {
                         Screen.Loading -> Unit
                         is Screen.Setup -> Box(Modifier.sportsBackground()) { ProviderFormScreen(app, settingsVm, top.editId) }
                         is Screen.Settings -> SettingsScreen(settingsVm, onAddPlaylist = app::addPlaylist, onEditPlaylist = app::editPlaylist,

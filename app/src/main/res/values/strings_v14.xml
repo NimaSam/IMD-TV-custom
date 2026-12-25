@@ -26,4 +26,14 @@
     <string name="set_b_player_description">Programme Description</string>
     <string name="set_b_player_description_expl">Shows what the programme is about in the live player</string>
     <string name="set_h_player_info">Player Info</string>
+    <string name="set_b_up_preview">Up Selects the Preview</string>
+    <string name="set_b_up_preview_expl">Up on the top channel goes to the preview. OK opens it full screen, Up again goes to the menu</string>
+    <string name="set_b_back_last">Back Goes to Last Channel</string>
+    <string name="set_b_back_last_expl">In full screen Live TV, Back flips between the last two channels. Hold Back to leave</string>
+    <string name="sports_followed_only">Followed Games Only</string>
+    <string name="sports_followed_only_expl">The list only shows the leagues and teams you follow</string>
+    <string name="sports_no_followed">None of the leagues or teams you follow play on this day</string>
+    <string name="live_menu_move_to">Move to Another Category</string>
+    <string name="live_menu_move_to_title">Move %1$s To</string>
+    <string name="live_menu_move_back">Put Back in Its Own Category</string>
 </resources>

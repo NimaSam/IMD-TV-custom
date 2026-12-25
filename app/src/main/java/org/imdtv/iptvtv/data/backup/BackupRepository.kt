@@ -74,7 +74,8 @@ class BackupRepository(
             nameStrip = p.nameStrip, epgSources = sources,
             categories = db.categoryDao().allKinds(p.id).map { BCategory(it.kind.name, it.remoteId, it.hidden, it.sortOrder, it.pinned, it.sortBy.name, it.parentalLock, it.customName) },
             groups = db.customGroupDao().observe(p.id).first().map { BGroup(it.name, it.sortOrder, db.customGroupDao().memberRemoteIds(it.id), it.placement.name, it.sortBy.name) },
-            favourites = favourites, categoryStrip = p.categoryStrip, channelOrder = channelOrder, contentOff = p.contentOff, enabled = p.enabled, channelNumbers = channelNumbers, lockedChannels = chans.filter { it.parentalLock }.map { it.remoteId },
+            favourites = favourites, categoryStrip = p.categoryStrip, channelOrder = channelOrder, contentOff = p.contentOff, enabled = p.enabled, channelNumbers = channelNumbers,
+            movedChannels = chans.filter { it.movedFrom != null }.mapNotNull { c -> liveCats[c.categoryId]?.let { BMove(c.remoteId, it) } }, lockedChannels = chans.filter { it.parentalLock }.map { it.remoteId },
             hiddenChannels = chans.filter { it.hidden }.map { it.remoteId },
             channelEdits = chans.filter { it.customName != null || it.epgOffsetMinutes != null || webLogo(it.customLogo) != null }
                 .map { BChannelEdit(it.remoteId, it.customName, it.epgOffsetMinutes, webLogo(it.customLogo)) },
@@ -270,6 +271,7 @@ class BackupRepository(
                 db.favouriteDao().deleteForProvider(id)
                 db.customGroupDao().deleteForProvider(id)
                 db.channelDao().clearSortOrders(id)
+                db.channelDao().clearMoves(id)
                 db.channelDao().clearUserEdits(id) // hidden, renamed, numbers, offsets, locks, hand merges: the master's replace them
                 db.epgDao().deleteManualLinks(id)
                 // shortcut: a logo the master drops stays on followers (theirs may be a file on that box), clear it by hand there.
@@ -309,6 +311,11 @@ class BackupRepository(
         var seriesIds: Map<String, Long>? = null
         suspend fun movies() = movieIds ?: db.movieDao().remoteIds(id).associate { it.remoteId to it.id }.also { movieIds = it }
         suspend fun series() = seriesIds ?: db.seriesDao().remoteIds(id).associate { it.remoteId to it.id }.also { seriesIds = it }
+        // Before the order below: moving clears a channel's place.
+        b.movedChannels.forEach { m ->
+            val ch = channels[m.channel]; val cat = cats[Kind.LIVE.name to m.category]
+            if (ch != null && cat != null) { db.channelDao().moveToCategory(ch, cat.id); applied++ } else skipped++
+        }
         b.channelOrder.forEach { o ->
             if (cats[Kind.LIVE.name to o.category] == null) { skipped += o.channels.size; return@forEach }
             o.channels.forEachIndexed { i, r -> channels[r]?.let { db.channelDao().setSortOrder(it, i); applied++ } ?: skipped++ }

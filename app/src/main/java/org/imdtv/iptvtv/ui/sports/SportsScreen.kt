@@ -278,6 +278,7 @@ fun SportsSettingsRows(s: AppSettings, update: ((AppSettings) -> AppSettings) ->
     SwitchRow(stringResource(R.string.sports_show_tab), stringResource(R.string.sports_show_tab_expl), s.sportsTab, first) { on -> update { it.copy(sportsTab = on) } }
     SwitchRow(stringResource(R.string.sports_reminders), stringResource(R.string.sports_reminders_expl), s.sportsReminders) { on -> update { it.copy(sportsReminders = on) } }
     SwitchRow(stringResource(R.string.sports_spoiler_free), stringResource(R.string.sports_spoiler_free_expl), s.spoilerFree) { on -> update { it.copy(spoilerFree = on) } }
+    SwitchRow(stringResource(R.string.sports_followed_only), stringResource(R.string.sports_followed_only_expl), s.sportsFollowedOnly) { on -> update { it.copy(sportsFollowedOnly = on) } }
     SwitchRow(stringResource(R.string.sports_team_results), stringResource(R.string.sports_team_results_expl), s.sportsTeamResults) { on -> update { it.copy(sportsTeamResults = on) } }
     org.imdtv.iptvtv.ui.settings.SettingsHeading(R.string.set_h_preview)
     SwitchRow(stringResource(R.string.sports_preview_fade), stringResource(R.string.sports_preview_fade_expl), s.sportsPreviewFade) { on -> update { it.copy(sportsPreviewFade = on) } }
@@ -447,9 +448,10 @@ private fun androidx.compose.foundation.layout.BoxScope.GamesPage(vm: SportsView
 
     // All matches: league sections; only this part scrolls, so the preview stays put.
     Box(Modifier.padding(start = 24.dp, top = 356.dp, end = 24.dp, bottom = 12.dp).fillMaxSize().panel().padding(horizontal = 12.dp, vertical = 6.dp)) {
-        if (fetched != null && all.isEmpty()) Text(stringResource(R.string.sports_no_games), fontSize = 12.sp,
+        val shown = remember(all, s.sportsFollowedOnly, s.sportsLeagues, s.sportsTeams) { if (s.sportsFollowedOnly) org.imdtv.iptvtv.data.sports.favouritesFirst(all, s.sportsTeams, s.sportsLeagues).first else all }
+        if (fetched != null && shown.isEmpty()) Text(stringResource(if (all.isEmpty()) R.string.sports_no_games else R.string.sports_no_followed), fontSize = 12.sp,
             color = colors.muted, modifier = Modifier.align(Alignment.Center))
-        val sections = remember(all, s.sportsLeagues) { all.groupBy { it.league.sport.key + it.leagueName }.toList().map { (name, games) -> name to liveFirst(games) }
+        val sections = remember(shown, s.sportsLeagues) { shown.groupBy { it.league.sport.key + it.leagueName }.toList().map { (name, games) -> name to liveFirst(games) }
             .sortedBy { it.second.first().league.id !in s.sportsLeagues } }
         // Each league is exactly 76 dp (16 heading + 4 + 56 cards) and two plus their gap fill the panel, so no row is cut off at the bottom.
         // Exactly four cards across: with scroll-only-if-needed, moving along shifts by whole cards, none half off the edge.

@@ -198,8 +198,9 @@ class CatalogueSync(
         val existing = dao.byProvider(providerId).associateBy { it.remoteId }
         val fresh = ArrayList<ChannelEntity>(); val changed = ArrayList<ChannelFromProvider>()
         unique.forEach { ch ->
-            val catId = c.idByRemote[resolve(ch.categoryRemoteId)]
             val old = existing[ch.remoteId]
+            // #211: one the user moved stays where they put it, until that category goes.
+            val catId = old?.categoryId?.takeIf { old.movedFrom != null } ?: c.idByRemote[resolve(ch.categoryRemoteId)]
             if (old == null) fresh += ChannelEntity(providerId = providerId, categoryId = catId, remoteId = ch.remoteId, name = ch.name,
                 logo = ch.logo, number = ch.number, tvgId = ch.tvgId, streamUrl = ch.streamUrl, drmType = ch.drm?.type, drmKey = ch.drm?.key, archiveDays = ch.archiveDays, catchupSource = ch.catchupSource)
             else ChannelFromProvider(old.id, ch.name, ch.logo, ch.number, ch.tvgId, ch.streamUrl, catId, ch.drm?.type, ch.drm?.key, ch.archiveDays, ch.catchupSource).let { n ->

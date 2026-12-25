@@ -68,6 +68,27 @@ class CatalogueSyncTest {
         assertEquals(9, c.sortOrder)
     }
 
+    /** #211: a moved channel stays where the user put it over syncs, goes back on request, and when its new category is gone. */
+    @Test
+    fun movedChannelStaysPut() = runTest {
+        val p = db.insertTestProvider()
+        val src = FakeSource(liveCats = listOf(live("5", "UK"), live("6", "Sports")), channels = listOf(channel("a", "A"), channel("b", "B")))
+        sync.sync(p, src)
+        val sports = liveCat(p, "6").id
+        db.channelDao().moveToCategory(chan(p, "a")!!.id, sports)
+        src.channels = listOf(channel("a", "A HD"), channel("b", "B"))
+        sync.sync(p, src)
+        assertEquals("A HD" to sports, chan(p, "a")!!.let { it.name to it.categoryId })
+        db.channelDao().clearMove(chan(p, "a")!!.id)
+        assertEquals(liveCat(p, "5").id, chan(p, "a")!!.categoryId)
+        assertNull(chan(p, "a")!!.movedFrom)
+
+        db.channelDao().moveToCategory(chan(p, "a")!!.id, sports)
+        src.liveCats = listOf(live("5", "UK"))
+        sync.sync(p, src)
+        assertEquals(liveCat(p, "5").id, chan(p, "a")!!.categoryId)
+    }
+
     @Test
     fun countryRedetectedHiddenKept() = runTest {
         val p = db.insertTestProvider()

@@ -115,6 +115,8 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val leftHoldCatchUp = booleanPreferencesKey("left_hold_catch_up")
     private val wrapChannelList = booleanPreferencesKey("wrap_channel_list")
     private val reminderSwitch = booleanPreferencesKey("reminder_switch")
+    private val upToPreview = booleanPreferencesKey("up_to_preview")
+    private val backLastChannel = booleanPreferencesKey("back_last_channel")
     private val arrowsSkip = booleanPreferencesKey("arrows_skip")
     private val playerTags = booleanPreferencesKey("player_tags")
     private val playerDescription = booleanPreferencesKey("player_description")
@@ -286,6 +288,8 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             leftHoldCatchUp = this[leftHoldCatchUp] ?: d.leftHoldCatchUp,
             wrapChannelList = this[wrapChannelList] ?: d.wrapChannelList,
             reminderSwitch = this[reminderSwitch] ?: d.reminderSwitch,
+            upToPreview = this[upToPreview] ?: d.upToPreview,
+            backLastChannel = this[backLastChannel] ?: d.backLastChannel,
             arrowsSkip = this[arrowsSkip] ?: d.arrowsSkip,
             playerTags = this[playerTags] ?: d.playerTags,
             playerDescription = this[playerDescription] ?: d.playerDescription,
@@ -438,6 +442,8 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[leftHoldCatchUp] = s.leftHoldCatchUp
         this[wrapChannelList] = s.wrapChannelList
         this[reminderSwitch] = s.reminderSwitch
+        this[upToPreview] = s.upToPreview
+        this[backLastChannel] = s.backLastChannel
         this[arrowsSkip] = s.arrowsSkip
         this[playerTags] = s.playerTags
         this[playerDescription] = s.playerDescription

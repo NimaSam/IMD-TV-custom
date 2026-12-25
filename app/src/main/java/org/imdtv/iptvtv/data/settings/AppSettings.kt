@@ -460,6 +460,10 @@ data class AppSettings(
     val wrapChannelList: Boolean = false,
     /** A reminder nobody answered switches to its channel when the programme starts. */
     val reminderSwitch: Boolean = false,
+    /** #185: Up on the guide's top channel goes to the preview; OK there opens it full screen. */
+    val upToPreview: Boolean = false,
+    /** Live full screen: Back flips to the last channel, held it leaves (Discord, 23 Dec). */
+    val backLastChannel: Boolean = false,
     /** Movies, series and catch-up: Left/Right skip back/forward while the controls are hidden (Discord, 23-25 Dec); off = they show the controls. */
     val arrowsSkip: Boolean = true,
     /** The resolution, frame rate and sound tags in the player's info. */

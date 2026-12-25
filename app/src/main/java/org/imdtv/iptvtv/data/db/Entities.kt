@@ -129,6 +129,8 @@ data class ChannelEntity(
     @ColumnInfo(defaultValue = "0") val mergeHead: Boolean = false,
     /** Hold OK on a channel › Enable Parental Lock: playing it needs the PIN. */
     @ColumnInfo(defaultValue = "0") val parentalLock: Boolean = false,
+    /** #211: the user moved it to another of the playlist's categories ([categoryId]); this is the one it came from. Null = not moved. */
+    val movedFrom: Long? = null,
 ) {
     fun drm(): org.imdtv.iptvtv.data.source.Drm? = drmType?.let { org.imdtv.iptvtv.data.source.Drm(it, drmKey) }
 }

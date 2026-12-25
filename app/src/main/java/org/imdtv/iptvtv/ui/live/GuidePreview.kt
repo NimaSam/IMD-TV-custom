@@ -13,6 +13,15 @@ import org.imdtv.iptvtv.ui.theme.ThemeColors
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import org.imdtv.iptvtv.ui.onTouchTap
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -93,6 +102,10 @@ private fun drawBackground(colors: ThemeColors, density: androidx.compose.ui.uni
 /** The full-screen player still shows the stream over the guide (#78): the preview must not take it yet. */
 val LocalHoldPreview = androidx.compose.runtime.compositionLocalOf { false }
 
+/** The guide's preview opens its channel full screen: a tap (#282) or, with [byKey], Up from the top channel then OK (#185). Null outside the guide. */
+class PreviewLink(val byKey: Boolean, val open: () -> Unit, val menu: () -> Unit)
+val LocalPreviewLink = androidx.compose.runtime.compositionLocalOf<PreviewLink?> { null }
+
 /** FADE blends the picture into the background (Glass); NONE is a plain box (Plus); RIM a glass edge (Liquid Glass). */
 enum class PreviewEdge { FADE, NONE, RIM }
 
@@ -102,7 +115,20 @@ fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifie
             /** The LIVE tag's distance from the top and right edges (the defaults suit the big Glass preview). */ liveTop: androidx.compose.ui.unit.Dp = 62.dp, liveEnd: androidx.compose.ui.unit.Dp = 45.dp) {
     var origin by remember { mutableStateOf(Offset.Zero) }
     val colors = LocalTheme.current.colors
-    Box(modifier.size(530.dp, 300.dp).onGloballyPositioned { origin = it.positionInRoot() }) {
+    val link = LocalPreviewLink.current?.takeIf { visible }
+    var lit by remember { mutableStateOf(false) }
+    Box(modifier.size(530.dp, 300.dp).onGloballyPositioned { origin = it.positionInRoot() }
+        .then(if (link != null) Modifier.onTouchTap { link.open() } else Modifier)
+        .then(if (link?.byKey == true) Modifier.focusRequester(vm.previewFocus).onFocusChanged { lit = it.isFocused }.onPreviewKeyEvent { e ->
+            val down = e.type == KeyEventType.KeyDown
+            when (e.key) {
+                // On the release, or it would land on the full-screen player and open its overlay.
+                Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> { if (!down) link.open(); true }
+                Key.DirectionUp -> { if (down) { vm.leavePreview?.invoke(false); link.menu() }; true }
+                Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight -> { if (down) vm.leavePreview?.invoke(true); true }
+                else -> false
+            }
+        }.focusable() else Modifier)) {
         // SurfaceView (PlayerView default): video goes to a hardware overlay, so playing it doesn't redraw the UI.
         if (visible && !LocalHoldPreview.current) {
             val radio = vm.player.formats.collectAsState().value.radio
@@ -153,6 +179,7 @@ fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifie
             }
             onDrawBehind { drawImage(left); drawImage(bottom) }
         })
+        if (lit) Box(Modifier.fillMaxSize().border(3.dp, Color.White, RoundedCornerShape(if (edge == PreviewEdge.NONE) 0.dp else 16.dp)))
         // Not over catch-up (#140: it keeps playing here after Back).
         if (vm.previewingId.collectAsState().value != null && vm.settings.collectAsState().value.showLiveBadge) Row(
             Modifier.align(Alignment.TopEnd).padding(top = liveTop, end = liveEnd).clip(RoundedCornerShape(10.dp)) // below the line under the clock: playlist name, ping (it sat over it)
