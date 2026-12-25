@@ -85,6 +85,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
     var menuOpen by remember { mutableStateOf(false) }
     val keys = remember { FocusRequester() }
     val leftHeld = remember { BooleanArray(1) }
+    val wasPaused = remember { BooleanArray(1) }
     BackHandler(enabled = overlay) { overlay = false }
     LaunchedEffect(overlay, lastKey, menuOpen) {
         if (overlay) { if (!menuOpen) { delay(5_000); overlay = false } }
@@ -139,6 +140,16 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
         if (e.type == KeyEventType.KeyDown) player.player.run { seekTo((currentPosition + dir * player.skipMs(dir, 0)).coerceIn(0, duration.takeIf { it > 0 } ?: Long.MAX_VALUE)) }
         return true
     }
+    val arrowSkips = androidx.compose.runtime.rememberUpdatedState(LocalArrowsSkip.current)
+    var skipped by remember { mutableStateOf<Long?>(null) }
+    var skippedAt by remember { mutableLongStateOf(0L) }
+    // #275: back from the screensaver, the stopped player's buttons had lost the focus, so no key reached the film: give it back and show them.
+    var vodView by remember { mutableStateOf<PlayerView?>(null) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(vodView) {
+        val v = vodView
+        if (v != null && wasPaused[0]) v.post { v.requestFocus(); v.showController() }
+        onPauseOrDispose { wasPaused[0] = true }
+    }
     // Leaving full screen: the channel plays on (behind live) in the guide's preview.
     androidx.compose.runtime.DisposableEffect(live) { onDispose { if (live) player.shiftPause(false) } }
 
@@ -150,7 +161,11 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
         val box = when (aspect) { VideoAspect.WIDE -> 16f / 9; VideoAspect.STANDARD -> 4f / 3; else -> null }
         val ring = org.imdtv.iptvtv.ui.theme.LocalTheme.current.colors.focus.toArgb()
         AndroidView(
-            factory = { ctx -> VodPlayerView(ctx) { skip.value }.also {
+            factory = { ctx -> VodPlayerView(ctx, { dir -> arrowSkips.value && !live && player.player.isCurrentMediaItemSeekable && run {
+                val ms = dir * player.skipMs(dir, if (dir < 0) 5_000 else 15_000) // the buttons' own amounts
+                player.seekBy(ms); skipped = (skipped?.takeIf { it > 0 == ms > 0 } ?: 0) + ms; skippedAt = System.nanoTime(); true
+            } }) { skip.value }.also {
+                if (!live) vodView = it
                 it.useController = !live
                 if (!live) { insetControls(it); styleControls(it, ring); it.setShowSubtitleButton(true); keepFocusWhenControlsHide(it) { v -> controlsShown = v } } // shown beside the cog only when the file has subtitles
                 player.attach(it)
@@ -164,6 +179,11 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
             onRelease = { player.detach(it) },
             modifier = if (box == null) Modifier.fillMaxSize() else Modifier.align(Alignment.Center).fillMaxHeight().aspectRatio(box, matchHeightConstraintsFirst = true),
         )
+        skipped?.let { ms -> // "« 20 s" while Left/Right skip with the controls hidden
+            LaunchedEffect(skippedAt) { delay(1_200); skipped = null }
+            Text((if (ms < 0) "« " else "") + androidx.compose.ui.res.stringResource(R.string.set_b_buffer_s, kotlin.math.abs(ms) / 1000) + (if (ms > 0) " »" else ""), fontSize = 18.sp, color = Color.White,
+                modifier = Modifier.align(if (ms < 0) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = 64.dp).background(Color(0x99000000), RoundedCornerShape(50)).padding(horizontal = 18.dp, vertical = 8.dp))
+        }
         if (glassInfo != null && controlsShown) GlassVodInfo(player, title, glassInfo, showClock)
         if (inIntro && intro != null) Text(androidx.compose.ui.res.stringResource(org.imdtv.iptvtv.R.string.vod_skip_intro), fontSize = 15.sp, color = Color.Black,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 110.dp).background(Color.White, RoundedCornerShape(8.dp))
@@ -454,7 +474,9 @@ fun keepFocusWhenControlsHide(view: PlayerView, onShown: (Boolean) -> Unit = {})
 
 
 /** OK presses [skip] while it's offered and the controls are hidden: the view keeps the focus, which the D-pad needs to bring the controls back. */
-private class VodPlayerView(context: android.content.Context, private val skip: () -> (() -> Unit)?) : PlayerView(context) {
+private class VodPlayerView(context: android.content.Context, /** Left (-1) / Right (1) with the controls hidden; false = not taken. */ private val arrow: (Int) -> Boolean,
+                            private val skip: () -> (() -> Unit)?) : PlayerView(context) {
+    private var arrowDown = false
     private var swallowUp = false
     private var backHid = false
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
@@ -462,6 +484,13 @@ private class VodPlayerView(context: android.content.Context, private val skip: 
         if (event.keyCode == android.view.KeyEvent.KEYCODE_BACK) {
             if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) backHid = useController && isControllerFullyVisible
             if (backHid) { if (event.action == android.view.KeyEvent.ACTION_UP) { hideController(); backHid = false }; return true }
+        }
+        val dir = when (event.keyCode) { android.view.KeyEvent.KEYCODE_DPAD_LEFT -> -1; android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> 1; else -> 0 }
+        if (dir != 0 && event.action == android.view.KeyEvent.ACTION_UP && arrowDown) { arrowDown = false; return true }
+        // Held, a step every few repeats. With the controls up, the arrows move between them as ever.
+        if (dir != 0 && event.action == android.view.KeyEvent.ACTION_DOWN && useController && (arrowDown || !isControllerFullyVisible)) {
+            if (arrowDown && event.repeatCount % 5 != 0) return true
+            if (arrow(dir)) { arrowDown = true; return true }
         }
         val ok = event.keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == android.view.KeyEvent.KEYCODE_ENTER || event.keyCode == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER
         if (ok && event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) {

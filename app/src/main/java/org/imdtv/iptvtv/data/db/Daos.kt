@@ -188,6 +188,12 @@ abstract class ChannelDao {
 
     @Query("SELECT * FROM channel WHERE id = :id") abstract suspend fun get(id: Long): ChannelEntity?
     @Query("SELECT * FROM channel WHERE id IN (:ids)") abstract suspend fun byIds(ids: List<Long>): List<ChannelEntity>
+    /** [id], or the channel it has since been merged into: a saved channel must play the merged one's best source (#277). */
+    open suspend fun getMerged(id: Long): ChannelEntity? {
+        var ch = get(id) ?: return null
+        val seen = hashSetOf(ch.id)
+        while (true) ch = ch.mergedInto?.takeIf(seen::add)?.let { get(it) } ?: return ch
+    }
 
     /** Search: visible channels in visible (or no) categories, slim rows. */
     @Query(
@@ -285,6 +291,10 @@ abstract class ChannelDao {
     }
     @Query("UPDATE channel SET epgOffsetMinutes = :minutes WHERE id = :id") abstract suspend fun setEpgOffset(id: Long, minutes: Int?)
 
+    /** #217: merged channels without catch-up of their own that a copy merged into them has, and its days. */
+    @Query("""SELECT m.mergedInto AS categoryId, max(m.archiveDays) AS n FROM channel m JOIN channel h ON h.id = m.mergedInto
+              WHERE h.archiveDays IS NULL AND m.archiveDays IS NOT NULL AND m.hidden = 0 GROUP BY m.mergedInto""")
+    abstract fun observeMergedArchive(): Flow<List<CategoryCount>>
     /** Merge: channels played through [id] (its sources other than itself). */
     @Query("SELECT * FROM channel WHERE mergedInto = :id") abstract suspend fun mergedInto(id: Long): List<ChannelEntity>
     @Query("UPDATE channel SET mergedInto = :into, mergedAuto = :auto WHERE id IN (:ids)")

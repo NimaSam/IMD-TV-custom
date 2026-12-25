@@ -362,6 +362,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                             { if (it == 0) stringResource(R.string.set_b_buffer_default) else stringResource(R.string.set_b_buffer_s, it) }) { v -> vm.update { it.copy(skipForwardS = v) } }
                         ChoiceRow(stringResource(R.string.set_b_skip_back), stringResource(R.string.set_b_skip_back_expl), listOf(0, 5, 10, 15, 30), s.skipBackS,
                             { if (it == 0) stringResource(R.string.set_b_buffer_default) else stringResource(R.string.set_b_buffer_s, it) }) { v -> vm.update { it.copy(skipBackS = v) } }
+                        SwitchRow(stringResource(R.string.set_b_arrows_skip), stringResource(R.string.set_b_arrows_skip_expl), s.arrowsSkip) { on -> vm.update { it.copy(arrowsSkip = on) } }
                         SwitchRow(stringResource(R.string.set_b_media_keys_skip), stringResource(R.string.set_b_media_keys_skip_expl), s.mediaKeysSkip) { on -> vm.update { it.copy(mediaKeysSkip = on) } }
                         val subs = ChannelPage.SUBTITLES
                         SettingRow(stringResource(subs.titleRes), stringResource(subs.explanationRes), "›", Modifier.focusRequester(openers.getValue(subs))) { park(); page = subs }

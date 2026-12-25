@@ -356,6 +356,9 @@ fun GuideGrid(
     } }
 }
 
+/** Key repeats (about 50 ms each) per programme while Left is held in catch-up. */
+private const val HOLD_STEP = 8
+
 /**
  * Left on a guide row, on key-up so a hold can be told from a tap. A tap steps the cursor back one programme; on now, a
  * catch-up channel goes into the past, any other opens the rail (as does Left at the archive limit). Held, it opens the
@@ -368,6 +371,10 @@ private fun leftKey(e: androidx.compose.ui.input.key.KeyEvent, hold: IntArray, c
     val swap = vm.settings.value.leftHoldCatchUp && ch.hasCatchUp && !vm.inPast.value
     when {
         e.type == KeyEventType.KeyDown && !repeat -> hold[0] = 1
+        // Still held in the past, it goes on back, a programme every few repeats (Discord, 25 Dec: it stopped at the one before).
+        e.type == KeyEventType.KeyDown && vm.settings.value.leftHoldCatchUp && ch.hasCatchUp && vm.inPast.value -> {
+            hold[0] = 2; if (e.nativeKeyEvent.repeatCount % HOLD_STEP == 0) vm.moveCursor(progs, -1, windowMin, ch.archiveDays)
+        }
         e.type == KeyEventType.KeyDown -> if (hold[0] == 1) { hold[0] = 2; if (swap) vm.enterPast(ch, windowMin) else onHold() }
         e.type == KeyEventType.KeyUp -> {
             if (hold[0] == 1 && !vm.moveCursor(progs, -1, windowMin, ch.archiveDays)) {

@@ -159,11 +159,11 @@ fun SideNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifie
 
 /** Its own composable, so the minute tick recomposes only this Text, not the nav. */
 @Composable
-internal fun NavClock(showClock: Boolean, showDate: Boolean) {
+internal fun NavClock(showClock: Boolean, showDate: Boolean, /** #267: beside the menu, where the whole weekday and month ran into Settings. */ narrow: Boolean = false) {
     val now by produceState(System.currentTimeMillis()) {
         while (true) { delay(60_000 - System.currentTimeMillis() % 60_000); value = System.currentTimeMillis() }
     }
-    Text(listOfNotNull(clockTime(now).takeIf { showClock }, dayDate(now).takeIf { showDate }).joinToString(" "), fontSize = 12.sp, fontWeight = FontWeight.Medium,
+    Text(listOfNotNull(clockTime(now).takeIf { showClock }, dayDate(now, narrow).takeIf { showDate }).joinToString(" "), fontSize = 12.sp, fontWeight = FontWeight.Medium,
         color = Color.White, maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 14.dp))
 }
 
@@ -185,12 +185,14 @@ fun clockTime(t: Long): String =
 
 /** The weekday, then the date; a format with the whole weekday in it already has one. */
 fun dayDatePattern(f: org.imdtv.iptvtv.data.settings.DateFormat) = if (f.pattern.startsWith("EEEE")) f.pattern else "EEE " + f.pattern
+private val dayNarrow = DateTimeFormatter.ofPattern("EEE d MMM", Locale.UK)
 private val day get() = DateTimeFormatter.ofPattern(dayDatePattern(dateFormat), Locale.UK)
 
 /** Day and month names in the app's language (English keeps the UK forms). MainActivity sets it on every (re)start. */
 var namesLocale: Locale = Locale.UK
 /** "Fri 13/11", "Fri 13 Nov 2026", ... as Date format says. */
-fun dayDate(t: Long): String = day.withLocale(namesLocale).format(Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()))
+/** [narrow]: the long format as "Fri 13 Nov". */
+fun dayDate(t: Long, narrow: Boolean = false): String = (if (narrow && dateFormat == org.imdtv.iptvtv.data.settings.DateFormat.FULL) dayNarrow else day).withLocale(namesLocale).format(Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()))
 
 /** "12 ms", or "offline" when the last check failed (-1). */
 @Composable

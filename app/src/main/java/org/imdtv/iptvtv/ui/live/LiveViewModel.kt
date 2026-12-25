@@ -147,6 +147,14 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     // Keyed on the provider too: "fav" is the same key in every playlist.
     private val hideHeaders = c.settings.settings.map { it.hideHeaderChannels }.distinctUntilChanged()
 
+    /** #217: a merged channel shows catch-up when any copy merged into it has it (days by its id); [catchUpSource] plays that copy's. */
+    private val mergedArchive = c.db.channelDao().observeMergedArchive().map { l -> l.associate { it.categoryId!! to it.n } }.distinctUntilChanged()
+    private suspend fun catchUpSource(ch: ChannelEntity): ChannelEntity {
+        val own = c.db.channelDao().get(ch.id) ?: return ch
+        if (own.archiveDays != null || !own.mergeHead) return own
+        return mergedSources(own).filter { it.archiveDays != null }.maxByOrNull { it.archiveDays!! } ?: own
+    }
+
     /** How the selected entry is sorted (Sort by); a channel moves only in a Manual one. */
     val selectedSort: StateFlow<SortBy> = combine(providerId, entry) { p, e -> p to e }
         .flatMapLatest { (p, e) -> if (e == null) flowOf(SortBy.PLAYLIST) else ChannelSort.observe(c.db, c.settings, p, e) }
@@ -156,8 +164,9 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         .distinctUntilChangedBy { (p, e, by) -> Triple(p, e?.key, by) }
         .flatMapLatest { (p, e, by) ->
             if (e == null) flowOf(null to emptyList())
-            else combine(railRepo.channels(p, e), hideHeaders, strip) { list, hide, s ->
+            else combine(railRepo.channels(p, e), hideHeaders, strip, mergedArchive) { list, hide, s, days ->
                 e.key to ChannelSort.sorted(if (hide) list.filterNot { isHeaderChannel(it.name) } else list, by, s)
+                    .let { l -> if (days.isEmpty()) l else l.map { ch -> days[ch.id]?.let { ch.copy(archiveDays = it) } ?: ch } }
             }
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null to emptyList())
@@ -419,8 +428,9 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     fun playCatchUp(ch: ChannelEntity, p: org.imdtv.iptvtv.data.repo.GuideProgramme, startMs: Long = 0) {
         viewModelScope.launch {
             if (!c.parental.allow(lockedNow(ch, p), "c${ch.id}@${p.start}", p.stop, ask = true)) return@launch
-            val prov = c.db.providerDao().get(ch.providerId) ?: return@launch
-            val urls = c.catchUpLinks(prov, ch, p.start, p.stop)
+            val src = catchUpSource(ch)
+            val prov = c.db.providerDao().get(src.providerId) ?: return@launch
+            val urls = c.catchUpLinks(prov, src, p.start, p.stop)
             if (urls.isEmpty()) return@launch
             previewed.value = null
             // vod: seekable, and not the live .ts reconnect path or the live stall watchdog.

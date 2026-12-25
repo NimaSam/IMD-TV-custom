@@ -132,7 +132,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // A home screen card (#67): its channel plays, whatever Last channel on start says.
             val s = c.settings.settings.first().let { if (link == org.imdtv.iptvtv.home.WatchNext.LIVE) it.copy(lastChannelOnStart = true) else it }
             // Must belong to the active playlist: the id may be left over from one since switched or deleted.
-            val last = s.lastLiveChannelId?.let { c.db.channelDao().get(it) }?.takeIf { it.providerId == active }
+            val last = s.lastLiveChannelId?.let { c.db.channelDao().getMerged(it) }?.takeIf { it.providerId == active }
             val start = startStack(hasProvider, s, last != null)
             if (start.last() is Screen.Player && last != null) {
                 startChannel.value = last
@@ -154,7 +154,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val s = c.settings.settings.first()
             if (!s.lastChannelOnStart) return@launch
-            val last = s.lastLiveChannelId?.let { c.db.channelDao().get(it) }?.takeIf { it.providerId == c.providerRepository.activeProviderId.first() } ?: return@launch
+            val last = s.lastLiveChannelId?.let { c.db.channelDao().getMerged(it) }?.takeIf { it.providerId == c.providerRepository.activeProviderId.first() } ?: return@launch
             if (stack.value.last() != top) return@launch
             startChannel.value = last
             stack.value = stack.value + Screen.Player(last.displayName(org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(last.providerId)?.nameStrip, s.removeNameSymbols, s.capitaliseNames)), live = true)

@@ -33,7 +33,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,6 +66,7 @@ import org.imdtv.iptvtv.data.repo.GuideProgramme
 import org.imdtv.iptvtv.player.badges
 import org.imdtv.iptvtv.ui.FocusBox
 import org.imdtv.iptvtv.ui.clockTime
+import org.imdtv.iptvtv.ui.onLongOk
 
 /** Info overlay over live full screen: every theme has the 1.3 glass controls (user, 22 Dec: Celestial Glass's in every theme). */
 @Composable
@@ -107,10 +108,18 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
     var label by remember { androidx.compose.runtime.mutableStateOf("") }
     val recents = if (vm.settings.collectAsState().value.showOverlayRecents) vm.recents.collectAsState().value else emptyList()
     var recentsOpen by remember { androidx.compose.runtime.mutableStateOf(false) }
-    val firstCard = remember { FocusRequester() }
+    val cardFocus = remember { FocusRequester() }
+    var cardAt by remember { androidx.compose.runtime.mutableIntStateOf(0) } // the card [cardFocus] is on
     androidx.activity.compose.BackHandler(enabled = recentsOpen) { recentsOpen = false }
     LaunchedEffect(Unit) {
-        androidx.compose.runtime.snapshotFlow { recentsOpen }.drop(1).collect { open -> withFrameNanos { }; runCatching { (if (open) firstCard else start).requestFocus() } }
+        androidx.compose.runtime.snapshotFlow { recentsOpen }.drop(1).collect { open -> withFrameNanos { }; runCatching { (if (open) cardFocus else start).requestFocus() } }
+    }
+    // Long OK › Remove took the focused card away: focus the one now in its place, or close the row after the last.
+    LaunchedEffect(recents) {
+        if (!menus.refocusOnChange) return@LaunchedEffect
+        menus.refocusOnChange = false
+        if (recents.isEmpty()) recentsOpen = false
+        else { cardAt = menus.focusIndex.coerceIn(recents.indices); withFrameNanos { }; withFrameNanos { }; runCatching { cardFocus.requestFocus() } }
     }
     // Up guide (user, 20 Dec): Up onto the pill above the logo swaps the info for the category's channels with now and next.
     var guideOpen by remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -132,7 +141,7 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
             if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown || guideOpen || recentsOpen) return@onKeyEvent false
             when (e.key) {
                 androidx.compose.ui.input.key.Key.DirectionUp -> { if (!focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Up) && channels.isNotEmpty()) { label = ""; guideOpen = true }; true }
-                androidx.compose.ui.input.key.Key.DirectionDown -> { if (!focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) && recents.isNotEmpty()) { label = ""; recentsOpen = true }; true }
+                androidx.compose.ui.input.key.Key.DirectionDown -> { if (!focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) && recents.isNotEmpty()) { label = ""; cardAt = 0; recentsOpen = true }; true }
                 else -> false
             }
         }) {
@@ -176,6 +185,11 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
                     RoundButton(stringResource(if (paused) R.string.live_shift_play else R.string.live_shift_pause), { label = it }, Modifier.focusRequester(start), big = true,
                         onClick = { vm.player.shiftPause(!paused) }) { f -> OsdIcon(if (paused) androidx.media3.ui.R.drawable.exo_icon_play else androidx.media3.ui.R.drawable.exo_icon_pause, f) }
                     RoundScan(stringResource(R.string.live_shift_forward), androidx.media3.ui.R.drawable.exo_icon_fastforward, 1, vm.player) { label = it }
+                    // Always there while live pause is on (greyed at live), so the row doesn't shift under the focus.
+                    val away = paused || shift.second >= org.imdtv.iptvtv.ui.SHIFT_LIVE
+                    RoundButton(stringResource(R.string.live_shift_live), { label = it }, enabled = away, onClick = { vm.player.shiftToLive() }) { f ->
+                        Text(stringResource(R.string.live_badge_live), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = (if (f) Color.Black else Color.White).copy(alpha = if (away) 1f else .4f), maxLines = 1)
+                    }
                 }
                 RoundButton(stringResource(R.string.live_overlay_settings), { label = it }, if (shift == null) Modifier.focusRequester(start) else Modifier,
                     onClick = { menus.menu = GuideMenu.Player(ch) }) { f -> OsdIcon(R.drawable.ic_tab_settings, f) }
@@ -194,9 +208,10 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
                     (e.key == androidx.compose.ui.input.key.Key.DirectionUp).also { if (it && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) recentsOpen = false }
                 }, horizontalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 48.dp)) {
-                    items(recents, key = { it.id }) { r ->
+                    itemsIndexed(recents, key = { _, r -> r.id }) { i, r ->
                         val rp = recentProgs[r.id].orEmpty().firstOrNull { it.start <= now && now < it.stop }
-                        OverlayCard(onClick = { onPick(r) }, if (r.id == recents.first().id) Modifier.focusRequester(firstCard) else Modifier) { f -> RecentCard(r, r.displayName(strip), rp, f, logoSource) }
+                        OverlayCard(onClick = { onPick(r) }, (if (i == cardAt) Modifier.focusRequester(cardFocus) else Modifier)
+                            .onLongOk { menus.focusIndex = i; menus.menu = GuideMenu.RecentCard(r) }) { f -> RecentCard(r, r.displayName(strip), rp, f, logoSource) }
                     }
                 }
             }

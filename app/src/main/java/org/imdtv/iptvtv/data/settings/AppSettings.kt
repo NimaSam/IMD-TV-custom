@@ -460,6 +460,26 @@ data class AppSettings(
     val wrapChannelList: Boolean = false,
     /** A reminder nobody answered switches to its channel when the programme starts. */
     val reminderSwitch: Boolean = false,
+    /** Movies, series and catch-up: Left/Right skip back/forward while the controls are hidden (Discord, 23-25 Dec); off = they show the controls. */
+    val arrowsSkip: Boolean = true,
+    /** The resolution, frame rate and sound tags in the player's info. */
+    val playerTags: Boolean = true,
+    /** What the programme on now is about, in the player's info. */
+    val playerDescription: Boolean = false,
+    /** The list of changes shown once after an update. */
+    val whatsNewOn: Boolean = true,
+    /** Channel numbers count from 1 in each category instead of the playlist's own numbers. */
+    val numberPerCategory: Boolean = false,
+    /** #247: Movies and Series' Continue watching row above Favourites. */
+    val continueFirst: Boolean = false,
+    /** #247: Continue watching as landscape cards. */
+    val continueWide: Boolean = false,
+    /** #252: an All channels category in the TV guide. */
+    val allChannels: Boolean = false,
+    /** #209: SportsHub lists only the followed leagues' and teams' games. */
+    val sportsFollowedOnly: Boolean = false,
+    /** #268: Last channel on start opens the first favourite instead. */
+    val startOnFavourite: Boolean = false,
 ) {
     /** The theme has a Home page and it's on. */
     val homePage get() = theme.hasHome && homeOn

@@ -282,7 +282,10 @@ class PlayerManager(private val context: Context) {
         if (waiting) { if (waitForConnection(error)) return; waiting = false } // connected again but refused: the usual retries
         // #234: a dead source won't come back on a retry; a merged channel moves on at once.
         if (causes.any { it is RepeatingStreamException } && giveUp?.invoke() == true) { retries = 0; return }
-        if (!scheduleRetry() && giveUp?.invoke() != true && !waitForConnection(error)) _errors.tryEmit(error)
+        if (scheduleRetry()) return
+        // #277: no network yet (waking from sleep) isn't the source's fault: a merged channel's best one was passed over for half an hour.
+        if (offline() && waitForConnection(error)) return
+        if (giveUp?.invoke() != true && !waitForConnection(error)) _errors.tryEmit(error)
     }
 
     /** How a .ts link whose server sends no TS is played instead. */
@@ -300,6 +303,8 @@ class PlayerManager(private val context: Context) {
         handler.postDelayed(retry, 1000L shl retries++)
         return true
     }
+
+    private fun offline() = context.getSystemService(android.net.ConnectivityManager::class.java)?.activeNetwork == null
 
     /** The retries ran out with no connection to the server: its error shows, and the channel is tried again until it plays or is left. */
     private var waiting = false
@@ -469,7 +474,7 @@ class PlayerManager(private val context: Context) {
         if (guarded && guard?.invoke { play(url, userAgent, login, vod, drm, guarded = false, startMs) } == true) return
         startAt = startMs
         handler.removeCallbacks(retry)
-        retries = 0; waiting = false
+        retries = 0; waiting = false; lastStall = 0
         shiftBroken = false
         hlsForm = HlsForm.NONE; hlsTried = false; hlsPlayed = false
         applyDecoder() // a new stream: a pending decoder change takes effect now, before playWhenReady is set on it
@@ -501,6 +506,7 @@ class PlayerManager(private val context: Context) {
         override fun run() {
             if (url == null || vod) return
             handler.postDelayed(this, WATCH_MS)
+            readBurst()
             // Paused for as long as is kept: goes on from there, before the picture's place is dropped.
             if (shift != null && !player.playWhenReady) shiftState()?.let { (behind, most) -> if (behind >= most - 5_000 && most > 60_000) { if (shift is Timeshift) shiftTo(0); player.playWhenReady = true } }
             // IDLE = a retry is pending; not playing = paused on purpose.
@@ -513,9 +519,15 @@ class PlayerManager(private val context: Context) {
                     "pictures in ${player.videoDecoderCounters?.queuedInputBufferCount} out ${player.videoDecoderCounters?.renderedOutputBufferCount}, not ready: " +
                     (0 until player.rendererCount).map(player::getRenderer).filter { it.state != Renderer.STATE_DISABLED && runCatching { !it.isReady }.getOrDefault(true) }.joinToString { it.name })
                 val counters = player.videoDecoderCounters
-                if (startedAt > 0 && counters != null && counters.queuedInputBufferCount >= 8 && counters.renderedOutputBufferCount == 0 && counters.skippedOutputBufferCount == 0)
+                val badDecoder = startedAt > 0 && counters != null && counters.queuedInputBufferCount >= 8 && counters.renderedOutputBufferCount == 0 && counters.skippedOutputBufferCount == 0
+                if (badDecoder)
                     videoDecoderName?.let { d -> if (skipUrl != url) skipVideo = emptySet(); skipUrl = url; skipVideo = skipVideo + d; Log.w(TAG, "video decoder $d gave no picture: trying the next one")
                         player.stop() } // releases the decoder: a reload with the same format would keep it
+                // #265: a merged channel's source that never starts, or freezes again soon after a reload, gives way to the next one.
+                val again = android.os.SystemClock.elapsedRealtime().let { t -> (t - lastStall < STALL_AGAIN_MS).also { lastStall = t } }
+                // Not on a quick provider's first try (it answers the second), nor when only the picture decoder is at fault.
+                val noStart = startedAt > 0 && host(url) != quickHost
+                if (!badDecoder && (noStart || again) && giveUp?.invoke() == true) { lastStall = 0; return }
                 markStale()
                 if (startedAt > 0) quickHost = null // not so quick after all, until it starts a channel quickly again
                 stall.reset() // the reconnect gets the start limit, or a slow provider would be reloaded in a loop
@@ -537,6 +549,7 @@ class PlayerManager(private val context: Context) {
         }
     }
     private val frames = StallClock(START_STALL_MS, STALL_MS)
+    private var lastStall = 0L
 
     /** Loads the current [url]; a portal link is resolved first, and dropped if another stream was asked for meanwhile. */
     private fun start() {
@@ -683,11 +696,20 @@ class PlayerManager(private val context: Context) {
     private fun closeShift() {
         stopScan()
         shift?.let { if (it.broken) { Log.w(TAG, "live pause: can't be kept, playing without it"); shiftBroken = true }; closing = it.close() }
-        shift = null; shiftSource = null; shiftBase = null; shiftFrom = 0
+        shift = null; shiftSource = null; shiftBase = null; shiftFrom = 0; burst = 0
     }
 
     /** When what is on screen arrived. */
     private fun shiftPlayhead(): Long? = (shiftBase ?: (shift as? Timeshift)?.began)?.plus(player.currentPosition)
+
+    /** A server starts a stream with a burst: seconds of picture that arrived at once, so the picture runs that far behind its arrival. */
+    private var burst = 0L
+    private fun readBurst() {
+        val at = shiftPlayhead() ?: return
+        burst = maxOf(burst, shiftBurst(at, player.totalBufferedDuration, System.currentTimeMillis())).coerceAtMost(MAX_BURST_MS)
+    }
+    /** Where in what live pause kept the picture is, for a step from it: without the burst, 10 s back landed on the same picture (25 Dec). */
+    private fun shiftArrival(): Long? { readBurst(); return shiftPlayhead()?.minus(burst) }
 
     /** How far behind live the picture is, and how far back it can go (both ms behind now); null = no live pause here. */
     fun shiftState(now: Long = System.currentTimeMillis()): Pair<Long, Long>? {
@@ -717,11 +739,13 @@ class PlayerManager(private val context: Context) {
 
     fun shiftBy(ms: Long) {
         stopScan()
+        // #171: a step back at the oldest moment kept goes on into catch-up, as rewinding does.
+        if (ms < 0) shiftState()?.let { (behind, most) -> if (behind >= most - 5_000) { onRewindPastStart?.invoke(behind); return } }
         moveBy(ms)
     }
     private fun moveBy(ms: Long) {
         if (shift is HlsShift) return hlsSeek(player.currentPosition + ms)
-        shiftPlayhead()?.let { shiftTo(it + ms) } }
+        shiftArrival()?.let { shiftTo(it + ms) } }
     fun shiftToLive() { stopScan(); if (shift is HlsShift) hlsSeek(Long.MAX_VALUE) else shiftTo(Long.MAX_VALUE); player.playWhenReady = true }
 
     private val _scan = MutableStateFlow(0)
@@ -743,7 +767,7 @@ class PlayerManager(private val context: Context) {
         player.setPlaybackSpeed(if (speed > 0) speed.toFloat() else 1f)
         player.playWhenReady = speed >= 0
         // Each step aims from here: one from where the last landed would add up the cut points it lands on (5x for 2x).
-        scanAt = if (speed < 0) (if (shift is HlsShift) player.currentPosition else shiftPlayhead()) else null
+        scanAt = if (speed < 0) (if (shift is HlsShift) player.currentPosition else shiftArrival()) else null
         if (speed != 0) handler.postDelayed(scanTick, SCAN_TICK_MS)
     }
 
@@ -783,7 +807,7 @@ class PlayerManager(private val context: Context) {
         val s = shift as? Timeshift ?: return
         val live = System.currentTimeMillis() - LIVE_MS // enough data to start at once
         val (offset, at) = s.at(time.coerceAtMost(live)) ?: return
-        shiftFrom = offset; shiftBase = at
+        shiftFrom = offset; shiftBase = at; burst = 0
         Log.i(TAG, "live pause: ${(System.currentTimeMillis() - at) / 1000} s behind ${tail(url)}")
         player.setMediaSource((shiftSource ?: return)())
         player.prepare()
@@ -882,12 +906,22 @@ class PlayerManager(private val context: Context) {
         view.keepScreenOn = player.isPlaying
     }
 
+    /** The view's rewind / forward buttons step by Settings' amounts, and say so (Discord, 23 Dec: they stayed 5 and 15 s). */
+    private inner class Skips(p: Player) : androidx.media3.common.ForwardingPlayer(p) {
+        override fun getSeekBackIncrement() = skipMs(-1, super.getSeekBackIncrement())
+        override fun getSeekForwardIncrement() = skipMs(1, super.getSeekForwardIncrement())
+        override fun seekBack() = seekBy(-seekBackIncrement)
+        override fun seekForward() = seekBy(seekForwardIncrement)
+    }
+    /** A step within the film or programme, held inside it. */
+    fun seekBy(ms: Long) = player.seekTo((player.currentPosition + ms).coerceIn(0, player.duration.takeIf { it > 0 } ?: Long.MAX_VALUE))
+
     private var moving: MovableSurface? = null
     private fun show(old: PlayerView?, new: PlayerView) {
         val target = new.videoSurfaceView as? android.view.SurfaceView
-        if (!MovableSurface.needed || target == null) return PlayerView.switchTargetView(player, old, new)
+        if (!MovableSurface.needed || target == null) return PlayerView.switchTargetView(if (new.useController) Skips(player) else player, old, new)
         val m = moving ?: MovableSurface().also { moving = it }
-        new.player = KeepsSurface(player)
+        new.player = Skips(KeepsSurface(player))
         old?.player = null
         m.moveTo(target)
         player.setVideoSurface(m.surface) // also when it's the same one: the new view then hears of the picture and opens
@@ -962,11 +996,14 @@ class PlayerManager(private val context: Context) {
         const val READ_TIMEOUT_MS = 20_000
         const val LIVE_MS = 4_000L
         const val SCAN_TICK_MS = 500L
+        const val MAX_BURST_MS = 60_000L
         const val WATCH_MS = 2_000L
         /** A stream that played and froze; longer than a normal live rebuffer. */
         const val STALL_MS = 5_000L
         /** A stream that never started: longer than a slow provider's connect. */
         const val START_STALL_MS = 12_000L
+        /** Two freezes this close together: the source is bad, not the moment. */
+        const val STALL_AGAIN_MS = 60_000L
         const val QUICK_MS = 3_000L
         /** Longer than live pause's own retries of a refused channel. */
         const val QUICK_STALL_MS = 4_000L
@@ -1079,3 +1116,5 @@ sealed interface ShiftPlace {
     data class Smb(val settings: org.imdtv.iptvtv.recording.SmbSettings, val box: String) : ShiftPlace
 }
 
+/** How much more has been loaded than the time since [playhead]'s start allows: what arrived in a burst (0 = none). */
+internal fun shiftBurst(playhead: Long, loadedMs: Long, now: Long) = (playhead + loadedMs - now).coerceAtLeast(0)

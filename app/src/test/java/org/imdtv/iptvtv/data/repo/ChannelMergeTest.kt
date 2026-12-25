@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.data.repo
 
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import org.imdtv.iptvtv.data.catalogue.displayName
@@ -57,6 +58,11 @@ class ChannelMergeTest {
         assertEquals(null, byRemote.getValue("4").mergedInto) // other category: left alone
         // Resolution picks the 4K source; no network involved.
         assertEquals("3", ChannelMerge.pick(db, OkHttpClient(), head, MergeBy.RESOLUTION, null, null).remoteId)
+        // #277: the last channel saved before the merge opens the merged one, not its own HD copy.
+        assertEquals(head.id, dao.getMerged(byRemote.getValue("1").id)?.id); assertEquals(head.id, dao.getMerged(head.id)?.id)
+        // #217: a copy's catch-up counts for the merged channel, which has none itself.
+        db.openHelper.writableDatabase.execSQL("UPDATE channel SET archiveDays = 7 WHERE remoteId = '1'")
+        assertEquals(listOf(head.id to 7), dao.observeMergedArchive().first().map { it.categoryId to it.n })
         // #189: a source that failed to play is passed over while others are left.
         assertTrue(ChannelMerge.markFailed(head.id, head.id))
         assertEquals("2", ChannelMerge.pick(db, OkHttpClient(), head, MergeBy.RESOLUTION, null, null).remoteId)

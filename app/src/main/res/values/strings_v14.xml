@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_shift_live">Go to live</string>
+    <string name="set_b_arrows_skip">Left and Right skip</string>
+    <string name="set_b_arrows_skip_expl">In movies, series and catch-up, Left and Right skip straight away while the controls are hidden. Off: they show the controls first. OK always shows them.</string>
+</resources>

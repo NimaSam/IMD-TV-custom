@@ -40,8 +40,8 @@ class PlayerManagerTest {
 
     @Test
     fun attachMovesTheSamePlayerBetweenViews() {
-        val a = PlayerView(context)
-        val b = PlayerView(context)
+        val a = PlayerView(context).apply { useController = false }
+        val b = PlayerView(context).apply { useController = false }
         manager.play("http://x/1.ts", null)
         val item = manager.player.currentMediaItem
         manager.attach(a)
@@ -49,6 +49,23 @@ class PlayerManagerTest {
         assertNull(a.player)
         assertSame(manager.player, b.player)
         assertSame(item, manager.player.currentMediaItem)
+    }
+
+    /** Discord, 23 Dec: the film's own buttons kept Media3's 5 and 15 s whatever Settings said. */
+    @Test
+    fun theControlsSkipByTheSettingsAmounts() {
+        val v = PlayerView(context)
+        manager.attach(v)
+        assertEquals(manager.player.seekBackIncrement, v.player!!.seekBackIncrement)
+        manager.skipBackMs = 10_000; manager.skipForwardMs = 60_000
+        assertEquals(10_000L, v.player!!.seekBackIncrement)
+        assertEquals(60_000L, v.player!!.seekForwardIncrement)
+    }
+
+    @Test
+    fun aBurstIsWhatArrivedFasterThanTimePassed() {
+        assertEquals(20_000L, shiftBurst(playhead = 100_000, loadedMs = 25_000, now = 105_000))
+        assertEquals(0L, shiftBurst(playhead = 100_000, loadedMs = 2_000, now = 105_000))
     }
 
     @Test
@@ -289,6 +306,17 @@ class PlayerManagerTest {
         repeat(4) { manager.streamError(lost(java.net.ConnectException())) } // the retries, then the last word
         assertEquals(1, asked)
         assertTrue(shown.isEmpty())
+        wait(0)
+    }
+
+    @Test
+    fun aMergedChannelKeepsItsBestSourceWhileThereIsNoNetwork() = retrying({ throw java.net.ConnectException() }) { _, _, wait ->
+        var asked = 0
+        manager.giveUp = { asked++; true }
+        val net = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().getSystemService(android.net.ConnectivityManager::class.java)
+        org.robolectric.Shadows.shadowOf(net).setDefaultNetworkActive(false); org.robolectric.Shadows.shadowOf(net).setActiveNetworkInfo(null)
+        repeat(4) { manager.streamError(lost(java.net.ConnectException())) }
+        assertEquals(0, asked)
         wait(0)
     }
 

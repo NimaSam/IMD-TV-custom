@@ -58,6 +58,8 @@ internal sealed interface GuideMenu {
     data class PickDay(val ch: ChannelEntity, val windowMin: Int) : GuideMenu
     /** The full-screen overlay's Settings card: subtitles, record, favourite, add to category. */
     data class Player(val ch: ChannelEntity) : GuideMenu
+    /** Long OK on a recent-channel card in the full-screen overlay: take it out of Recently watched, or cancel. */
+    data class RecentCard(val ch: ChannelEntity) : GuideMenu
     /** Player menu › Audio sync: this channel's own, or Settings' (user, 26 Nov). */
     data class AudioSync(val ch: ChannelEntity) : GuideMenu
     /** #198 Player menu › Audio / Subtitle track: [type] is a Media3 track type. */
@@ -91,7 +93,7 @@ internal sealed interface GuideMenu {
 fun GuideMenus(vm: LiveViewModel, state: GuideState) {
     val m = state.menu ?: return
     val logoSource by vm.logoSource.collectAsState()
-    val ch = (m as? GuideMenu.Channel)?.ch ?: (m as? GuideMenu.Player)?.ch
+    val ch = (m as? GuideMenu.Channel)?.ch ?: (m as? GuideMenu.Player)?.ch ?: (m as? GuideMenu.RecentCard)?.ch
     androidx.compose.runtime.CompositionLocalProvider(org.imdtv.iptvtv.ui.LocalMenuIcon provides ch?.let { c -> { org.imdtv.iptvtv.ui.ChannelLogo(c, logoSource, androidx.compose.ui.Modifier.fillMaxSize(), fontSize = 11.sp) } }) {
         GuideMenusFor(vm, state, m)
     }
@@ -143,6 +145,10 @@ private fun GuideMenusFor(vm: LiveViewModel, state: GuideState, m: GuideMenu) {
             add(stringResource(R.string.live_menu_hide) to { state.refocusOnChange = true; vm.hide(m.ch); state.menu = null })
             }, 0, more) { state.menu = null }
         }
+        is GuideMenu.RecentCard -> ContextMenu(m.ch.displayName(strip), listOf(
+            stringResource(R.string.live_menu_remove_from_group, stringResource(R.string.live_rail_recent)) to { state.refocusOnChange = true; vm.removeRecent(m.ch); state.menu = null },
+            stringResource(R.string.live_cancel) to { state.menu = null },
+        )) { state.menu = null }
         is GuideMenu.MergeOptions -> {
             val merged by androidx.compose.runtime.produceState(0, m.ch.id, m.ch.mergeHead) { value = if (m.ch.mergeHead) vm.mergedMembers(m.ch).size else 0 }
             org.imdtv.iptvtv.ui.MenuFrame(stringResource(R.string.live_menu_merge_options_title, m.ch.displayName(strip)), { state.menu = GuideMenu.Channel(m.ch) }) { first ->
