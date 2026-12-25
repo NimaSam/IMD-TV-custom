@@ -279,6 +279,11 @@ class PlayerManager(private val context: Context) {
             hlsForm = if (e.isPlaylist) HlsForm.SAME_LINK else if (url?.let { isStalkerLink(it) } == false) HlsForm.M3U8_LINK else HlsForm.NONE
             if (hlsForm != HlsForm.NONE) { Log.i(TAG, "trying HLS ($hlsForm)"); return start() }
         }
+        // A live link without an extension that isn't video (a server's own /play/12): most often an HLS playlist, so that is tried, once.
+        if (!hlsTried && !vod && drm == null && error.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED && url?.let(::unnamedType) == true) {
+            hlsTried = true; hlsForm = HlsForm.SAME_LINK
+            Log.i(TAG, "trying HLS ($hlsForm)"); return start()
+        }
         if (waiting) { if (waitForConnection(error)) return; waiting = false } // connected again but refused: the usual retries
         // #234: a dead source won't come back on a retry; a merged channel moves on at once.
         if (causes.any { it is RepeatingStreamException } && giveUp?.invoke() == true) { retries = 0; return }
@@ -824,6 +829,8 @@ class PlayerManager(private val context: Context) {
 
     private fun mediaItem(uri: String, spec: DrmSpec?, asHls: Boolean = false): MediaItem = MediaItem.Builder().setUri(uri).apply {
         if (asHls) setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
+        // A protected live channel whose link doesn't end in .mpd or .m3u8 is DASH.
+        else if (spec != null && !vod && unnamedType(uri)) setMimeType(androidx.media3.common.MimeTypes.APPLICATION_MPD)
         if (vod && sideSubs.isNotEmpty()) setSubtitleConfigurations(sideSubs.map {
             MediaItem.SubtitleConfiguration.Builder(android.net.Uri.parse(withLogin(it.url, login))).setMimeType(it.mime)
                 .setLanguage(it.language).setLabel(it.label).build()
@@ -837,12 +844,16 @@ class PlayerManager(private val context: Context) {
         }.build())
     }.build()
 
+    /** The link doesn't say what it is (.m3u8, .mpd, .ts, .mp4…). */
+    private fun unnamedType(link: String) = android.net.Uri.parse(link.substringBefore('|')).let {
+        androidx.media3.common.util.Util.inferContentType(it) == C.CONTENT_TYPE_OTHER && it.lastPathSegment.orEmpty().substringAfterLast('.', "").lowercase() in setOf("", "php") }
+
     /** ClearKey keys from the playlist are answered locally; a licence server is asked with the stream's headers. */
     private fun drmSessions(spec: DrmSpec, http: DefaultHttpDataSource.Factory): DrmSessionManagerProvider =
         spec.keysJson?.let { keys ->
             DrmSessionManagerProvider {
-                DefaultDrmSessionManager.Builder().setUuidAndExoMediaDrmProvider(C.CLEARKEY_UUID, FrameworkMediaDrm.DEFAULT_PROVIDER)
-                    .build(LocalMediaDrmCallback(keys.toByteArray()))
+                ClearKeySessions(DefaultDrmSessionManager.Builder().setUuidAndExoMediaDrmProvider(C.CLEARKEY_UUID, FrameworkMediaDrm.DEFAULT_PROVIDER)
+                    .build(LocalMediaDrmCallback(keys.toByteArray())), keys)
             }
         } ?: DefaultDrmSessionManagerProvider().apply { setDrmHttpDataSourceFactory(http) }
 

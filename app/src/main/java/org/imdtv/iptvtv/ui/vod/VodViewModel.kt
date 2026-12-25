@@ -233,7 +233,12 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     val allOneList: StateFlow<Boolean> = c.settings.settings.map { it.vodAllOneList }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val grid: StateFlow<List<VodItem>> = combine(gridCategory, allOneList, categories) { cat, one, cats -> Triple(cat, one, cats) }
         .flatMapLatest { (cat, one, cats) -> if (cat?.id == CONTINUE_ID) continueWatching else kotlinx.coroutines.flow.flow {
-            emit(cat?.let { inCategory(it.id, GRID_LIMIT) } ?: if (one) inCategories(cats.map { it.category.id }.filter { it >= 0 }) else emptyList())
+            // The first screens at once, then all of it: a media server's library is one category, and stopped at 600 (Discord, 24 Dec).
+            for (limit in listOf(GRID_LIMIT, GRID_MAX)) {
+                val l = cat?.let { inCategory(it.id, limit) } ?: if (one) inCategories(cats.map { it.category.id }.filter { it >= 0 }, limit) else emptyList()
+                emit(l)
+                if (l.size < limit) break
+            }
         } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -482,6 +487,8 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     companion object {
         const val ROW_LIMIT = 30
         const val GRID_LIMIT = 600
+        /** shortcut: a grid holds its whole category in memory; page it from the database if libraries pass this. */
+        const val GRID_MAX = 20_000
         /** The Continue watching pseudo-category (not a row in the category table). */
         const val CONTINUE_ID = -2L
         /** #201 Recently added pseudo-category. */

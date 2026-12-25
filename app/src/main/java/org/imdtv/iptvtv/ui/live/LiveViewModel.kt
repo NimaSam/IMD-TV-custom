@@ -814,12 +814,15 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
             // Every guide of this playlist (its own, open-source, yours), so a name the matcher missed can be searched (#19).
             val sources = c.db.epgDao().sources(ch.providerId)
             DonorPool(ch.id, list, guideSiblings(ch, list), c.db.categoryDao().allKinds(ch.providerId).associate { it.id to (it.customName ?: it.name) },
-                sources.flatMap { c.db.epgDao().channels(it.id) }.filter { useful(ProgrammeEntity.key(it.sourceId, it.xmltvId)) },
-                sources.associate { it.id to org.imdtv.iptvtv.ui.settings.sourceLabel(it) }, sources.associate { it.id to it.offsetMinutes }, keys)
+                sources.flatMap { c.db.epgDao().channels(it.id) }.partition { useful(ProgrammeEntity.key(it.sourceId, it.xmltvId)) },
+                sources.associate { it.id to org.imdtv.iptvtv.ui.settings.sourceLabel(it) }, sources.associate { it.id to it.offsetMinutes }, keys, live)
         }.also { donorPool = it }
         return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             val channels = guideDonors(ch, pool.list, query, siblings = pool.siblings)
-            val rows = sourceChannelChoices(ch.name, pool.sourceRows, pool.sourceLabels, query)
+            // A search also finds the guide channels without programmes here: the import keeps only those a channel is matched to,
+            // so the very ones to search for were left out, as was the guide this channel already has (Discord, 23 Dec).
+            val rows = sourceChannelChoices(ch.name, pool.sourceRows.first, pool.sourceLabels, query) +
+                if (query.isBlank()) emptyList() else sourceChannelChoices(ch.name, pool.sourceRows.second, pool.sourceLabels, query)
             // #48: what each guide says is on now, at the time this channel would show it (its own offset, else the source's).
             val keys = channels.mapNotNull { pool.keys[it.id] } + rows.map { ProgrammeEntity.key(it.sourceId, it.xmltvId) }
             val now = System.currentTimeMillis()
@@ -827,12 +830,12 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
                 c.db.programmeDao().onNow(ks, now - offset * 60_000L)
             }.associate { it.epgChannelKey to it.title }
             channels.map { GuideChoice.Channel(it, it.categoryId?.let(pool.cats::get), pool.keys[it.id]?.let(onNow::get)) } +
-                rows.map { GuideChoice.Source(it, onNow[ProgrammeEntity.key(it.sourceId, it.xmltvId)]) }
+                rows.map { ProgrammeEntity.key(it.sourceId, it.xmltvId).let { k -> GuideChoice.Source(it, onNow[k], loaded = k in pool.live) } }
         }
     }
     private class DonorPool(val channelId: Long, val list: List<ChannelEntity>, val siblings: List<ChannelEntity>, val cats: Map<Long, String>,
-                            val sourceRows: List<EpgChannelEntity>, val sourceLabels: Map<Long, String>,
-                            val offsets: Map<Long, Int>, /** Channel id → guide key. */ val keys: Map<Long, String>)
+                            /** Guide channels with programmes to come (but not this channel's own), then the rest. */ val sourceRows: Pair<List<EpgChannelEntity>, List<EpgChannelEntity>>, val sourceLabels: Map<Long, String>,
+                            val offsets: Map<Long, Int>, /** Channel id → guide key. */ val keys: Map<Long, String>, val live: Set<String>)
     private var donorPool: DonorPool? = null
     /** The picker closed: links may change before it opens again. */
     fun clearDonors() { donorPool = null }
@@ -849,11 +852,12 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
     /** A manual link to a channel of one of Your EPG sources: the matcher never touches it. */
-    fun useGuideFrom(ch: ChannelEntity, s: SourceChannel) {
+    fun useGuideFrom(ch: ChannelEntity, s: SourceChannel, /** Its programmes are here already; else the guides are read again for them. */ loaded: Boolean = true) {
         viewModelScope.launch {
             c.db.epgDao().upsertLinks(listOf(EpgLinkEntity(ch.id, s.sourceId, s.xmltvId, manual = true)))
             c.db.epgDao().refreshEpgLogos(ch.providerId)
             guideBump.value++
+            if (!loaded) org.imdtv.iptvtv.work.EpgRefreshWorker.runNow(getApplication())
         }
     }
     /** null = follow the EPG source's offset. */
@@ -1057,7 +1061,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
 /** A "Use guide from…" row: a playlist channel's guide, or a channel of one of Your EPG sources. */
 sealed interface GuideChoice {
     data class Channel(val channel: ChannelEntity, val category: String?, val onNow: String?) : GuideChoice
-    data class Source(val channel: SourceChannel, val onNow: String?) : GuideChoice
+    data class Source(val channel: SourceChannel, val onNow: String?, /** False: its programmes were not kept by the last import. */ val loaded: Boolean = true) : GuideChoice
 }
 
 /** [all] with [item] moved [delta] steps among its [peer]s (others are stepped over); null when it can't move. */

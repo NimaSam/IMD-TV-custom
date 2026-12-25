@@ -9,6 +9,8 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -123,6 +125,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             // Off: still collapse a backlog of queued runs left by 0.5.1 and older.
             EpgRefreshWorker.runNow(getApplication(), automatic = true, backlogOnly = !c.settings.settings.first().epgUpdateOnStart)
+        }
+        viewModelScope.launch {
+            // #262: open-source guides are kept for the playlist in use only, so one switched to had none until the next update.
+            val asked = HashSet<Long>() // shortcut: once a run of the app, as a country without such a guide never gets one
+            c.providerRepository.activeProviderId.drop(1).filterNotNull().collect { id ->
+                if (org.imdtv.iptvtv.data.settings.GuideKind.OPEN_SOURCE in c.settings.settings.first().guideOrder && c.db.providerDao().get(id)?.type?.mediaServer == false &&
+                    c.db.epgDao().sources(id).none { it.origin == org.imdtv.iptvtv.data.db.ORIGIN_EPGSHARE } && asked.add(id)) EpgRefreshWorker.runNow(getApplication(), automatic = true)
+            }
         }
         viewModelScope.launch {
             c.watchNext
