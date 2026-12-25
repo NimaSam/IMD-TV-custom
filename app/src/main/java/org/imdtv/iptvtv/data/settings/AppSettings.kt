@@ -460,6 +460,8 @@ data class AppSettings(
     val wrapChannelList: Boolean = false,
     /** A reminder nobody answered switches to its channel when the programme starts. */
     val reminderSwitch: Boolean = false,
+    /** Backups go to the network share recordings use (Discord, 21 Dec). */
+    val backupNas: Boolean = false,
     /** #185: Up on the guide's top channel goes to the preview; OK there opens it full screen. */
     val upToPreview: Boolean = false,
     /** Live full screen: Back flips to the last channel, held it leaves (Discord, 23 Dec). */

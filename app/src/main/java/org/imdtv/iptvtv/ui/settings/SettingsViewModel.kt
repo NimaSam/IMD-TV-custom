@@ -452,19 +452,35 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         if (restoreRunning.value) return
         backupStatus.value = str(R.string.set_b_saving)
         viewModelScope.launch {
-            backupStatus.value = try { writeBackup(getApplication(), kotlinx.coroutines.withContext(Dispatchers.Default) { encodeBackup(c.backup.create(withLogins)) }, settings.value.backupFolder) }
+            backupStatus.value = try {
+                val json = kotlinx.coroutines.withContext(Dispatchers.Default) { encodeBackup(c.backup.create(withLogins)) }
+                backupSmb()?.let { org.imdtv.iptvtv.data.backup.writeBackupToShare(getApplication(), json, it) } ?: writeBackup(getApplication(), json, settings.value.backupFolder)
+            }
             catch (e: Exception) { str(R.string.set_b_backup_save_failed, e.message ?: e::class.simpleName ?: "") }
         }
     }
 
-    fun refreshBackups() { viewModelScope.launch { backupFiles.value = listBackups(getApplication(), settings.value.backupFolder) } }
+    /** The share backups go to; null = this box (or the share isn't filled in yet). */
+    private fun backupSmb() = c.smbSettings(settings.value).takeIf { settings.value.backupNas && it.complete }
+
+    /** The share's first, then this box's own. */
+    fun refreshBackups() { viewModelScope.launch {
+        val here = listBackups(getApplication(), settings.value.backupFolder)
+        backupFiles.value = here
+        val smb = backupSmb() ?: return@launch
+        try { backupFiles.value = org.imdtv.iptvtv.data.backup.listShareBackups(smb) + here }
+        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (e: Exception) { backupStatus.value = str(R.string.vod_rec_test_failed, e.message ?: e::class.simpleName.orEmpty()) }
+    } }
     fun setBackupFolder(path: String?) = update { it.copy(backupFolder = path) }
 
     /** An unreadable or newer file only shows its message; nothing changes. */
     fun openBackup(f: SharedFile) {
         viewModelScope.launch {
             try {
-                val text = readBackup(getApplication(), f.uri)
+                val text = if (f.uri.scheme == "smb") kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    org.imdtv.iptvtv.data.backup.backupShare(c.smbSettings(settings.value)).readText(android.net.Uri.decode(f.uri.toString())) }
+                else readBackup(getApplication(), f.uri)
                 val backup = kotlinx.coroutines.withContext(Dispatchers.Default) { decodeBackup(text) }
                 restoreLogins.clear()
                 pendingRestore.value = backup
@@ -472,6 +488,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: BackupException) {
                 backupStatus.value = e.localized(getApplication())
             } catch (e: java.io.IOException) {
+                backupStatus.value = str(R.string.set_b_backup_unreadable)
+            } catch (e: com.hierynomus.smbj.common.SMBRuntimeException) { // not an IOException: the file went from the share, or the login changed
                 backupStatus.value = str(R.string.set_b_backup_unreadable)
             }
         }

@@ -36,4 +36,6 @@
     <string name="live_menu_move_to">Move to Another Category</string>
     <string name="live_menu_move_to_title">Move %1$s To</string>
     <string name="live_menu_move_back">Put Back in Its Own Category</string>
+    <string name="set_b_backup_nas">Save to a Network Share</string>
+    <string name="set_b_backup_nas_expl">Backups go to your NAS or PC, in a folder called IMD TV Backups. Restore lists them on every box using the same share. Recordings use this share too</string>
 </resources>

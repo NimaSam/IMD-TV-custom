@@ -115,6 +115,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val leftHoldCatchUp = booleanPreferencesKey("left_hold_catch_up")
     private val wrapChannelList = booleanPreferencesKey("wrap_channel_list")
     private val reminderSwitch = booleanPreferencesKey("reminder_switch")
+    private val backupNas = booleanPreferencesKey("backup_nas")
     private val upToPreview = booleanPreferencesKey("up_to_preview")
     private val backLastChannel = booleanPreferencesKey("back_last_channel")
     private val arrowsSkip = booleanPreferencesKey("arrows_skip")
@@ -288,6 +289,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             leftHoldCatchUp = this[leftHoldCatchUp] ?: d.leftHoldCatchUp,
             wrapChannelList = this[wrapChannelList] ?: d.wrapChannelList,
             reminderSwitch = this[reminderSwitch] ?: d.reminderSwitch,
+            backupNas = this[backupNas] ?: d.backupNas,
             upToPreview = this[upToPreview] ?: d.upToPreview,
             backLastChannel = this[backLastChannel] ?: d.backLastChannel,
             arrowsSkip = this[arrowsSkip] ?: d.arrowsSkip,
@@ -442,6 +444,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[leftHoldCatchUp] = s.leftHoldCatchUp
         this[wrapChannelList] = s.wrapChannelList
         this[reminderSwitch] = s.reminderSwitch
+        this[backupNas] = s.backupNas
         this[upToPreview] = s.upToPreview
         this[backLastChannel] = s.backLastChannel
         this[arrowsSkip] = s.arrowsSkip

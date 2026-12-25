@@ -154,6 +154,21 @@ class SmbStore(private val s: SmbSettings) : RecordingStore {
 
     fun locationOf(name: String) = smbLocation(s.server, s.share, pathIn(s.folder, name).replace('\\', '/'))
 
+    /** The .json files in the folder, with when each was written (Settings › Backup on a network share). */
+    fun listJson(): List<Triple<String, Long, Long>> = connectShare(s).use { c ->
+        val dir = s.folder.trim('/', '\\').replace('/', '\\')
+        if (dir.isNotEmpty() && !c.share.folderExists(dir)) emptyList()
+        else c.share.list(dir).filter { it.fileName.endsWith(".json", true) }.map { Triple(it.fileName, it.endOfFile, it.lastWriteTime.toEpochMillis()) }
+    }
+
+    fun readText(location: String): String {
+        val (server, share, path) = parseSmbLocation(location) ?: throw IOException("not a network share file")
+        return connectShare(s, server, share).use { c ->
+            c.share.openFile(path.replace('/', '\\'), setOf(AccessMask.GENERIC_READ), null, SMB2ShareAccess.ALL, SMB2CreateDisposition.FILE_OPEN,
+                setOf(SMB2CreateOptions.FILE_NON_DIRECTORY_FILE)).use { f -> f.inputStream.use { it.readBytes().decodeToString() } }
+        }
+    }
+
     override fun freeBytes(): Long? = runCatching { connectShare(s).use { it.share.shareInformation.freeSpace } }.getOrNull()
 }
 

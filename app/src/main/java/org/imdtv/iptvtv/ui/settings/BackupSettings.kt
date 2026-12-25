@@ -66,6 +66,8 @@ fun BackupRows(vm: SettingsViewModel, first: Modifier) {
     }
     SettingRow(stringResource(R.string.set_b_backup_folder), stringResource(R.string.set_b_backup_folder_expl), settings.backupFolder?.substringAfterLast('/') ?: stringResource(R.string.set_b_downloads),
         Modifier.focusRequester(folderRow)) { listing = false; browsing = BrowseMode.SAVE }
+    SwitchRow(stringResource(R.string.set_b_backup_nas), stringResource(R.string.set_b_backup_nas_expl), settings.backupNas) { on -> listing = false; vm.update { it.copy(backupNas = on) } }
+    if (settings.backupNas && browsing == null) org.imdtv.iptvtv.recording.SmbRows(vm)
     browsing?.let { mode ->
         FolderBrowser(mode, park = ::park, onClose = { park(); browsing = null; if (mode == BrowseMode.RESTORE) refocusRestore = true },
             onFolder = { vm.setBackupFolder(it) }, onFile = { vm.openBackup(it); listing = false })
