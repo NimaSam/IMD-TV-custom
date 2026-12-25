@@ -38,4 +38,23 @@
     <string name="live_menu_move_back">Pune înapoi în categoria sa</string>
     <string name="set_b_backup_nas">Salvează pe o resursă de rețea</string>
     <string name="set_b_backup_nas_expl">Backupurile merg pe NAS sau PC, într-un folder numit IMD TV Backups. Restaurarea le afișează pe orice box care folosește aceeași resursă. Și înregistrările folosesc această resursă</string>
+    <string name="set_a_logo_even">Sigle de mărime egală</string>
+    <string name="set_a_logo_even_expl">Micșorează siglele pătrate, ca să pară cam cât cele late.</string>
+    <string name="set_a_logo_left">Sigle la stânga</string>
+    <string name="set_a_logo_left_expl">Aliniază siglele canalelor la stânga în loc de centru.</string>
+    <string name="set_b_dpad_channel_list">Lista de canale</string>
+    <string name="set_a_open_all">Ghiduri open-source pentru fiecare playlist</string>
+    <string name="set_a_open_all_expl">Activat: fiecare playlist folosit primește ghiduri open-source, deci actualizările durează mai mult. Dezactivat: doar playlistul curent.</string>
+    <string name="live_menu_uhd">Vezi în UHD</string>
+    <string name="vod_retro_tab_sports">SPORT</string>
+    <string name="vod_xcube_blade_sports">sport</string>
+    <string name="vod_xmb_open_sports">Deschide SportsHub</string>
+    <string name="vod_unwatched_favs">Favorite nevizionate</string>
+    <string name="set_b_vod_unwatched">Favorite nevizionate</string>
+    <string name="set_b_vod_unwatched_expl">Adaugă o categorie cu favoritele pe care nu le-ai terminat. Un serial revine când are episoade noi.</string>
+    <string name="live_menu_home_sport_on">În Sport acum: da</string>
+    <string name="live_menu_home_sport_off">În Sport acum: nu</string>
+    <string name="vod_btn_download">Descarcă</string>
+    <string name="addons_tmdb_details">Distribuție și sigle de titlu</string>
+    <string name="addons_tmdb_details_expl">Arată actorii principali și sigla titlului pe paginile de filme și seriale.</string>
 </resources>

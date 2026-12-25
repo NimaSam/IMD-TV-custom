@@ -70,6 +70,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     /** The sports that existed when [sports] was saved: one added since starts switched on. */
     private val sportsKnown = androidx.datastore.preferences.core.stringSetPreferencesKey("sports_known")
     private val sportsSport = stringPreferencesKey("sports_sport")
+    private val homeSportCats = androidx.datastore.preferences.core.stringSetPreferencesKey("home_sport_cats")
     private val sportsLeagues = androidx.datastore.preferences.core.stringSetPreferencesKey("sports_leagues")
     private val sportsTeams = androidx.datastore.preferences.core.stringSetPreferencesKey("sports_teams")
     private val sportsPreviewFade = booleanPreferencesKey("sports_preview_fade")
@@ -115,6 +116,11 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val leftHoldCatchUp = booleanPreferencesKey("left_hold_catch_up")
     private val wrapChannelList = booleanPreferencesKey("wrap_channel_list")
     private val reminderSwitch = booleanPreferencesKey("reminder_switch")
+    private val logoEven = booleanPreferencesKey("logo_even")
+    private val logoLeft = booleanPreferencesKey("logo_left")
+    private val openGuidesAll = booleanPreferencesKey("open_guides_all")
+    private val vodUnwatchedFavs = booleanPreferencesKey("vod_unwatched_favs")
+    private val tmdbDetails = booleanPreferencesKey("tmdb_details")
     private val backupNas = booleanPreferencesKey("backup_nas")
     private val upToPreview = booleanPreferencesKey("up_to_preview")
     private val backLastChannel = booleanPreferencesKey("back_last_channel")
@@ -248,6 +254,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             homeOrder = this[homeOrder]?.split(',')?.filter { it.isNotEmpty() }.orEmpty(),
             seenThemes = this[seenThemes].orEmpty(),
             sportsTab = this[sportsTab] ?: d.sportsTab, vodTabs = this[vodTabs] ?: d.vodTabs, vodAllOneList = this[vodAllOneList] ?: d.vodAllOneList, vodTidyTitles = this[vodTidyTitles] ?: d.vodTidyTitles, playlistOrder = this[playlistOrder] ?: d.playlistOrder, vodRecentlyAdded = this[vodRecentlyAdded] ?: d.vodRecentlyAdded, vodTrending = this[vodTrending] ?: d.vodTrending, vodAutoLibrary = this[vodAutoLibrary] ?: d.vodAutoLibrary, vodAutoLibraryAll = this[vodAutoLibraryAll] ?: d.vodAutoLibraryAll, spoilerFree = this[spoilerFree] ?: d.spoilerFree, sportsReminders = this[sportsReminders] ?: d.sportsReminders, matchFrameRate = this[matchFrameRate] ?: d.matchFrameRate, homeLive = this[homeLive] ?: d.homeLive, homeVod = this[homeVod] ?: d.homeVod, nameGuideAuto = this[nameGuideAuto] ?: d.nameGuideAuto, nameGuideChannels = this[nameGuideChannels] ?: d.nameGuideChannels, sports = this[sports]?.let { it + (d.sports - (this[sportsKnown] ?: SPORTS_0_7)) } ?: d.sports, sportsSport = this[sportsSport] ?: d.sportsSport,
+            homeSportCats = this[homeSportCats] ?: d.homeSportCats,
             sportsLeagues = this[sportsLeagues] ?: d.sportsLeagues, sportsTeams = this[sportsTeams] ?: d.sportsTeams,
             sportsPreviewFade = this[sportsPreviewFade] ?: d.sportsPreviewFade, sportsTeamResults = this[sportsTeamResults] ?: d.sportsTeamResults,
             sportsFocusPreview = this[sportsFocusPreview] ?: d.sportsFocusPreview,
@@ -289,6 +296,11 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             leftHoldCatchUp = this[leftHoldCatchUp] ?: d.leftHoldCatchUp,
             wrapChannelList = this[wrapChannelList] ?: d.wrapChannelList,
             reminderSwitch = this[reminderSwitch] ?: d.reminderSwitch,
+            logoEven = this[logoEven] ?: d.logoEven,
+            logoLeft = this[logoLeft] ?: d.logoLeft,
+            openGuidesAll = this[openGuidesAll] ?: d.openGuidesAll,
+            vodUnwatchedFavs = this[vodUnwatchedFavs] ?: d.vodUnwatchedFavs,
+            tmdbDetails = this[tmdbDetails] ?: d.tmdbDetails,
             backupNas = this[backupNas] ?: d.backupNas,
             upToPreview = this[upToPreview] ?: d.upToPreview,
             backLastChannel = this[backLastChannel] ?: d.backLastChannel,
@@ -403,6 +415,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[homeOrder] = s.homeOrder.joinToString(",")
         this[seenThemes] = s.seenThemes
         this[sportsTab] = s.sportsTab; this[vodTabs] = s.vodTabs; this[vodAllOneList] = s.vodAllOneList; this[vodTidyTitles] = s.vodTidyTitles; this[playlistOrder] = s.playlistOrder; this[vodRecentlyAdded] = s.vodRecentlyAdded; this[vodTrending] = s.vodTrending; this[vodAutoLibrary] = s.vodAutoLibrary; this[vodAutoLibraryAll] = s.vodAutoLibraryAll; this[spoilerFree] = s.spoilerFree; this[sportsReminders] = s.sportsReminders; this[matchFrameRate] = s.matchFrameRate; this[homeLive] = s.homeLive; this[homeVod] = s.homeVod; this[nameGuideAuto] = s.nameGuideAuto; this[nameGuideChannels] = s.nameGuideChannels; this[sports] = s.sports; this[sportsKnown] = AppSettings().sports; this[sportsSport] = s.sportsSport
+        this[homeSportCats] = s.homeSportCats
         this[sportsLeagues] = s.sportsLeagues; this[sportsTeams] = s.sportsTeams; this[sportsPreviewFade] = s.sportsPreviewFade; this[sportsTeamResults] = s.sportsTeamResults; this[sportsFocusPreview] = s.sportsFocusPreview
         this[themeLooks] = s.themeLooks.entries.joinToString("|") { "${it.key}=${it.value}" }
         this[liveSubtitlesOn] = s.liveSubtitlesOn
@@ -444,6 +457,11 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[leftHoldCatchUp] = s.leftHoldCatchUp
         this[wrapChannelList] = s.wrapChannelList
         this[reminderSwitch] = s.reminderSwitch
+        this[logoEven] = s.logoEven
+        this[logoLeft] = s.logoLeft
+        this[openGuidesAll] = s.openGuidesAll
+        this[vodUnwatchedFavs] = s.vodUnwatchedFavs
+        this[tmdbDetails] = s.tmdbDetails
         this[backupNas] = s.backupNas
         this[upToPreview] = s.upToPreview
         this[backLastChannel] = s.backLastChannel

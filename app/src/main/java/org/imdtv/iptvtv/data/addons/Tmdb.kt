@@ -79,6 +79,10 @@ data class TmdbMatch(val score: Double?, val id: Long?, val genres: List<Int> = 
 /** One episode as TMDB has it (Discord, 25 Dec); [score] null = too few votes. */
 data class TmdbEpisode(val plot: String?, val still: String?, val score: Double?, val aired: String?)
 
+/** #280: a title's logo (a picture of its name) and its first few actors. */
+data class TmdbDetails(val logo: String?, val cast: List<TmdbActor>)
+data class TmdbActor(val name: String, val role: String?, val photo: String?)
+
 class TmdbClient(private val http: OkHttpClient, private val base: HttpUrl = "https://api.themoviedb.org/".toHttpUrl()) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -106,6 +110,20 @@ class TmdbClient(private val http: OkHttpClient, private val base: HttpUrl = "ht
             n to TmdbEpisode(text("overview"), text("still_path")?.let { "https://image.tmdb.org/t/p/w500$it" },
                 o["vote_average"]?.jsonPrimitive?.doubleOrNull?.takeIf { voted }?.let { Math.round(it * 10) / 10.0 }, text("air_date"))
         }.toMap()
+    }
+
+    /** Title [id]'s logo, in [language] if there is one, else English, else any; and its cast in billing order. */
+    suspend fun details(key: String, series: Boolean, id: Long, language: String): TmdbDetails {
+        val url = base.newBuilder().addPathSegments("3/${if (series) "tv" else "movie"}/$id").addQueryParameter("append_to_response", "credits,images")
+            .addQueryParameter("include_image_language", "$language,en,null").build()
+        val o = json.parseToJsonElement(get(key, url)).jsonObject
+        fun kotlinx.serialization.json.JsonObject.text(k: String) = this[k]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+        val logos = o["images"]?.jsonObject?.get("logos")?.jsonArray.orEmpty().map { it.jsonObject }.filter { it.text("file_path")?.endsWith(".png") == true } // some are .svg, which the app can't draw
+        val logo = logos.find { it.text("iso_639_1") == language } ?: logos.find { it.text("iso_639_1") == "en" } ?: logos.firstOrNull()
+        return TmdbDetails(logo?.text("file_path")?.let { "https://image.tmdb.org/t/p/w500$it" }, o["credits"]?.jsonObject?.get("cast")?.jsonArray.orEmpty().take(5).mapNotNull { e ->
+            val a = e.jsonObject
+            TmdbActor(a.text("name") ?: return@mapNotNull null, a.text("character"), a.text("profile_path")?.let { "https://image.tmdb.org/t/p/w185$it" })
+        })
     }
 
     /** Genre id → name in [language] (ISO 639-1). */
@@ -207,6 +225,13 @@ class TmdbRatings(private val client: TmdbClient, private val dao: TmdbDao,
         score(key, true, name, year)
         val id = tmdbKey(true, name, year)?.let { dao.get(it) }?.tmdbId ?: return emptyMap()
         return runCatching { client.season(key, id, season, language) }.getOrDefault(emptyMap())
+    }
+
+    /** The logo and cast of the title called [name], by the match its score came from; null when TMDB has none or can't be asked. */
+    suspend fun details(key: String, series: Boolean, name: String, year: Int?, language: String): TmdbDetails? {
+        score(key, series, name, year)
+        val id = tmdbKey(series, name, year)?.let { dao.get(it) }?.tmdbId ?: return null
+        return runCatching { client.details(key, series, id, language) }.getOrNull()
     }
 
     companion object {

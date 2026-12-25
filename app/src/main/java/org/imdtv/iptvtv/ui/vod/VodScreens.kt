@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.lazy.LazyColumn
@@ -238,6 +239,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
                 val catRow: @Composable (RailCategory, Boolean) -> Unit = { rc, leads ->
                     val cont = rc.category.id == VodViewModel.CONTINUE_ID
                     val items by if (cont) vm.continueWatching.collectAsState()
+                        else if (rc.category.id == VodViewModel.UNWATCHED_ID) vm.unwatchedFavourites.collectAsState()
                         else produceState<List<VodItem>?>(null, rc) { value = vm.inCategory(rc.category.id, ROW_SHOWN + 1) }
                     val rows by vm.progress.collectAsState()
                     PosterRow(rc.category.name.ifEmpty { stringResource(R.string.vod_uncategorised) }, items, firstItem.takeIf { back == null && leads }, vm, onOpen, openRail, claim,
@@ -441,11 +443,14 @@ private fun Meta(item: VodItem, d: VodDetail?, extra: String? = null, resolution
 private val HERO_WIDE = 560.dp
 
 @Composable
-private fun Hero(item: VodItem, d: VodDetail?, modifier: Modifier, extra: String? = null, resolution: String? = null, tmdb: Double? = null) {
+private fun Hero(item: VodItem, d: VodDetail?, modifier: Modifier, extra: String? = null, resolution: String? = null, tmdb: Double? = null, more: org.imdtv.iptvtv.data.addons.TmdbDetails? = null) {
     // User, 21 Dec: the title and the genres run wider than the plot, on one line, and scroll when longer still.
-    val wide = Modifier.wrapContentWidth(Alignment.Start, unbounded = true).width(HERO_WIDE)
+    // #280: the cast is beside it, so it keeps to its column then.
+    val wide = if (more?.cast.isNullOrEmpty()) Modifier.wrapContentWidth(Alignment.Start, unbounded = true).width(HERO_WIDE) else Modifier.fillMaxWidth()
+    var noLogo by remember(more?.logo) { mutableStateOf(more?.logo == null) }
     Column(modifier) {
-        org.imdtv.iptvtv.ui.ScrollingLine(item.name, fontSize = 40.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, lineHeight = 42.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current,
+        if (!noLogo) AsyncImage(more?.logo, item.name, contentScale = ContentScale.Fit, alignment = Alignment.CenterStart, onError = { noLogo = true }, modifier = Modifier.height(64.dp).widthIn(max = 400.dp))
+        else org.imdtv.iptvtv.ui.ScrollingLine(item.name, fontSize = 40.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, lineHeight = 42.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current,
             fontWeight = FontWeight.ExtraBold, color = Color.White, modifier = wide)
         Meta(item, d, extra, resolution, tmdb, wide)
         d?.plot?.let {
@@ -544,8 +549,10 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
     val context = androidx.compose.ui.platform.LocalContext.current
     fun episodeTitle(ep: Episode) = context.getString(R.string.vod_episode_title, item.name, ep.season, ep.number)
     val play = remember { FocusRequester() }
-    LaunchedEffect(item.id) { vm.loadDetail(item); vm.loadTmdb(item); withFrameNanos { }; runCatching { play.requestFocus() } }
+    LaunchedEffect(item.id) { vm.loadDetail(item); vm.loadTmdb(item); vm.loadTmdbDetails(item); withFrameNanos { }; runCatching { play.requestFocus() } }
     val tmdb = vm.tmdb.collectAsState().value[item.detailKey]
+    val more = vm.tmdbDetails.collectAsState().value[item.detailKey].takeIf { vm.settings.collectAsState().value.tmdbDetails }
+    val recordingOn = vm.settings.collectAsState().value.recordingOn // downloads are kept with the recordings
     // #41 Stremio: Choose source lists every link the add-ons give (Play keeps taking the first); (title, episode, start, links).
     var sources by remember { mutableStateOf<SourcePick?>(null) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -561,9 +568,10 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
 
     Box(Modifier.fillMaxSize().themeBackground(LocalTheme.current.colors.vodBg)) {
         Backdrop(d?.backdrop ?: item.poster)
+        more?.cast?.takeIf { it.isNotEmpty() }?.let { CastRow(it, Modifier.align(Alignment.TopEnd).padding(top = 44.dp, end = 50.dp)) }
         if (item.kind == Kind.MOVIE) {
             Column(Modifier.padding(start = 50.dp, top = 55.dp).width(430.dp)) {
-                Hero(item, d, Modifier, resolution = resolution, tmdb = tmdb)
+                Hero(item, d, Modifier, resolution = resolution, tmdb = tmdb, more = more)
                 listOfNotNull(d?.director?.let { stringResource(R.string.vod_director, it) }, d?.cast?.let { stringResource(R.string.vod_cast, it) }).takeIf { it.isNotEmpty() }?.let {
                     Text(it.joinToString("  ·  "), fontSize = 10.5.sp, color = LocalTheme.current.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 9.dp))
                 }
@@ -575,6 +583,7 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
                     if (stremio) Btn(stringResource(R.string.vod_btn_choose_source)) { item.streamUrl?.let { chooseSource(it, item.name, "", at) } }
                     Btn(stringResource(if (fav) R.string.vod_btn_favourited else R.string.vod_btn_favourite)) { vm.toggleFavourite(item) }
                     Btn(stringResource(if (row?.completed == true) R.string.vod_btn_watched else R.string.vod_btn_mark_watched)) { vm.setWatched(item, row?.completed != true) }
+                    if (recordingOn) item.streamUrl?.takeIf(vm::canDownload)?.let { url -> Btn(stringResource(R.string.vod_btn_download)) { vm.download(item, item.name, url, d?.plot) } } // #257
                 }
             }
             item.categoryId?.let { catId ->
@@ -599,7 +608,7 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
             LaunchedEffect(item.id, sel) { sel?.let { delay(300); vm.loadTmdbSeason(item, it) } } // not for every season passed on the way
             val tmdbEps = vm.tmdbEpisodes.collectAsState().value[item.id to (sel ?: -1)].orEmpty()
             Column(Modifier.padding(start = 50.dp, top = 55.dp).width(430.dp)) {
-                Hero(item, d, Modifier, extra = seasons.size.takeIf { it > 0 }?.let { androidx.compose.ui.res.pluralStringResource(R.plurals.vod_seasons, it, it) }, resolution = resolution, tmdb = tmdb)
+                Hero(item, d, Modifier, extra = seasons.size.takeIf { it > 0 }?.let { androidx.compose.ui.res.pluralStringResource(R.plurals.vod_seasons, it, it) }, resolution = resolution, tmdb = tmdb, more = more)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 16.dp).wrapContentWidth(Alignment.Start, unbounded = true)) { // four buttons may run past the column
                     val ne = next?.episode
                     val ntitle = ne?.let { episodeTitle(it) }
@@ -675,6 +684,7 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
                     if (stremio) stringResource(R.string.vod_btn_choose_source) to { menuFor = null; chooseSource(ep.streamUrl, episodeTitle(ep), ep.remoteId, resumeAt(r)) } else null,
                     if (r?.completed == true) stringResource(R.string.vod_menu_mark_unwatched) to { menuFor = null; vm.setWatched(item, false, ep.remoteId) }
                     else stringResource(R.string.vod_btn_mark_watched) to { menuFor = null; vm.setWatched(item, true, ep.remoteId) },
+                    if (recordingOn && vm.canDownload(ep.streamUrl)) stringResource(R.string.vod_btn_download) to { menuFor = null; vm.download(item, episodeTitle(ep), ep.streamUrl, ep.plot) } else null,
                 )
                 ContextMenu(stringResource(R.string.vod_season_episode, ep.season, ep.number), items) { menuFor = null }
             }
@@ -690,6 +700,23 @@ private fun airDate(iso: String): String? = runCatching {
     java.time.LocalDate.parse(iso).format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)) }.getOrNull()
 
 private class SourcePick(val title: String, val episode: String, val startMs: Long, val links: List<Pair<String, String>>)
+
+/** #280: the first few actors, to look at only (nothing to focus). */
+@Composable
+private fun CastRow(cast: List<org.imdtv.iptvtv.data.addons.TmdbActor>, modifier: Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        cast.forEach { a ->
+            Column(Modifier.width(74.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(58.dp).clip(androidx.compose.foundation.shape.CircleShape).background(LocalTheme.current.colors.vodCard), contentAlignment = Alignment.Center) {
+                    Text(a.name.take(1), fontSize = 20.sp, color = Color.White)
+                    a.photo?.let { AsyncImage(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+                }
+                Text(a.name, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                a.role?.let { Text(it, fontSize = 9.sp, color = Color.White.copy(alpha = .75f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            }
+        }
+    }
+}
 
 @Composable
 private fun Chip(text: String, modifier: Modifier) {

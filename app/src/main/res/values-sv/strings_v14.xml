@@ -38,4 +38,23 @@
     <string name="live_menu_move_back">Lägg tillbaka i sin egen kategori</string>
     <string name="set_b_backup_nas">Spara på en nätverksresurs</string>
     <string name="set_b_backup_nas_expl">Säkerhetskopior hamnar på din NAS eller dator, i en mapp som heter IMD TV Backups. Återställ visar dem på varje box som använder samma resurs. Inspelningar använder också den här resursen</string>
+    <string name="set_a_logo_even">Jämnstora logotyper</string>
+    <string name="set_a_logo_even_expl">Gör kvadratiska logotyper mindre så att de ser ungefär lika stora ut som breda.</string>
+    <string name="set_a_logo_left">Logotyper till vänster</string>
+    <string name="set_a_logo_left_expl">Placerar kanallogotyperna till vänster i stället för i mitten.</string>
+    <string name="set_b_dpad_channel_list">Kanallista</string>
+    <string name="set_a_open_all">Guider med öppen källkod för varje spellista</string>
+    <string name="set_a_open_all_expl">På: varje spellista du använder får guider med öppen källkod, så uppdateringar tar längre tid. Av: bara spellistan som används.</string>
+    <string name="live_menu_uhd">Titta i UHD</string>
+    <string name="vod_retro_tab_sports">SPORT</string>
+    <string name="vod_xcube_blade_sports">sport</string>
+    <string name="vod_xmb_open_sports">Öppna SportsHub</string>
+    <string name="vod_unwatched_favs">Osedda favoriter</string>
+    <string name="set_b_vod_unwatched">Osedda favoriter</string>
+    <string name="set_b_vod_unwatched_expl">Lägger till en kategori med favoriter du inte har sett klart. En serie kommer tillbaka när den får nya avsnitt.</string>
+    <string name="live_menu_home_sport_on">I Sport just nu: På</string>
+    <string name="live_menu_home_sport_off">I Sport just nu: Av</string>
+    <string name="vod_btn_download">Ladda ner</string>
+    <string name="addons_tmdb_details">Skådespelare och titellogotyper</string>
+    <string name="addons_tmdb_details_expl">Visar huvudrollsinnehavarna och titelns egen logotyp på film- och seriesidor.</string>
 </resources>

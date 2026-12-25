@@ -52,6 +52,19 @@ val LocalTmdbKey = androidx.compose.runtime.staticCompositionLocalOf<String?> { 
 /** Pause at each end of a scrolling description (Appearance › Live TV). */
 val LocalDescScrollMs = androidx.compose.runtime.staticCompositionLocalOf { 3_000L }
 val LocalLogoScale = androidx.compose.runtime.staticCompositionLocalOf { 1f }
+/** #207: Appearance › Live TV › Even Logo Sizes and Logos on the Left. */
+val LocalLogoEven = androidx.compose.runtime.staticCompositionLocalOf { false }
+val LocalLogoLeft = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** Fits, but never over half the space's area: a square logo then looks no bigger than a wide one.
+ *  shortcut: goes by the picture's own size, so one with a wide see-through border still looks small; trim borders if asked. */
+internal object EvenLogos : ContentScale {
+    override fun computeScaleFactor(srcSize: androidx.compose.ui.geometry.Size, dstSize: androidx.compose.ui.geometry.Size): androidx.compose.ui.layout.ScaleFactor {
+        val fit = minOf(dstSize.width / srcSize.width, dstSize.height / srcSize.height)
+        val even = kotlin.math.sqrt(dstSize.width * dstSize.height / 2 / (srcSize.width * srcSize.height))
+        return minOf(fit, even).let { androidx.compose.ui.layout.ScaleFactor(it, it) }
+    }
+}
 
 /** Playback › Catch-up; off hides every catch-up control (clock icons, past programmes, Restart, held Left). */
 var catchUpOn by androidx.compose.runtime.mutableStateOf(true)
@@ -81,6 +94,7 @@ fun ChannelLogo(ch: ChannelEntity, source: List<LogoKind>, modifier: Modifier = 
     var tried by remember(urls) { mutableIntStateOf(0) } // failed loads so far: e.g. tv-logos unreachable → playlist logo
     val url = urls.getOrNull(tried)
     if (url == null) Box(modifier) { tile() }
-    else SubcomposeAsyncImage(url, null, modifier, contentScale = ContentScale.Fit, loading = { tile() }, error = { tile() },
+    else SubcomposeAsyncImage(url, null, modifier, alignment = if (LocalLogoLeft.current) Alignment.CenterStart else Alignment.Center,
+        contentScale = if (LocalLogoEven.current) EvenLogos else ContentScale.Fit, loading = { tile() }, error = { tile() },
         onError = { if (tried < urls.size) tried++ })
 }

@@ -175,6 +175,8 @@ class MainActivity : ComponentActivity() {
                 org.imdtv.iptvtv.ui.LocalArrowsSkip provides app.settings.collectAsState().value.arrowsSkip,
                 org.imdtv.iptvtv.ui.LocalShowNavHints provides app.settings.collectAsState().value.showNavHints,
                 org.imdtv.iptvtv.ui.LocalRailHoldSides provides app.settings.collectAsState().value.let { it.railHoldJump && it.railHoldSides },
+                org.imdtv.iptvtv.ui.LocalLogoEven provides app.settings.collectAsState().value.logoEven,
+                org.imdtv.iptvtv.ui.LocalLogoLeft provides app.settings.collectAsState().value.logoLeft,
                 org.imdtv.iptvtv.ui.LocalLogoScale provides app.settings.collectAsState().value.logoSize.scale,
                 org.imdtv.iptvtv.ui.LocalDescScrollMs provides app.settings.collectAsState().value.descScrollSec * 1000L,
                 org.imdtv.iptvtv.ui.LocalTitleScale provides app.settings.collectAsState().value.titleSize.scale,
@@ -348,7 +350,7 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(settings.sportsTab) { if (!settings.sportsTab && tab == Tab.SPORTS) selectTab(Tab.LIVE) }
                 LaunchedEffect(settings.vodTabs) { if (!settings.vodTabs && (tab == Tab.MOVIES || tab == Tab.SERIES)) selectTab(Tab.LIVE) }
                 val retroMenu = @androidx.compose.runtime.Composable { t: Tab ->
-                    RetroMenuScreen(t, live, vod, selectTab,
+                    RetroMenuScreen(t, live, vod, selectTab, sportsOn = settings.sportsTab,
                         recordings = if (settings.recordingOn) { { org.imdtv.iptvtv.recording.RecordingsScreen(null, app::playRecording, textColor = LocalTheme.current.colors.panel) } } else null,
                         onLiveCategory = { e -> live.select(e); live.retroGuideOpen = true },
                         onVodCategory = { c -> vod.gridCategory.value = c },
@@ -409,7 +411,7 @@ class MainActivity : ComponentActivity() {
                         is Screen.Settings -> SettingsScreen(settingsVm, onAddPlaylist = app::addPlaylist, onEditPlaylist = app::editPlaylist,
                             onDeletePlaylist = app::deletePlaylist, onUsePlaylist = { live.resetForPlaylistSwitch(); app.usePlaylist(it) }, initialGroup = top.group)
                         Screen.Live, Screen.Vod -> if (themeId == ThemeId.GAMESTATION) {
-                            XmbScreen(live, vod, full, app::open, app::openSettings, menuFocus, { menuFocused = it }, searchVm, searchChannel, app::playRecording)
+                            XmbScreen(live, vod, full, app::open, app::openSettings, menuFocus, { menuFocused = it }, searchVm, searchChannel, app::playRecording, onSports = { selectTab(Tab.SPORTS) })
                         } else if (top == Screen.Live) when (themeId) {
                             ThemeId.CELESTIAL_PLUS -> PlusGuideScreen(live, nav, full, pingMs)
                             ThemeId.TELETEXT -> org.imdtv.iptvtv.ui.teletext.TeletextGuideScreen(live, nav, full, menuFocus)
@@ -455,7 +457,17 @@ class MainActivity : ComponentActivity() {
                     // Xcube 180: Live, Movies, Series and Settings are blades inside one frame (spec §6A.7).
                     if (themeId == ThemeId.XCUBE_180 && (top == Screen.Live || top == Screen.Vod || top == Screen.Search || top == Screen.Recordings || top is Screen.Settings)) {
                         XcubeFrame(if (top is Screen.Settings) Tab.SETTINGS else tab, onBlade = selectTab, cardFocus = menuFocus,
-                            onCardFocused = { menuFocused = it }, tabs = org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn)) { card -> screens(card) }
+                            onCardFocused = { menuFocused = it }, tabs = org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, settings.sportsTab)) { card -> screens(card) }
+                    } else if (themeId == ThemeId.XCUBE_180 && top == Screen.Sports) {
+                        // #220: full size (its columns don't fit between the blades), but Left/Right past its edge still go to the next blade.
+                        val focus = androidx.compose.ui.platform.LocalFocusManager.current
+                        Box(Modifier.fillMaxSize().onKeyEvent { e ->
+                            val d = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
+                            if (d == 0 || e.type != KeyEventType.KeyDown || menuFocused) return@onKeyEvent false
+                            if (e.nativeKeyEvent.repeatCount == 0 && !focus.moveFocus(if (d < 0) androidx.compose.ui.focus.FocusDirection.Left else androidx.compose.ui.focus.FocusDirection.Right))
+                                selectTab(org.imdtv.iptvtv.ui.xcube.nextBlade(Tab.SPORTS, d, org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn, true)))
+                            true
+                        }) { screens(null) }
                     } else if (qSide) org.imdtv.iptvtv.ui.celestialq.QFrame(qNav, live) { screens(null) }
                     else if (friendSide) Box(Modifier.fillMaxSize().background(LocalTheme.current.colors.bg.first())) {
                         // Menu hidden until used: the page slides left into its space, and back when the menu is used (user, 15 Dec).

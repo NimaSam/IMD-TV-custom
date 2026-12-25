@@ -28,13 +28,14 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
         dao.get(id)?.let { dao.update(it.copy(status = status, statusReason = reason, actualEnd = now(), location = location, bytes = bytes)) }
         return status
     }
-    val ch = row.channelId?.let { db.channelDao().get(it) } ?: return finish(RecStatus.FAILED, "Channel no longer in the playlist", null, 0)
-    val p = db.providerDao().get(ch.providerId) ?: return finish(RecStatus.FAILED, "Channel no longer in the playlist", null, 0)
+    val ch = if (row.vodUrl != null) null else row.channelId?.let { db.channelDao().get(it) } ?: return finish(RecStatus.FAILED, "Channel no longer in the playlist", null, 0)
+    val p = db.providerDao().get(ch?.providerId ?: row.providerId) ?: return finish(RecStatus.FAILED, "Channel no longer in the playlist", null, 0)
     // The capture copies bytes as they come: an encrypted stream would make an unplayable file.
-    ch.drmType?.let { return finish(RecStatus.FAILED, "This channel uses DRM ($it) and can't be recorded", null, 0) }
+    ch?.drmType?.let { return finish(RecStatus.FAILED, "This channel uses DRM ($it) and can't be recorded", null, 0) }
     // Already over (#103): saved from catch-up, as fast as the provider sends it, until its end.
     val past = row.scheduledEnd <= now()
-    val links = if (past) catchUp(p, ch, row.scheduledStart, row.scheduledEnd).ifEmpty {
+    val links = if (row.vodUrl != null) listOf(try { resolve(row.vodUrl) } catch (e: java.io.IOException) { return finish(RecStatus.FAILED, "Failed — no stream link", row.location, row.bytes) })
+    else if (past) catchUp(p, ch!!, row.scheduledStart, row.scheduledEnd).ifEmpty {
         return finish(RecStatus.FAILED, "Failed — no catch-up for this programme", null, 0)
     } else null
     // shortcut: a portal link is fetched once; if the capture has to reconnect after it expired, the recording ends as stream lost.
@@ -43,14 +44,14 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
     val resume = past && row.location != null && row.bytes > 0 && row.storage == store.kind
     val from = if (resume) row.bytes else 0L
     val (location, raw) = try {
-        if (resume) row.location!! to store.append(row.location!!) else store.create(recordingFileName(row.channelName, row.title, now()))
+        if (resume) row.location!! to store.append(row.location!!) else store.create(recordingFileName(row.channelName, row.title, now(), ext = row.vodUrl?.let(::vodExt) ?: ".ts"))
     } catch (e: Exception) {
         Log.w(TAG, "can't create the recording file: $e")
         return finish(RecStatus.FAILED, "Failed — couldn't save to ${store.kind.label()}: ${e.message}", null, 0)
     }
     val out = Counting(raw)
     dao.update(row.copy(status = RecStatus.RECORDING, actualStart = now(), storage = store.kind, location = location))
-    Log.i(TAG, "recording $id started: channel ${ch.id}, ${if (past) "catch-up" else "until ${java.util.Date(row.scheduledEnd)}"}")
+    Log.i(TAG, "recording $id started: channel ${ch?.id}, ${if (ch == null) "download" else if (past) "catch-up" else "until ${java.util.Date(row.scheduledEnd)}"}")
     // Details beside the file are extra: a recording never fails over them.
     if (!resume) runCatching { store.writeInfo(location, infoText(row)) }.onFailure { Log.w(TAG, "no info file: $it") }
     suspend fun done(status: RecStatus, reason: String?): RecStatus {
@@ -64,7 +65,7 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
     return try {
         suspend fun run(url: String) = capture.capture(streamRequest(url, p.userAgent, p.login()), out, Long.MAX_VALUE,
             free, wholeFile = true, from = from) { b -> runBlocking { dao.setBytes(id, from + b) } }
-        var end = if (links != null) run(links[0]) else shared.capture(ch.id, out, row.scheduledEnd, free, { b -> runBlocking { dao.setBytes(id, b) } }) {
+        var end = if (links != null) run(links[0]) else shared.capture(ch!!.id, out, row.scheduledEnd, free, { b -> runBlocking { dao.setBytes(id, b) } }) {
             streamRequest(resolve(ch.streamUrl), p.userAgent, p.login())
         }
         // Catch-up's second link form, when the panel refuses the first (as the player does).

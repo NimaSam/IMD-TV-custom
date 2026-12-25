@@ -38,4 +38,23 @@
     <string name="live_menu_move_back">Remettre dans sa catégorie</string>
     <string name="set_b_backup_nas">Enregistrer sur un partage réseau</string>
     <string name="set_b_backup_nas_expl">Les sauvegardes vont sur votre NAS ou PC, dans un dossier nommé IMD TV Backups. Restaurer les affiche sur chaque boîtier qui utilise ce partage. Les enregistrements utilisent aussi ce partage</string>
+    <string name="set_a_logo_even">Logos de taille uniforme</string>
+    <string name="set_a_logo_even_expl">Réduit les logos carrés pour qu’ils paraissent à peu près aussi grands que les logos larges.</string>
+    <string name="set_a_logo_left">Logos à gauche</string>
+    <string name="set_a_logo_left_expl">Aligne les logos des chaînes à gauche au lieu de les centrer.</string>
+    <string name="set_b_dpad_channel_list">Liste des chaînes</string>
+    <string name="set_a_open_all">Guides open source pour chaque playlist</string>
+    <string name="set_a_open_all_expl">Activé : chaque playlist utilisée reçoit les guides open source, les mises à jour sont donc plus longues. Désactivé : seulement la playlist en cours.</string>
+    <string name="live_menu_uhd">Regarder en UHD</string>
+    <string name="vod_retro_tab_sports">SPORT</string>
+    <string name="vod_xcube_blade_sports">sport</string>
+    <string name="vod_xmb_open_sports">Ouvrir SportsHub</string>
+    <string name="vod_unwatched_favs">Favoris non vus</string>
+    <string name="set_b_vod_unwatched">Favoris non vus</string>
+    <string name="set_b_vod_unwatched_expl">Ajoute une catégorie avec les favoris que vous n’avez pas terminés. Une série revient quand elle a de nouveaux épisodes.</string>
+    <string name="live_menu_home_sport_on">Dans Sport en direct : oui</string>
+    <string name="live_menu_home_sport_off">Dans Sport en direct : non</string>
+    <string name="vod_btn_download">Télécharger</string>
+    <string name="addons_tmdb_details">Distribution et logos des titres</string>
+    <string name="addons_tmdb_details_expl">Affiche les acteurs principaux et le logo du titre sur les pages des films et séries.</string>
 </resources>

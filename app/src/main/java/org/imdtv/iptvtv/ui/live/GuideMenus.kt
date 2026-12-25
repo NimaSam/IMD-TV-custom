@@ -67,6 +67,8 @@ internal sealed interface GuideMenu {
     data class Tracks(val ch: ChannelEntity, val type: Int) : GuideMenu
     /** #212 Player menu › Source: which of a merged channel's sources plays. */
     data class Source(val ch: ChannelEntity) : GuideMenu
+    /** #279: which of several UHD versions of [ch]. */
+    data class Uhd(val ch: ChannelEntity, val versions: List<ChannelEntity>) : GuideMenu
     /** #221 Player menu › Sleep timer. */
     data object Sleep : GuideMenu
     /** OK on a later programme highlighted in the guide. */
@@ -164,6 +166,7 @@ private fun GuideMenusFor(vm: LiveViewModel, state: GuideState, m: GuideMenu) {
         is GuideMenu.Merged -> MergedChannelsMenu(m.ch, strip, { vm.mergedMembers(m.ch) }, { c, on -> vm.setMerged(c, m.ch, on) }) { state.menu = GuideMenu.MergeOptions(m.ch) }
         is GuideMenu.Player -> {
             val subtitles = vm.settings.collectAsState().value.liveSubtitlesOn
+            val uhd by androidx.compose.runtime.produceState(emptyList<ChannelEntity>(), m.ch.id) { value = vm.uhdVersions(m.ch) }
             ContextMenu(m.ch.displayName(strip), buildList {
                 // Stays open: the label shows the new state.
                 val stats = vm.player.showStats.collectAsState().value
@@ -185,6 +188,7 @@ private fun GuideMenusFor(vm: LiveViewModel, state: GuideState, m: GuideMenu) {
                 if (m.ch.hasCatchUp) add(stringResource(R.string.live_menu_from_start) to { state.menu = null; vm.jumpBack(m.ch, fromStart = true) }) // #140
                 if (m.ch.hasCatchUp) add(stringResource(R.string.live_menu_catchup) to { state.menu = GuideMenu.CatchUp(m.ch) })
                 add(stringResource(R.string.multi_add) to { vm.multiWatch.tryEmit(m.ch); state.menu = null })
+                if (uhd.isNotEmpty()) add(stringResource(R.string.live_menu_uhd) to { if (uhd.size == 1) { vm.switchTo(uhd[0]); state.menu = null } else state.menu = GuideMenu.Uhd(m.ch, uhd) })
                 if (m.ch.mergeHead) add(stringResource(R.string.live_menu_source) to { state.menu = GuideMenu.Source(m.ch) })
                 val sleepAt = vm.sleepAt.collectAsState().value
                 add(stringResource(R.string.live_menu_sleep, sleepAt?.let { stringResource(R.string.live_sleep_left, ((it - System.currentTimeMillis() + 59_999) / 60_000).toInt()) } ?: stringResource(R.string.live_sleep_off)) to { state.menu = GuideMenu.Sleep })
@@ -276,6 +280,7 @@ private fun GuideMenusFor(vm: LiveViewModel, state: GuideState, m: GuideMenu) {
             ContextMenu(stringResource(if (m.type == androidx.media3.common.C.TRACK_TYPE_AUDIO) R.string.live_menu_audio_title else R.string.live_menu_subtitle_title),
                 l.map { t -> (if (t.selected) "✓  " else "     ") + t.label to { t.pick(); state.menu = null } }, l.indexOfFirst { it.selected }.coerceAtLeast(0)) { state.menu = GuideMenu.Player(m.ch) }
         }
+        is GuideMenu.Uhd -> ContextMenu(stringResource(R.string.live_menu_uhd), m.versions.map { v -> v.displayName(strip) to { vm.switchTo(v); state.menu = null } }) { state.menu = GuideMenu.Player(m.ch) }
         is GuideMenu.Source -> {
             val sources by androidx.compose.runtime.produceState<List<ChannelEntity>?>(null, m.ch.id) { value = vm.mergedSources(m.ch) }
             val all = sources ?: return
@@ -355,7 +360,9 @@ private fun GuideMenusFor(vm: LiveViewModel, state: GuideState, m: GuideMenu) {
                 stringResource(R.string.live_menu_hide) to { vm.hideCategory(m.cat); state.menu = null; state.railOpen = false; state.refocus() },
                 stringResource(R.string.live_menu_sort_by) to { state.menu = GuideMenu.Sort(e) },
                 stringResource(R.string.live_menu_copy_to) to { state.menu = GuideMenu.CopyTo(m.cat) },
-            ) + listOfNotNull(if (!vm.settings.value.parentalOn) null else
+            ) + listOfNotNull(if (!vm.settings.value.homePage) null else // #263; stays open: the label shows the new state
+                stringResource(if (m.cat.id in vm.homeSportCategories.collectAsState().value) R.string.live_menu_home_sport_on else R.string.live_menu_home_sport_off) to { vm.toggleHomeSport(m.cat) }) +
+                listOfNotNull(if (!vm.settings.value.parentalOn) null else
                 stringResource(if (m.cat.parentalLock) R.string.live_menu_parental_off else R.string.live_menu_parental_on) to {
                     vm.setParentalLock(m.cat, !m.cat.parentalLock); state.menu = null; state.railFocusKey = key }), 0,
                 setOf(stringResource(R.string.live_menu_copy_to))) { state.menu = null; state.railFocusKey = key }

@@ -114,4 +114,13 @@ class TmdbTest {
         server.enqueue(MockResponse().setResponseCode(401))
         assertEquals(TmdbStatus.REFUSED, client.check("k"))
     }
+
+    // #280: the language's own logo before the English one, never an .svg.
+    @Test fun detailsGiveLogoAndCast() = runTest {
+        server.enqueue(MockResponse().setBody("""{"images":{"logos":[{"file_path":"/a.svg","iso_639_1":"de"},{"file_path":"/en.png","iso_639_1":"en"},{"file_path":"/de.png","iso_639_1":"de"}]},
+            "credits":{"cast":[{"name":"Al Pacino","character":"Vincent","profile_path":"/p.jpg"},{"name":"Extra","character":"","profile_path":null}]}}"""))
+        val d = client.details("k", false, 949, "de")
+        assertEquals("https://image.tmdb.org/t/p/w500/de.png", d.logo)
+        assertEquals(listOf(TmdbActor("Al Pacino", "Vincent", "https://image.tmdb.org/t/p/w185/p.jpg"), TmdbActor("Extra", null, null)), d.cast)
+    }
 }

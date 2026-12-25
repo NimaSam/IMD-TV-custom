@@ -38,4 +38,23 @@
     <string name="live_menu_move_back">Przywróć do własnej kategorii</string>
     <string name="set_b_backup_nas">Zapisuj w udziale sieciowym</string>
     <string name="set_b_backup_nas_expl">Kopie trafiają na NAS lub komputer, do folderu IMD TV Backups. Przywracanie pokazuje je na każdym urządzeniu z tym samym udziałem. Nagrania też korzystają z tego udziału</string>
+    <string name="set_a_logo_even">Równe rozmiary logo</string>
+    <string name="set_a_logo_even_expl">Zmniejsza kwadratowe logo, aby wyglądały na podobnej wielkości co szerokie.</string>
+    <string name="set_a_logo_left">Logo po lewej</string>
+    <string name="set_a_logo_left_expl">Wyrównuje logo kanałów do lewej zamiast do środka.</string>
+    <string name="set_b_dpad_channel_list">Lista kanałów</string>
+    <string name="set_a_open_all">Przewodniki open source dla każdej playlisty</string>
+    <string name="set_a_open_all_expl">Wł.: każda używana playlista dostaje przewodniki open source, więc aktualizacje trwają dłużej. Wył.: tylko bieżąca playlista.</string>
+    <string name="live_menu_uhd">Oglądaj w UHD</string>
+    <string name="vod_retro_tab_sports">SPORT</string>
+    <string name="vod_xcube_blade_sports">sport</string>
+    <string name="vod_xmb_open_sports">Otwórz SportsHub</string>
+    <string name="vod_unwatched_favs">Nieobejrzane ulubione</string>
+    <string name="set_b_vod_unwatched">Nieobejrzane ulubione</string>
+    <string name="set_b_vod_unwatched_expl">Dodaje kategorię z ulubionymi, których nie skończono oglądać. Serial wraca, gdy ma nowe odcinki.</string>
+    <string name="live_menu_home_sport_on">W Sport teraz: wł.</string>
+    <string name="live_menu_home_sport_off">W Sport teraz: wył.</string>
+    <string name="vod_btn_download">Pobierz</string>
+    <string name="addons_tmdb_details">Obsada i logo tytułów</string>
+    <string name="addons_tmdb_details_expl">Pokazuje głównych aktorów i logo tytułu na stronach filmów i seriali.</string>
 </resources>

@@ -148,9 +148,9 @@ class SmbStore(private val s: SmbSettings) : RecordingStore {
         }.toMap()
     } }.getOrDefault(emptyMap())
 
-    /** #155: the .ts files in the recordings folder, other boxes' included (empty when it can't be read). */
+    /** #155: the video files in the recordings folder, other boxes' included (empty when it can't be read). */
     fun listTs(): List<String> = runCatching { connectShare(s).use { c ->
-        c.share.list(s.folder.trim('/', '\\').replace('/', '\\')).map { it.fileName }.filter { it.endsWith(".ts", true) } } }.getOrDefault(emptyList())
+        c.share.list(s.folder.trim('/', '\\').replace('/', '\\')).map { it.fileName }.filter { VIDEO_EXT.containsMatchIn(it) } } }.getOrDefault(emptyList())
 
     fun locationOf(name: String) = smbLocation(s.server, s.share, pathIn(s.folder, name).replace('\\', '/'))
 

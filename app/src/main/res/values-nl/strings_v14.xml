@@ -38,4 +38,23 @@
     <string name="live_menu_move_back">Terugzetten in eigen categorie</string>
     <string name="set_b_backup_nas">Opslaan op een netwerkshare</string>
     <string name="set_b_backup_nas_expl">Back-ups gaan naar je NAS of pc, in een map met de naam IMD TV Backups. Herstellen toont ze op elke box met dezelfde share. Opnamen gebruiken deze share ook</string>
+    <string name="set_a_logo_even">Logo’s even groot</string>
+    <string name="set_a_logo_even_expl">Maakt vierkante logo’s kleiner, zodat ze ongeveer even groot lijken als brede.</string>
+    <string name="set_a_logo_left">Logo’s links</string>
+    <string name="set_a_logo_left_expl">Lijnt zenderlogo’s links uit in plaats van in het midden.</string>
+    <string name="set_b_dpad_channel_list">Zenderlijst</string>
+    <string name="set_a_open_all">Open-sourcegidsen voor elke playlist</string>
+    <string name="set_a_open_all_expl">Aan: elke playlist die je gebruikt krijgt open-sourcegidsen, dus bijwerken duurt langer. Uit: alleen de playlist in gebruik.</string>
+    <string name="live_menu_uhd">Kijken in UHD</string>
+    <string name="vod_retro_tab_sports">SPORT</string>
+    <string name="vod_xcube_blade_sports">sport</string>
+    <string name="vod_xmb_open_sports">SportsHub openen</string>
+    <string name="vod_unwatched_favs">Niet-bekeken favorieten</string>
+    <string name="set_b_vod_unwatched">Niet-bekeken favorieten</string>
+    <string name="set_b_vod_unwatched_expl">Voegt een categorie toe met de favorieten die je nog niet hebt uitgekeken. Een serie komt terug als er nieuwe afleveringen zijn.</string>
+    <string name="live_menu_home_sport_on">In Sport nu live: aan</string>
+    <string name="live_menu_home_sport_off">In Sport nu live: uit</string>
+    <string name="vod_btn_download">Downloaden</string>
+    <string name="addons_tmdb_details">Cast en titellogo’s</string>
+    <string name="addons_tmdb_details_expl">Toont de belangrijkste acteurs en het logo van de titel op film- en seriepagina’s.</string>
 </resources>

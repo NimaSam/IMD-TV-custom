@@ -153,7 +153,8 @@ enum class DpadAction(@StringRes val labelRes: Int) {
     CHANNEL(R.string.set_b_dpad_channel), PREVIOUS(R.string.set_b_dpad_previous),
     CHANNEL_PREV(R.string.set_b_dpad_channel_prev), CHANNEL_NEXT(R.string.set_b_dpad_channel_next),
     WATCHED_BACK(R.string.set_b_dpad_watched_back), WATCHED_FORWARD(R.string.set_b_dpad_watched_forward),
-    GUIDE(R.string.live_tv_guide), CATEGORIES(R.string.set_a_page_categories), INFO(R.string.set_b_dpad_info),
+    /** #218: the channels over the picture (the player's Up guide, opened at once). */
+    CHANNEL_LIST(R.string.set_b_dpad_channel_list), GUIDE(R.string.live_tv_guide), CATEGORIES(R.string.set_a_page_categories), INFO(R.string.set_b_dpad_info),
     SETTINGS(R.string.set_b_settings), MULTI_WATCH(R.string.multi_add), NOTHING(R.string.set_b_dpad_nothing),
 }
 
@@ -433,6 +434,8 @@ data class AppSettings(
     val sportsSport: String = "soccer",
     /** Followed leagues ("soccer/eng.1") and favourite teams ("soccer:362:Aston Villa"). */
     val sportsLeagues: Set<String> = emptySet(),
+    /** #263: names of the live categories Home's Sport On Now looks in; none of them in the playlist = those named like "Sport". */
+    val homeSportCats: Set<String> = emptySet(),
     val sportsTeams: Set<String> = emptySet(),
     val sportsPreviewFade: Boolean = true,
     /** A favourite team's finished game stays in the favourites box (off: it moves to the league list). */
@@ -460,6 +463,16 @@ data class AppSettings(
     val wrapChannelList: Boolean = false,
     /** A reminder nobody answered switches to its channel when the programme starts. */
     val reminderSwitch: Boolean = false,
+    /** #207: channel logos sized to look alike whatever their shape. */
+    val logoEven: Boolean = false,
+    /** #207: channel logos against the left of their space. */
+    val logoLeft: Boolean = false,
+    /** #262: open-source guides for every switched-on playlist, not only the one in use. */
+    val openGuidesAll: Boolean = false,
+    /** #273: an Unwatched Favourites category in Movies and Series. */
+    val vodUnwatchedFavs: Boolean = false,
+    /** #280: TMDB cast photos and title logos on the film and series pages. */
+    val tmdbDetails: Boolean = false,
     /** Backups go to the network share recordings use (Discord, 21 Dec). */
     val backupNas: Boolean = false,
     /** #185: Up on the guide's top channel goes to the preview; OK there opens it full screen. */

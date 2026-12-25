@@ -38,4 +38,23 @@
     <string name="live_menu_move_back">Devolver a su categoría</string>
     <string name="set_b_backup_nas">Guardar en una carpeta de red</string>
     <string name="set_b_backup_nas_expl">Las copias van a tu NAS o PC, en una carpeta llamada IMD TV Backups. Restaurar las muestra en todos los dispositivos que usen la misma carpeta. Las grabaciones también usan esta carpeta de red</string>
+    <string name="set_a_logo_even">Logos de tamaño uniforme</string>
+    <string name="set_a_logo_even_expl">Reduce los logos cuadrados para que se vean más o menos igual de grandes que los anchos.</string>
+    <string name="set_a_logo_left">Logos a la izquierda</string>
+    <string name="set_a_logo_left_expl">Alinea los logos de los canales a la izquierda en vez de centrarlos.</string>
+    <string name="set_b_dpad_channel_list">Lista de canales</string>
+    <string name="set_a_open_all">Guías de código abierto para todas las listas</string>
+    <string name="set_a_open_all_expl">Activado: todas las listas que usas reciben guías de código abierto y las actualizaciones tardan más. Desactivado: solo la lista en uso.</string>
+    <string name="live_menu_uhd">Ver en UHD</string>
+    <string name="vod_retro_tab_sports">DEPORTES</string>
+    <string name="vod_xcube_blade_sports">deportes</string>
+    <string name="vod_xmb_open_sports">Abrir SportsHub</string>
+    <string name="vod_unwatched_favs">Favoritos sin ver</string>
+    <string name="set_b_vod_unwatched">Favoritos sin ver</string>
+    <string name="set_b_vod_unwatched_expl">Añade una categoría con los favoritos que no has terminado. Una serie vuelve cuando tiene episodios nuevos.</string>
+    <string name="live_menu_home_sport_on">En Deportes ahora: sí</string>
+    <string name="live_menu_home_sport_off">En Deportes ahora: no</string>
+    <string name="vod_btn_download">Descargar</string>
+    <string name="addons_tmdb_details">Reparto y logos de títulos</string>
+    <string name="addons_tmdb_details_expl">Muestra los actores principales y el logo del título en las páginas de películas y series.</string>
 </resources>

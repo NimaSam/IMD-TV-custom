@@ -38,4 +38,23 @@
     <string name="live_menu_move_back">元のカテゴリに戻す</string>
     <string name="set_b_backup_nas">ネットワーク共有に保存</string>
     <string name="set_b_backup_nas_expl">バックアップはNASまたはPCの「IMD TV Backups」フォルダに保存されます。同じ共有を使うすべての機器の復元画面に表示されます。録画もこの共有を使います</string>
+    <string name="set_a_logo_even">ロゴの大きさをそろえる</string>
+    <string name="set_a_logo_even_expl">正方形のロゴを小さくして、横長のロゴと同じくらいの大きさに見せます。</string>
+    <string name="set_a_logo_left">ロゴを左寄せ</string>
+    <string name="set_a_logo_left_expl">チャンネルロゴを中央ではなく左にそろえます。</string>
+    <string name="set_b_dpad_channel_list">チャンネル一覧</string>
+    <string name="set_a_open_all">すべてのプレイリストにオープンソースの番組表</string>
+    <string name="set_a_open_all_expl">オン: 使用中のすべてのプレイリストにオープンソースの番組表を取得するため、更新に時間がかかります。オフ: 現在のプレイリストのみ。</string>
+    <string name="live_menu_uhd">UHDで見る</string>
+    <string name="vod_retro_tab_sports">スポーツ</string>
+    <string name="vod_xcube_blade_sports">スポーツ</string>
+    <string name="vod_xmb_open_sports">SportsHubを開く</string>
+    <string name="vod_unwatched_favs">未視聴のお気に入り</string>
+    <string name="set_b_vod_unwatched">未視聴のお気に入り</string>
+    <string name="set_b_vod_unwatched_expl">まだ見終わっていないお気に入りのカテゴリを追加します。シリーズは新しいエピソードが出ると再び表示されます。</string>
+    <string name="live_menu_home_sport_on">放送中のスポーツに表示: オン</string>
+    <string name="live_menu_home_sport_off">放送中のスポーツに表示: オフ</string>
+    <string name="vod_btn_download">ダウンロード</string>
+    <string name="addons_tmdb_details">出演者とタイトルロゴ</string>
+    <string name="addons_tmdb_details_expl">映画とシリーズのページに主な出演者とタイトルのロゴを表示します。</string>
 </resources>

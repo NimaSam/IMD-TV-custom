@@ -70,8 +70,8 @@ import org.imdtv.iptvtv.ui.onLongOk
 
 /** Info overlay over live full screen: every theme has the 1.3 glass controls (user, 22 Dec: Celestial Glass's in every theme). */
 @Composable
-fun LiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (ChannelEntity) -> Unit, onMenuOpen: (Boolean) -> Unit = {}) =
-    GlassLiveOverlay(vm, showClock, onPick, onMenuOpen)
+fun LiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (ChannelEntity) -> Unit, /** Opens on the channel list; Back then closes the lot. */ listFirst: Boolean = false, onMenuOpen: (Boolean) -> Unit = {}) =
+    GlassLiveOverlay(vm, showClock, onPick, listFirst, onMenuOpen)
 
 /**
  * 1.3 glass themes: channel logo and big title, the badges (resolution, FPS, audio), a timeline with its start and time left,
@@ -80,7 +80,7 @@ fun LiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (ChannelEntity) -
  * the focused button's name under the row, ● LIVE at the bottom right while it shows.
  */
 @Composable
-private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (ChannelEntity) -> Unit, onMenuOpen: (Boolean) -> Unit) {
+private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (ChannelEntity) -> Unit, listFirst: Boolean, onMenuOpen: (Boolean) -> Unit) {
     val now by vm.now.collectAsState()
     val focused by vm.focused.collectAsState()
     val channels by vm.channels.collectAsState()
@@ -104,7 +104,7 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
     val menuOpen = menus.menu != null
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onMenuOpen(false) } }
     val start = remember { FocusRequester() }
-    LaunchedEffect(Unit) { withFrameNanos { }; runCatching { start.requestFocus() } }
+    LaunchedEffect(Unit) { if (!listFirst) { withFrameNanos { }; runCatching { start.requestFocus() } } }
     var label by remember { androidx.compose.runtime.mutableStateOf("") }
     val recents = if (vm.settings.collectAsState().value.showOverlayRecents) vm.recents.collectAsState().value else emptyList()
     var recentsOpen by remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -122,9 +122,10 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
         else { cardAt = menus.focusIndex.coerceIn(recents.indices); withFrameNanos { }; withFrameNanos { }; runCatching { cardFocus.requestFocus() } }
     }
     // Up guide (user, 20 Dec): Up onto the pill above the logo swaps the info for the category's channels with now and next.
-    var guideOpen by remember { androidx.compose.runtime.mutableStateOf(false) }
+    var guideOpen by remember { androidx.compose.runtime.mutableStateOf(listFirst && channels.isNotEmpty()) }
     val guideRow = remember { FocusRequester() }
-    androidx.activity.compose.BackHandler(enabled = guideOpen) { guideOpen = false }
+    LaunchedEffect(Unit) { if (listFirst) { withFrameNanos { }; withFrameNanos { }; runCatching { (if (guideOpen) guideRow else start).requestFocus() } } }
+    androidx.activity.compose.BackHandler(enabled = guideOpen && !listFirst) { guideOpen = false }
     // A menu or the guide holds the overlay up: no 5 s hide while choosing a channel.
     LaunchedEffect(menuOpen, guideOpen) { onMenuOpen(menuOpen || guideOpen) }
     LaunchedEffect(Unit) {

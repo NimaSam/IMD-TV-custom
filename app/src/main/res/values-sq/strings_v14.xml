@@ -38,4 +38,23 @@
     <string name="live_menu_move_back">Ktheje në kategorinë e vet</string>
     <string name="set_b_backup_nas">Ruaj në një ndarje rrjeti</string>
     <string name="set_b_backup_nas_expl">Kopjet rezervë shkojnë në NAS ose PC, në një dosje me emrin IMD TV Backups. Rikthimi i liston në çdo pajisje që përdor të njëjtën ndarje. Edhe regjistrimet e përdorin këtë ndarje</string>
+    <string name="set_a_logo_even">Logo me madhësi të njëjtë</string>
+    <string name="set_a_logo_even_expl">Zvogëlon logot katrore, që të duken pothuajse sa ato të gjerat.</string>
+    <string name="set_a_logo_left">Logot majtas</string>
+    <string name="set_a_logo_left_expl">I rreshton logot e kanaleve majtas në vend të qendrës.</string>
+    <string name="set_b_dpad_channel_list">Lista e kanaleve</string>
+    <string name="set_a_open_all">Programe me burim të hapur për çdo listë</string>
+    <string name="set_a_open_all_expl">Aktiv: çdo listë që përdor merr programe me burim të hapur, prandaj përditësimet zgjasin më shumë. Joaktiv: vetëm lista në përdorim.</string>
+    <string name="live_menu_uhd">Shiko në UHD</string>
+    <string name="vod_retro_tab_sports">SPORT</string>
+    <string name="vod_xcube_blade_sports">sport</string>
+    <string name="vod_xmb_open_sports">Hap SportsHub</string>
+    <string name="vod_unwatched_favs">Të preferuarat e papara</string>
+    <string name="set_b_vod_unwatched">Të preferuarat e papara</string>
+    <string name="set_b_vod_unwatched_expl">Shton një kategori me të preferuarat që nuk i ke përfunduar. Një serial kthehet kur ka episode të reja.</string>
+    <string name="live_menu_home_sport_on">Te Sporti tani: Po</string>
+    <string name="live_menu_home_sport_off">Te Sporti tani: Jo</string>
+    <string name="vod_btn_download">Shkarko</string>
+    <string name="addons_tmdb_details">Aktorët dhe logot e titujve</string>
+    <string name="addons_tmdb_details_expl">Tregon aktorët kryesorë dhe logon e titullit në faqet e filmave dhe serialeve.</string>
 </resources>

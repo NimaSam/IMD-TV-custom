@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 36,
-    "identityHash": "2a394d4d7690338c24359782d3171e7f",
+    "identityHash": "94602f61222f4582780c5adc979178fb",
     "entities": [
       {
         "tableName": "provider",
@@ -1721,7 +1721,7 @@
       },
       {
         "tableName": "recording",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `providerId` INTEGER NOT NULL, `channelId` INTEGER, `channelName` TEXT NOT NULL, `channelLogo` TEXT, `title` TEXT NOT NULL, `description` TEXT, `scheduledStart` INTEGER NOT NULL, `scheduledEnd` INTEGER NOT NULL, `programmeStart` INTEGER, `actualStart` INTEGER, `actualEnd` INTEGER, `status` TEXT NOT NULL, `statusReason` TEXT, `storage` TEXT, `location` TEXT, `bytes` INTEGER NOT NULL, `positionMs` INTEGER NOT NULL, `skipAsked` INTEGER NOT NULL, `episodeNum` TEXT, `ruleId` INTEGER, `episodeKey` TEXT, `serverId` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `providerId` INTEGER NOT NULL, `channelId` INTEGER, `channelName` TEXT NOT NULL, `channelLogo` TEXT, `title` TEXT NOT NULL, `description` TEXT, `scheduledStart` INTEGER NOT NULL, `scheduledEnd` INTEGER NOT NULL, `programmeStart` INTEGER, `actualStart` INTEGER, `actualEnd` INTEGER, `status` TEXT NOT NULL, `statusReason` TEXT, `storage` TEXT, `location` TEXT, `bytes` INTEGER NOT NULL, `positionMs` INTEGER NOT NULL, `skipAsked` INTEGER NOT NULL, `episodeNum` TEXT, `ruleId` INTEGER, `episodeKey` TEXT, `serverId` INTEGER, `vodUrl` TEXT)",
         "fields": [
           {
             "fieldPath": "id",
@@ -1859,6 +1859,12 @@
             "fieldPath": "serverId",
             "columnName": "serverId",
             "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "vodUrl",
+            "columnName": "vodUrl",
+            "affinity": "TEXT",
             "notNull": false
           }
         ],
@@ -2094,7 +2100,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2a394d4d7690338c24359782d3171e7f')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '94602f61222f4582780c5adc979178fb')"
     ]
   }
 }

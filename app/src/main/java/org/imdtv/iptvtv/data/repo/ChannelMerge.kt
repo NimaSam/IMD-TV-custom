@@ -65,6 +65,14 @@ fun qualityRank(name: String): Int = TAG.findAll(plain(name)).maxOfOrNull {
     }
 } ?: 1
 
+/** #279: the UHD versions of the channel called [name] among [rows] (the same name but for its tags, not another country's); none when it is UHD itself. */
+fun uhdOf(id: Long, name: String, rows: List<org.imdtv.iptvtv.data.db.PopularRow>, strip: List<String> = emptyList()): List<Long> {
+    val key = mergeKey(name, strip)
+    if (key.isEmpty() || qualityRank(name) == 4) return emptyList()
+    val country = rows.find { it.id == id }?.country
+    return rows.filter { it.id != id && qualityRank(it.name) == 4 && (country == null || it.country == null || it.country == country) && mergeKey(it.name, strip) == key }.map { it.id }
+}
+
 /** Guide order (as the channel queries sort): placed first, then by number, then by name. */
 private val GUIDE_ORDER = compareBy<ChannelEntity>({ it.sortOrder == null }, { it.sortOrder }, { (it.customNumber ?: it.number) == null },
     { it.customNumber ?: it.number }, { it.customName ?: it.name })

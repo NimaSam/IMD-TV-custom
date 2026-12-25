@@ -38,4 +38,23 @@
     <string name="live_menu_move_back">Put Back in Its Own Category</string>
     <string name="set_b_backup_nas">Save to a Network Share</string>
     <string name="set_b_backup_nas_expl">Backups go to your NAS or PC, in a folder called IMD TV Backups. Restore lists them on every box using the same share. Recordings use this share too</string>
+    <string name="set_a_logo_even">Even Logo Sizes</string>
+    <string name="set_a_logo_even_expl">Makes square logos smaller, so they look about as big as wide ones.</string>
+    <string name="set_a_logo_left">Logos on the Left</string>
+    <string name="set_a_logo_left_expl">Lines channel logos up on the left instead of centring them.</string>
+    <string name="set_b_dpad_channel_list">Channel List</string>
+    <string name="set_a_open_all">Open-Source Guides for Every Playlist</string>
+    <string name="set_a_open_all_expl">On: every playlist you use gets open-source guides, so updates take longer. Off: only the playlist in use.</string>
+    <string name="live_menu_uhd">Watch in UHD</string>
+    <string name="vod_retro_tab_sports">SPORTS</string>
+    <string name="vod_xcube_blade_sports">sports</string>
+    <string name="vod_xmb_open_sports">Open SportsHub</string>
+    <string name="vod_unwatched_favs">Unwatched Favourites</string>
+    <string name="set_b_vod_unwatched">Unwatched Favourites</string>
+    <string name="set_b_vod_unwatched_expl">Adds a category with the favourites you haven’t finished. A series comes back when it gets new episodes.</string>
+    <string name="live_menu_home_sport_on">In Sport On Now: On</string>
+    <string name="live_menu_home_sport_off">In Sport On Now: Off</string>
+    <string name="vod_btn_download">Download</string>
+    <string name="addons_tmdb_details">Cast &amp; Title Logos</string>
+    <string name="addons_tmdb_details_expl">Shows the main actors and the title’s own logo on film and series pages.</string>
 </resources>

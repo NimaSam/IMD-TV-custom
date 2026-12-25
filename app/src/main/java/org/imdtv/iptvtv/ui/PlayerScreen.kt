@@ -202,6 +202,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
             // An arrow's action (#21): zaps repeat while held; the others act once, on the first press.
             // #151: actions that leave the player wait for the key-up, as Back does, so the release can't land on the next page.
             // #170: keys call this on press and release; zaps act on the press (or a swipe / single-shot call with first), not the release.
+            val listFirst = remember { booleanArrayOf(false) } // the next overlay opens on its channel list
             fun arrow(k: org.imdtv.iptvtv.data.settings.Dpad, first: Boolean, up: Boolean = true) {
                 when (org.imdtv.iptvtv.data.settings.dpadAction(k, zapLeftRight, dpad)) {
                     org.imdtv.iptvtv.data.settings.DpadAction.CHANNEL_PREV -> if (!up || first) liveVm.zapBy(-1)
@@ -210,9 +211,10 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
                     org.imdtv.iptvtv.data.settings.DpadAction.WATCHED_FORWARD -> if (!up || first) liveVm.toPreviousChannel(-1)
                     org.imdtv.iptvtv.data.settings.DpadAction.GUIDE -> if (up) onGuide()
                     org.imdtv.iptvtv.data.settings.DpadAction.CATEGORIES -> if (up) onCategories()
-                    org.imdtv.iptvtv.data.settings.DpadAction.INFO -> if (first && !up) overlay = true
+                    org.imdtv.iptvtv.data.settings.DpadAction.INFO -> if (first) overlay = true
+                    org.imdtv.iptvtv.data.settings.DpadAction.CHANNEL_LIST -> if (first) { listFirst[0] = true; overlay = true }
                     org.imdtv.iptvtv.data.settings.DpadAction.SETTINGS -> if (up) onSettings()
-                    org.imdtv.iptvtv.data.settings.DpadAction.MULTI_WATCH -> if (first && !up) focused?.let { liveVm.multiWatch.tryEmit(it) }
+                    org.imdtv.iptvtv.data.settings.DpadAction.MULTI_WATCH -> if (first) focused?.let { liveVm.multiWatch.tryEmit(it) }
                     else -> Unit
                 }
             }
@@ -278,7 +280,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
                     else -> false
                 }
             })
-            if (overlay) LiveOverlay(liveVm, showClock, onPick = { liveVm.switchTo(it); overlay = false }, onMenuOpen = { menuOpen = it })
+            if (overlay) LiveOverlay(liveVm, showClock, listFirst = remember { listFirst[0].also { listFirst[0] = false } }, onPick = { liveVm.switchTo(it); overlay = false }, onMenuOpen = { menuOpen = it })
         }
         if (player.buffering.collectAsState().value && error == null) Spinner(Modifier.align(Alignment.Center), size = 40.dp)
         // Playing behind live, the badge shows only for a while after a key or the overlay (#79): the overlay's LIVE button still tells.

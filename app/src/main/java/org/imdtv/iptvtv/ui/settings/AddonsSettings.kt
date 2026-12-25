@@ -26,6 +26,7 @@ fun AddonsRows(vm: SettingsViewModel, first: FocusRequester) {
     val update = vm::update
     SwitchRow(stringResource(R.string.addons_tmdb_on), stringResource(R.string.addons_tmdb_on_expl), s.tmdbOn, Modifier.focusRequester(first)) { on -> update { it.copy(tmdbOn = on) } }
     if (!s.tmdbOn) return
+    SwitchRow(stringResource(R.string.addons_tmdb_details), stringResource(R.string.addons_tmdb_details_expl), s.tmdbDetails) { on -> update { it.copy(tmdbDetails = on) } }
     EditRow(stringResource(R.string.addons_tmdb_key), stringResource(R.string.addons_tmdb_key_expl),
         if (s.tmdbKey.isEmpty()) stringResource(R.string.set_b_not_set) else "••••••", s.tmdbKey, secret = true) { k -> update { it.copy(tmdbKey = k.trim()) } }
     // User, 21 Dec: the key is long to type with a remote; the same phone form as the subtitle key sends it.

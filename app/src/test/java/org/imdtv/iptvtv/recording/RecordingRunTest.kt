@@ -118,4 +118,24 @@ class RecordingRunTest {
         val loc = stored.single()
         assertFalse(loc.contains("secret")); assertFalse(loc.contains("http")) // …but never the file name
     }
+
+    // #257: a film has no channel; the whole file is saved under its own ending, and a stopped one goes on from its byte.
+    @Test fun filmIsDownloadedAndResumed() = runTest {
+        val p = db.recordingDao().get(recording())!!.providerId
+        server.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+            override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): MockResponse {
+                val at = request.getHeader("Range")?.removePrefix("bytes=")?.removeSuffix("-")?.toInt() ?: 0
+                return MockResponse().setResponseCode(if (at > 0) 206 else 200).setBody(Buffer().write(ByteArray(3000 - at) { 1 }))
+            }
+        }
+        val id = db.recordingDao().insert(RecordingEntity(providerId = p, channelId = null, channelName = "p", channelLogo = null, title = "Heat", description = null,
+            scheduledStart = now, scheduledEnd = now, programmeStart = null, vodUrl = server.url("/movie/1.mkv").toString()))
+        assertEquals(RecStatus.DONE, run(id))
+        val r = db.recordingDao().get(id)!!
+        assertTrue(r.location!!, r.location!!.endsWith(".mkv")); assertEquals(3000L, r.bytes); assertTrue(r.fromCatchUp)
+        File(r.location!!).writeBytes(ByteArray(1000))
+        db.recordingDao().update(r.copy(status = RecStatus.STOPPED, bytes = 1000))
+        assertEquals(RecStatus.DONE, run(id))
+        assertEquals(3000L, File(r.location!!).length())
+    }
 }

@@ -38,4 +38,23 @@
     <string name="live_menu_move_back">Επαναφορά στη δική του κατηγορία</string>
     <string name="set_b_backup_nas">Αποθήκευση σε κοινόχρηστο φάκελο δικτύου</string>
     <string name="set_b_backup_nas_expl">Τα αντίγραφα πηγαίνουν στο NAS ή στον υπολογιστή σας, σε φάκελο με όνομα IMD TV Backups. Η επαναφορά τα εμφανίζει σε κάθε συσκευή με τον ίδιο κοινόχρηστο φάκελο. Τον χρησιμοποιούν και οι εγγραφές</string>
+    <string name="set_a_logo_even">Ομοιόμορφο μέγεθος λογότυπων</string>
+    <string name="set_a_logo_even_expl">Μικραίνει τα τετράγωνα λογότυπα ώστε να φαίνονται περίπου όσο τα φαρδιά.</string>
+    <string name="set_a_logo_left">Λογότυπα αριστερά</string>
+    <string name="set_a_logo_left_expl">Στοιχίζει τα λογότυπα καναλιών αριστερά αντί στο κέντρο.</string>
+    <string name="set_b_dpad_channel_list">Λίστα καναλιών</string>
+    <string name="set_a_open_all">Οδηγοί ανοιχτού κώδικα για κάθε λίστα</string>
+    <string name="set_a_open_all_expl">Ενεργό: κάθε λίστα που χρησιμοποιείτε παίρνει οδηγούς ανοιχτού κώδικα, οπότε οι ενημερώσεις αργούν περισσότερο. Ανενεργό: μόνο η λίστα σε χρήση.</string>
+    <string name="live_menu_uhd">Προβολή σε UHD</string>
+    <string name="vod_retro_tab_sports">ΑΘΛΗΤΙΚΑ</string>
+    <string name="vod_xcube_blade_sports">αθλητικά</string>
+    <string name="vod_xmb_open_sports">Άνοιγμα SportsHub</string>
+    <string name="vod_unwatched_favs">Αγαπημένα που δεν είδατε</string>
+    <string name="set_b_vod_unwatched">Αγαπημένα που δεν είδατε</string>
+    <string name="set_b_vod_unwatched_expl">Προσθέτει μια κατηγορία με τα αγαπημένα που δεν έχετε ολοκληρώσει. Μια σειρά επιστρέφει όταν βγουν νέα επεισόδια.</string>
+    <string name="live_menu_home_sport_on">Στα «Αθλητικά τώρα»: Ναι</string>
+    <string name="live_menu_home_sport_off">Στα «Αθλητικά τώρα»: Όχι</string>
+    <string name="vod_btn_download">Λήψη</string>
+    <string name="addons_tmdb_details">Ηθοποιοί και λογότυπα τίτλων</string>
+    <string name="addons_tmdb_details_expl">Δείχνει τους βασικούς ηθοποιούς και το λογότυπο του τίτλου στις σελίδες ταινιών και σειρών.</string>
 </resources>

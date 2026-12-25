@@ -49,6 +49,7 @@ import org.imdtv.iptvtv.ui.theme.themeBackground
 
 /** "Sat 15/11 6.00pm · 1h 05m" (length once known). */
 fun recordingWhen(r: RecordingEntity): String {
+    if (r.vodUrl != null) return dayDate(r.actualStart ?: r.scheduledStart) // a download: the day it was saved
     // Saved from catch-up: when it was on, not when it was saved.
     val start = if (r.fromCatchUp) r.scheduledStart else r.actualStart ?: r.scheduledStart
     val length = if (r.fromCatchUp) r.scheduledEnd - start else r.actualEnd?.let { it - start } ?: (r.scheduledEnd - start).takeIf { r.status == RecStatus.SCHEDULED }

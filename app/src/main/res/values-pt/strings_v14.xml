@@ -38,4 +38,23 @@
     <string name="live_menu_move_back">Repor na sua categoria</string>
     <string name="set_b_backup_nas">Guardar numa partilha de rede</string>
     <string name="set_b_backup_nas_expl">As cópias vão para o seu NAS ou PC, numa pasta chamada IMD TV Backups. Restaurar mostra-as em todas as boxes com a mesma partilha. As gravações também usam esta partilha</string>
+    <string name="set_a_logo_even">Logótipos com tamanho uniforme</string>
+    <string name="set_a_logo_even_expl">Reduz os logótipos quadrados para parecerem mais ou menos do tamanho dos largos.</string>
+    <string name="set_a_logo_left">Logótipos à esquerda</string>
+    <string name="set_a_logo_left_expl">Alinha os logótipos dos canais à esquerda em vez de os centrar.</string>
+    <string name="set_b_dpad_channel_list">Lista de canais</string>
+    <string name="set_a_open_all">Guias de código aberto para todas as listas</string>
+    <string name="set_a_open_all_expl">Ligado: todas as listas que usa recebem guias de código aberto, por isso as atualizações demoram mais. Desligado: só a lista em uso.</string>
+    <string name="live_menu_uhd">Ver em UHD</string>
+    <string name="vod_retro_tab_sports">DESPORTO</string>
+    <string name="vod_xcube_blade_sports">desporto</string>
+    <string name="vod_xmb_open_sports">Abrir o SportsHub</string>
+    <string name="vod_unwatched_favs">Favoritos por ver</string>
+    <string name="set_b_vod_unwatched">Favoritos por ver</string>
+    <string name="set_b_vod_unwatched_expl">Adiciona uma categoria com os favoritos que ainda não terminou. Uma série volta quando tem episódios novos.</string>
+    <string name="live_menu_home_sport_on">Em Desporto agora: Sim</string>
+    <string name="live_menu_home_sport_off">Em Desporto agora: Não</string>
+    <string name="vod_btn_download">Transferir</string>
+    <string name="addons_tmdb_details">Elenco e logótipos dos títulos</string>
+    <string name="addons_tmdb_details_expl">Mostra os atores principais e o logótipo do título nas páginas de filmes e séries.</string>
 </resources>

@@ -228,6 +228,12 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     val playingSourceId get() = playingSource
     suspend fun mergedSources(head: ChannelEntity) = org.imdtv.iptvtv.data.repo.ChannelMerge.sources(c.db.channelDao(), head)
 
+    /** #279: [ch]'s UHD versions in its own playlist, shown ones only. */
+    suspend fun uhdVersions(ch: ChannelEntity): List<ChannelEntity> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+        val rows = c.db.channelDao().popularRows(ch.providerId)
+        org.imdtv.iptvtv.data.repo.uhdOf(ch.id, ch.name, rows, strip.value).takeIf { it.isNotEmpty() }?.let { c.db.channelDao().byIds(it) }.orEmpty()
+    }
+
     /** #221: when the sleep timer runs out live TV stops, so the box's own screensaver and standby take over. */
     val sleepAt = MutableStateFlow<Long?>(null)
     private var sleepJob: kotlinx.coroutines.Job? = null
@@ -605,9 +611,25 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     val favouriteChannels: StateFlow<List<ChannelEntity>> = providerId.flatMapLatest { railRepo.channels(it, org.imdtv.iptvtv.data.repo.RailEntry.Favourites) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** Home › Sport On Now: the channels of the active playlist's visible live categories named like "Sport" (as the naijaping fork). */
+    /** Home › Sport On Now: the live categories it looks in (#263: picked in the category menu, else those named like "Sport"). */
+    val homeSportCategories: StateFlow<Set<Long>> = providerId.flatMapLatest { p ->
+        if (p == null) kotlinx.coroutines.flow.flowOf(emptySet()) else combine(c.db.categoryDao().observeVisible(p, Kind.LIVE), c.settings.settings.map { it.homeSportCats }.distinctUntilChanged()) { cats, chosen ->
+            homeSportCategories(cats, chosen).mapTo(LinkedHashSet()) { it.id } }
+    }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    fun toggleHomeSport(cat: CategoryEntity) { viewModelScope.launch {
+        val cats = c.db.categoryDao().observeVisible(cat.providerId, Kind.LIVE).first()
+        c.settings.update { s ->
+            val names = homeSportCategories(cats, s.homeSportCats).mapTo(HashSet()) { it.name }
+            val name = cats.find { it.id == cat.id }?.name ?: return@update s
+            // Other playlists' picks stay. shortcut: with the last one taken out it goes back to the "Sport" categories; Home's own settings hide the row.
+            s.copy(homeSportCats = s.homeSportCats - cats.mapTo(HashSet()) { it.name } + if (name in names) names - name else names + name)
+        }
+    } }
+
+    /** Their channels. */
     // Eagerly, from app start: worked out only when Home opened, a cold start showed Home before its sport row (user, 18 Dec).
-    val homeSportChannels: StateFlow<List<ChannelEntity>> = providerId.mapLatest { p -> p?.let { c.db.channelDao().sportChannels(it, 300) }.orEmpty() }
+    val homeSportChannels: StateFlow<List<ChannelEntity>> = homeSportCategories.mapLatest { l -> c.db.channelDao().sportChannels(l.take(900), 300) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     /** What's on now on [homeSportChannels] (a minute's window: 300 channels' 12 hours took ~2.5 s); null until first worked out. */
     val homeSportNow: StateFlow<Map<Long, List<GuideProgramme>>?> =
@@ -1093,3 +1115,7 @@ internal fun nameGuideKey(ch: ChannelEntity) = "${ch.providerId}:${ch.remoteId}"
 /** #140: the programme of [progs] on at [at], and how far into it [at] is; null when none covers it. */
 fun catchUpTarget(progs: List<org.imdtv.iptvtv.data.repo.GuideProgramme>, at: Long): Pair<org.imdtv.iptvtv.data.repo.GuideProgramme, Long>? =
     progs.firstOrNull { it.start <= at && at < it.stop }?.let { it to at - it.start }
+
+/** #263: the categories of [cats] Home's sport row uses: the [chosen] names, or with none of them here those named like "Sport". */
+internal fun homeSportCategories(cats: List<CategoryEntity>, chosen: Set<String>): List<CategoryEntity> =
+    cats.filter { it.name in chosen }.ifEmpty { cats.filter { "sport" in it.name.lowercase() } }

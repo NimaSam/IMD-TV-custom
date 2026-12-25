@@ -133,6 +133,14 @@ fun PlaylistPage(
             SwitchRow(label, if (on) stringResource(if (plex) R.string.set_a_load_from_server else R.string.set_a_load_from_playlist, label) else stringResource(if (plex) R.string.set_a_not_loaded_from_server else R.string.set_a_not_loaded_from_playlist), on && p.enabled,
                 enabled = p.enabled) { vm.setLoads(p, kind, it) }
         }
+        // #183: the same time offsets as TV guide › EPG sources, where people look for them too.
+        if (!plex && p.loads(org.imdtv.iptvtv.data.model.Kind.LIVE)) {
+            val sources by remember(id) { vm.sources(id) }.collectAsState(emptyList())
+            OffsetEntryRow(vm, stringResource(R.string.set_a_catchup_offset), stringResource(R.string.set_a_catchup_offset_expl), p.catchUpOffsetMinutes) { vm.setCatchUpOffset(id, it) }
+            if (sources.size == 1) OffsetRow(vm, sources[0])
+            else if (sources.size > 1) OffsetEntryRow(vm, stringResource(R.string.set_a_time_offset_all), stringResource(R.string.set_a_time_offset_all_expl),
+                sources.map { it.offsetMinutes }.distinct().singleOrNull() ?: 0) { vm.setOffsetAll(id, it) }
+        }
         SettingRow(
             stringResource(if (plex) R.string.set_a_delete_server else R.string.set_a_delete_playlist),
             when { deleting -> stringResource(R.string.set_a_deleting); confirmDelete -> stringResource(if (plex) R.string.set_a_delete_server_confirm else R.string.set_a_delete_playlist_confirm, p.name)

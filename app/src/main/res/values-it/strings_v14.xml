@@ -38,4 +38,23 @@
     <string name="live_menu_move_back">Rimetti nella sua categoria</string>
     <string name="set_b_backup_nas">Salva su una condivisione di rete</string>
     <string name="set_b_backup_nas_expl">I backup vanno sul tuo NAS o PC, in una cartella chiamata IMD TV Backups. Ripristina li elenca su ogni box che usa la stessa condivisione. Anche le registrazioni usano questa condivisione</string>
+    <string name="set_a_logo_even">Loghi di dimensioni uniformi</string>
+    <string name="set_a_logo_even_expl">Rimpicciolisce i loghi quadrati, così sembrano grandi più o meno come quelli larghi.</string>
+    <string name="set_a_logo_left">Loghi a sinistra</string>
+    <string name="set_a_logo_left_expl">Allinea i loghi dei canali a sinistra invece di centrarli.</string>
+    <string name="set_b_dpad_channel_list">Elenco canali</string>
+    <string name="set_a_open_all">Guide open source per ogni playlist</string>
+    <string name="set_a_open_all_expl">Sì: ogni playlist che usi riceve le guide open source, quindi gli aggiornamenti durano di più. No: solo la playlist in uso.</string>
+    <string name="live_menu_uhd">Guarda in UHD</string>
+    <string name="vod_retro_tab_sports">SPORT</string>
+    <string name="vod_xcube_blade_sports">sport</string>
+    <string name="vod_xmb_open_sports">Apri SportsHub</string>
+    <string name="vod_unwatched_favs">Preferiti da vedere</string>
+    <string name="set_b_vod_unwatched">Preferiti da vedere</string>
+    <string name="set_b_vod_unwatched_expl">Aggiunge una categoria con i preferiti che non hai finito. Una serie torna quando ha nuovi episodi.</string>
+    <string name="live_menu_home_sport_on">In Sport in onda ora: Sì</string>
+    <string name="live_menu_home_sport_off">In Sport in onda ora: No</string>
+    <string name="vod_btn_download">Scarica</string>
+    <string name="addons_tmdb_details">Cast e loghi dei titoli</string>
+    <string name="addons_tmdb_details_expl">Mostra gli attori principali e il logo del titolo nelle pagine di film e serie.</string>
 </resources>
