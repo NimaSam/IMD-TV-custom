@@ -123,10 +123,12 @@ class ProviderRepository(
             db.progressDao().deleteForProvider(id)
             // Items before categories: the provider's cascade deleted categories first, which set every movie's and
             // channel's category to null (a write per row) just before deleting those rows anyway. Twice the work.
+            db.channelDao().unmergeFromProvider(id)
             db.channelDao().deleteForProvider(id)
             db.movieDao().deleteForProvider(id)
             db.seriesDao().deleteForProvider(id)
             db.providerDao().get(id)?.let { db.providerDao().delete(it) }
+            db.providerDao().ids().forEach { db.channelDao().refreshMergeHeads(it) } // one of its channels may have been merged into another playlist's
         }
         // One that is switched on, a playlist before a media server (as switching the one in use off does).
         val next = db.providerDao().all().let { all -> (all.filter { it.enabled }.minByOrNull { it.type.mediaServer } ?: all.firstOrNull())?.id }

@@ -27,7 +27,13 @@ class BackupException(message: String, @androidx.annotation.StringRes val resId:
 
 /** Backup file (spec §7). Holds no username or password unless Include Playlist Login Details was ticked; enums are stored by name so unknown ones read as defaults. */
 @Serializable
-data class Backup(val version: Int = BACKUP_VERSION, val playlists: List<BPlaylist>, val settings: BSettings)
+data class Backup(val version: Int = BACKUP_VERSION, val playlists: List<BPlaylist>, val settings: BSettings,
+    /** Channels merged across playlists (older backups have none). */
+    val crossMerges: List<BCrossMerge> = emptyList())
+
+/** [member] of playlist number [from] plays through [head] of playlist number [to] (places in [Backup.playlists], remote ids). */
+@Serializable
+data class BCrossMerge(val from: Int, val member: String, val to: Int, val head: String)
 
 @Serializable
 data class BPlaylist(

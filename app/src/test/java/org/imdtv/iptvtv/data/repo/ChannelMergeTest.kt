@@ -41,6 +41,26 @@ class ChannelMergeTest {
         assertEquals(listOf(4, 3, 2, 1, 0), listOf("BBC One 4K", "BBC One HEVC", "BBC One HD", "BBC One", "BBC One SD").map(::qualityRank))
     }
 
+    /** Discord, 23 Dec: a channel merged into another playlist's one; it survives both syncs, and shows again when that playlist goes. */
+    @Test fun mergesAcrossPlaylists() = runTest {
+        val a = db.insertTestProvider(); val b = db.insertTestProvider()
+        val src = FakeSource(liveCats = listOf(live("5", "UK")), channels = listOf(channel("1", "BBC One")))
+        val hd = FakeSource(liveCats = listOf(live("5", "UK")), channels = listOf(channel("1", "BBC One HD")))
+        CatalogueSync(db).run { sync(a, src); sync(b, hd) }
+        val dao = db.channelDao()
+        suspend fun ch(p: Long) = dao.byProvider(p).single()
+        ChannelMerge.merge(db, ch(b), ch(a))
+        CatalogueSync(db).run { sync(a, src); sync(b, hd) }
+        assertTrue(ch(a).mergeHead); assertEquals(ch(a).id, ch(b).mergedInto)
+        assertEquals(b, ChannelMerge.pick(db, OkHttpClient(), ch(a), MergeBy.RESOLUTION, null, null).providerId)
+        assertEquals(listOf(org.imdtv.iptvtv.data.db.CrossMerge(b, "1", a, "1")), dao.crossMerges())
+        ChannelMerge.unmergeOne(db, ch(b))
+        assertTrue(!ch(a).mergeHead)
+        ChannelMerge.merge(db, ch(b), ch(a))
+        dao.unmergeFromProvider(a)
+        assertEquals(null, ch(b).mergedInto)
+    }
+
     @Test fun autoMergesPerCategoryAndUndoes() = runTest {
         val p = db.insertTestProvider()
         CatalogueSync(db).sync(p, FakeSource(liveCats = listOf(live("5", "UK"), live("6", "UK 4K")), channels = listOf(

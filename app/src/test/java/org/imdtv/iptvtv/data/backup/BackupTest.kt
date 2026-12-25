@@ -179,6 +179,20 @@ class BackupTest {
         assertEquals(listOf<Int?>(null), b.db.channelDao().allByCategory(sport.id).map { it.sortOrder })
     }
 
+    @Test fun mergesAcrossPlaylistsReachAFollower() = runTest {
+        val a = env()
+        val p = a.providers.add(xtream()).also { a.providers.syncNow(it) }
+        val q = a.providers.add(xtream().copy(name = "Two", url = "http://two")).also { a.providers.syncNow(it) }
+        suspend fun Env.ch(id: Long) = db.channelDao().byProvider(id).first { it.remoteId == "1" }
+        org.imdtv.iptvtv.data.repo.ChannelMerge.merge(a.db, a.ch(q), a.ch(p))
+        val snap = org.imdtv.iptvtv.data.sync.decodeSnapshot(org.imdtv.iptvtv.data.sync.encodeSnapshot(a.backup.syncSnapshot()))
+
+        val b = env()
+        b.backup.mirror(snap) {}
+        val (one, two) = b.db.providerDao().all().sortedBy { it.name == "Two" }.map { b.ch(it.id) }
+        assertEquals(one.id, two.mergedInto); assertTrue(one.mergeHead)
+    }
+
     @Test fun movedChannelsRoundTrip() = runTest { // #211
         val a = env()
         val p = a.providers.add(xtream()).also { a.providers.syncNow(it) }

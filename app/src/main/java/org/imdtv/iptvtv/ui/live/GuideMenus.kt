@@ -279,8 +279,10 @@ private fun GuideMenusFor(vm: LiveViewModel, state: GuideState, m: GuideMenu) {
         is GuideMenu.Source -> {
             val sources by androidx.compose.runtime.produceState<List<ChannelEntity>?>(null, m.ch.id) { value = vm.mergedSources(m.ch) }
             val all = sources ?: return
+            val playlists by vm.playlistNames.collectAsState()
             ContextMenu(stringResource(R.string.live_menu_source), all.map { s ->
-                (if (s.id == vm.playingSourceId) "✓  " else "     ") + org.imdtv.iptvtv.data.catalogue.displayName(s.name, null, strip) to { vm.preview(m.ch, ask = false, source = s); state.menu = null }
+                (if (s.id == vm.playingSourceId) "✓  " else "     ") + org.imdtv.iptvtv.data.catalogue.displayName(s.name, null, strip) +
+                    (if (s.providerId != m.ch.providerId) playlists[s.providerId]?.let { " · $it" }.orEmpty() else "") to { vm.preview(m.ch, ask = false, source = s); state.menu = null }
             }, all.indexOfFirst { it.id == vm.playingSourceId }.coerceAtLeast(0)) { state.menu = GuideMenu.Player(m.ch) }
         }
         is GuideMenu.Sleep -> ContextMenu(stringResource(R.string.live_sleep_title), listOf(stringResource(R.string.live_sleep_off) to { vm.setSleep(null); state.menu = null }) +

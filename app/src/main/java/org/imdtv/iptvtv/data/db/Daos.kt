@@ -27,6 +27,7 @@ private const val CATCH_UP_FROM = """FROM channel ch LEFT JOIN channel h ON h.id
 
 data class CategoryCount(val categoryId: Long?, val n: Int)
 data class GroupCount(val groupId: Long, val n: Int)
+data class CrossMerge(val memberProvider: Long, val member: String, val headProvider: Long, val head: String)
 data class RemoteRow(val id: Long, val remoteId: String)
 /** A stored title's remote id and its category's remote id (a media-server library). */
 data class CategoryItem(val cat: String, val remoteId: String)
@@ -316,7 +317,7 @@ abstract class ChannelDao {
     @Query("UPDATE channel SET mergeHead = :head WHERE id IN (:ids)") abstract suspend fun setMergeHead(ids: List<Long>, head: Boolean)
     /** Heads flagged right again: a channel is a head exactly when another is merged into it. */
     @Query("""UPDATE channel SET mergeHead = NOT mergeHead WHERE providerId = :p
-              AND mergeHead != (id IN (SELECT mergedInto FROM channel WHERE providerId = :p AND mergedInto IS NOT NULL))""")
+              AND mergeHead != (id IN (SELECT mergedInto FROM channel WHERE mergedInto IS NOT NULL))""")
     abstract suspend fun refreshMergeHeads(p: Long)
     @Query("UPDATE channel SET mergedInto = NULL, mergedAuto = 0 WHERE providerId = :p AND mergedAuto = 1") abstract suspend fun clearAutoMerges(p: Long): Int
     /** Sync follower: drops what the user set per channel, before the master's is applied. Only rows that have any. */
@@ -331,6 +332,13 @@ abstract class ChannelDao {
     abstract fun observeMergeCounts(categoryId: Long): Flow<List<MergeCount>>
     /** Channels deleted by a sync: anything merged into them shows again. */
     @Query("UPDATE channel SET mergedInto = NULL, mergedAuto = 0 WHERE mergedInto IN (:ids)") abstract suspend fun unmergeFrom(ids: List<Long>)
+
+    /** A playlist about to be removed: other playlists' channels merged into its own show again. */
+    @Query("UPDATE channel SET mergedInto = NULL, mergedAuto = 0 WHERE providerId != :p AND mergedInto IN (SELECT id FROM channel WHERE providerId = :p)") abstract suspend fun unmergeFromProvider(p: Long)
+    /** Hand merges between playlists: a channel and the one of another playlist it plays through. */
+    @Query("""SELECT m.providerId AS memberProvider, m.remoteId AS member, h.providerId AS headProvider, h.remoteId AS head
+              FROM channel m JOIN channel h ON h.id = m.mergedInto WHERE m.providerId != h.providerId""")
+    abstract suspend fun crossMerges(): List<CrossMerge>
 
     @Query("DELETE FROM channel WHERE providerId = :providerId") abstract suspend fun deleteForProvider(providerId: Long)
     @Query("DELETE FROM channel WHERE id IN (:ids)")

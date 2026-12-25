@@ -40,11 +40,25 @@ class BackupRepository(
     private val providers: ProviderRepository,
 ) {
     /** [withLogins]: the user ticked Include Playlist Login Details (never for automatic backups). */
-    suspend fun create(withLogins: Boolean = false): Backup = Backup(
+    suspend fun create(withLogins: Boolean = false): Backup = db.providerDao().all().filter { !it.type.mediaServer }.let { all -> Backup(
         // shortcut: media servers (Plex, Jellyfin) aren't in file backups (a backup holds no logins, they have no form to ask for one); add them again after a restore.
-        playlists = db.providerDao().all().filter { !it.type.mediaServer }.map { export(it, logins = withLogins) },
+        playlists = all.map { export(it, logins = withLogins) },
         settings = BSettings.of(settings.settings.first()),
-    )
+        crossMerges = crossMerges(all.map { it.id }),
+    ) }
+
+    private suspend fun crossMerges(playlists: List<Long>) = db.channelDao().crossMerges().map {
+        BCrossMerge(playlists.indexOf(it.memberProvider), it.member, playlists.indexOf(it.headProvider), it.head) }.filter { it.from >= 0 && it.to >= 0 }
+
+    /** Once every playlist is in: [ids] is each one's id here, by its place in the backup. */
+    private suspend fun putCrossMerges(b: Backup, ids: Map<Int, Long>) {
+        val channels = b.crossMerges.flatMap { listOf(it.from, it.to) }.distinct().mapNotNull { i -> ids[i]?.let { i to db.channelDao().remoteIds(it).associate { c -> c.remoteId to c.id } } }.toMap()
+        db.withTransaction {
+            b.crossMerges.forEach { m -> val member = channels[m.from]?.get(m.member); val head = channels[m.to]?.get(m.head)
+                if (member != null && head != null) db.channelDao().setMergedInto(listOf(member), head, false) }
+            ids.values.forEach { db.channelDao().refreshMergeHeads(it) }
+        }
+    }
 
     private suspend fun export(p: ProviderEntity, withProgress: Boolean = true, logins: Boolean = false): BPlaylist {
         val own = providers.ownEpgUrls(p)
@@ -177,6 +191,7 @@ class BackupRepository(
         var applied = 0
         var skipped = 0
         val failed = mutableListOf<String>()
+        val ids = HashMap<Int, Long>()
         b.playlists.forEachIndexed { i, pl ->
             val login = logins[i] ?: pl.username?.let { it to pl.password.orEmpty() }
             if (needsLogin(pl) && login == null && !hasLogin(pl)) return@forEachIndexed
@@ -184,12 +199,14 @@ class BackupRepository(
             try {
                 val (id, r) = put(pl, login?.first, login?.second, mirror = false, onStage) { onProgress(pl, it) }
                 after(id)
+                ids[i] = id
                 applied += r.applied; skipped += r.skipped
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 failed += "${pl.name} (${message(e)})"
             }
         }
+        putCrossMerges(b, ids)
         restoreSettings(b.settings)
         // The first one added is in use, and may be one the backup has switched off.
         val all = db.providerDao().all()
@@ -202,7 +219,7 @@ class BackupRepository(
         val all = db.providerDao().all()
         val active = providers.activeProviderId.first()
         return org.imdtv.iptvtv.data.sync.SyncSnapshot(
-            Backup(playlists = all.map { export(it, withProgress) }, settings = BSettings.of(settings.settings.first())),
+            Backup(playlists = all.map { export(it, withProgress) }, settings = BSettings.of(settings.settings.first()), crossMerges = crossMerges(all.map { it.id })),
             all.map { p ->
                 if (p.type == ProviderType.M3U) m3uLogin(p.url)?.let { org.imdtv.iptvtv.data.sync.SLogin(it.username, it.password) }
                 else p.username?.let { org.imdtv.iptvtv.data.sync.SLogin(it, p.password.orEmpty()) }
@@ -233,6 +250,7 @@ class BackupRepository(
         // The playlist in use here is going: switch to the master's (else remove() would pick the first by name).
         if (wasActive !in keep) s.active?.let(ids::get)?.let { providers.setActive(it) }
         db.providerDao().ids().filter { it !in keep }.forEach { providers.remove(it) }
+        putCrossMerges(s.backup, ids)
         restoreSettings(s.backup.settings)
         return MirrorResult(keep.filter { it !in before }, failed, guideInputs() != guideBefore)
     }

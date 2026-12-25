@@ -18,6 +18,7 @@ import org.imdtv.iptvtv.data.settings.MergeBy
 import org.imdtv.iptvtv.data.db.AppDatabase
 import org.imdtv.iptvtv.data.db.ChannelDao
 import org.imdtv.iptvtv.data.db.ChannelEntity
+import org.imdtv.iptvtv.data.db.login
 import org.imdtv.iptvtv.data.security.Login
 import org.imdtv.iptvtv.data.security.withLogin
 import java.util.concurrent.TimeUnit
@@ -111,10 +112,11 @@ object ChannelMerge {
         }
     }
 
-    /** Long OK › Merge channel: [src] becomes a source of [into] (same playlist only). */
+    /** Long OK › Merge channel: [src] becomes a source of [into], another playlist's too (Discord, 23 Dec).
+     *  shortcut: while [into]'s own playlist is switched off, [src] stays hidden with it; unmerge first if that annoys anyone. */
     suspend fun merge(db: AppDatabase, src: ChannelEntity, into: ChannelEntity) {
-        if (src.id == into.id || src.providerId != into.providerId) return
-        db.withTransaction { db.channelDao().setMergedInto(listOf(src.id), into.id, false); db.channelDao().refreshMergeHeads(src.providerId) }
+        if (src.id == into.id) return
+        db.withTransaction { db.channelDao().setMergedInto(listOf(src.id), into.id, false); setOf(src.providerId, into.providerId).forEach { db.channelDao().refreshMergeHeads(it) } }
         cache.remove(into.id)
     }
 
@@ -131,7 +133,8 @@ object ChannelMerge {
     /** View merged channels › Unmerge: [member] shows on its own again; the others stay merged. */
     suspend fun unmergeOne(db: AppDatabase, member: ChannelEntity) {
         val into = member.mergedInto ?: return
-        db.withTransaction { db.channelDao().setMergedInto(listOf(member.id), null, false); db.channelDao().refreshMergeHeads(member.providerId) }
+        db.withTransaction { db.channelDao().setMergedInto(listOf(member.id), null, false)
+            setOfNotNull(member.providerId, db.channelDao().get(into)?.providerId).forEach { db.channelDao().refreshMergeHeads(it) } }
         cache.remove(into)
     }
 
@@ -171,7 +174,11 @@ object ChannelMerge {
         val probe = http.newBuilder().callTimeout(3, TimeUnit.SECONDS).build()
         // shortcut: one probe at a time, so a playlist allowing one connection isn't refused for opening several; a source
         // that fails or times out loses. All failing falls back to resolution.
-        val timed = all.map { s -> currentCoroutineContext().ensureActive(); s to latency(probe, withLogin(s.streamUrl, login), userAgent) }
+        val timed = all.map { s ->
+            currentCoroutineContext().ensureActive()
+            val other = if (s.providerId == ch.providerId) null else db.providerDao().get(s.providerId)
+            s to latency(probe, withLogin(s.streamUrl, if (other != null) other.login() else login), if (other != null) other.userAgent else userAgent)
+        }
         val fastest = timed.filter { it.second != null }.minByOrNull { it.second!! }?.first ?: best
         cache[ch.id] = now to fastest.id
         return fastest
