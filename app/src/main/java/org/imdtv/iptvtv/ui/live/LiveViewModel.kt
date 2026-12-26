@@ -644,7 +644,8 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Their channels. */
     // Eagerly, from app start: worked out only when Home opened, a cold start showed Home before its sport row (user, 18 Dec).
-    val homeSportChannels: StateFlow<List<ChannelEntity>> = homeSportCategories.mapLatest { l -> c.db.channelDao().sportChannels(l.take(900), 300) }
+    // Again with each guide update: a new playlist's categories are saved before their channels, so the first look can find none.
+    val homeSportChannels: StateFlow<List<ChannelEntity>> = combine(homeSportCategories, c.db.epgDao().observeGuideVersion()) { l, _ -> l }.mapLatest { l -> c.db.channelDao().sportChannels(l.take(900), 300) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     /** What's on now on [homeSportChannels] (a minute's window: 300 channels' 12 hours took ~2.5 s); null until first worked out. */
     val homeSportNow: StateFlow<Map<Long, List<GuideProgramme>>?> =
