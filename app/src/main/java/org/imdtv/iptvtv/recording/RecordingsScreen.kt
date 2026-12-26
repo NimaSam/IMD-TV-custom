@@ -186,7 +186,8 @@ fun rememberRecordingRows(): List<RecordingEntity>? {
 /**
  * The Recordings tab: scheduled first, then finished newest first. OK plays (or offers Cancel / Stop), hold OK → Delete.
  * [nav] (Celestial Glass, Plus, Liquid Glass) draws the theme's background and menu above the list; without it the list
- * sits inside the theme's own frame (Retro, Xcube). [firstModifier] goes on the first row (Xcube's blade card).
+ * sits inside the theme's own frame (Retro, Xcube). [firstModifier] goes on the first row (Xcube's blade card);
+ * [textColor] is for what stands on the page itself (Retro's sky is pale), not in a row.
  */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
@@ -216,7 +217,7 @@ fun RecordingsScreen(nav: (@Composable () -> Unit)?, onPlay: (RecordingEntity) -
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (list != null) item(key = "rules") {
                     FocusBox(onClick = { rules = true }, modifier = firstModifier) { f ->
-                        Text(stringResource(R.string.vod_rule_title), fontSize = 16.sp, color = if (f) colors.onFocus else textColor,
+                        Text(stringResource(R.string.vod_rule_title), fontSize = 16.sp, color = if (f) colors.onFocus else colors.text,
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (f) colors.focus else colors.cell).padding(horizontal = 16.dp, vertical = 10.dp))
                     }
                 }
@@ -231,7 +232,7 @@ fun RecordingsScreen(nav: (@Composable () -> Unit)?, onPlay: (RecordingEntity) -
                             .focusRequester(rowFocus.getOrPut(r.id) { androidx.compose.ui.focus.FocusRequester() })
                             .onLongOk { if (r.id > 0) menu = r to false },
                         onFocused = { lastRow = r.id },
-                    ) { f -> RecordingRow(r, f, textColor, r.id in over) }
+                    ) { f -> RecordingRow(r, f, r.id in over) }
                 }
             }
         }
@@ -241,9 +242,9 @@ fun RecordingsScreen(nav: (@Composable () -> Unit)?, onPlay: (RecordingEntity) -
 }
 
 @Composable
-private fun RecordingRow(r: RecordingEntity, f: Boolean, textColor: Color, over: Boolean) {
+private fun RecordingRow(r: RecordingEntity, f: Boolean, over: Boolean) {
     val colors = LocalTheme.current.colors
-    val fg = if (f) colors.onFocus else textColor
+    val fg = if (f) colors.onFocus else colors.text
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (f) colors.focus else colors.cell).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(64.dp, 40.dp), contentAlignment = Alignment.Center) {
