@@ -107,7 +107,7 @@ fun XmbScreen(
     onSettings: (SettingsGroup) -> Unit, focus: FocusRequester, onFocused: (Boolean) -> Unit,
     search: SearchViewModel, onSearchChannel: (ChannelEntity) -> Unit,
     onPlayRecording: (org.imdtv.iptvtv.recording.RecordingEntity) -> Unit = {},
-    onSports: () -> Unit = {},
+    onSports: () -> Unit = {}, pingMs: Int? = null,
 ) {
     val recordingOn by live.recordingOn.collectAsState()
     val columns = org.imdtv.iptvtv.ui.xmb.xmbColumns(recordingOn, live.settings.collectAsState().value.sportsTab)
@@ -258,20 +258,24 @@ fun XmbScreen(
             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = click)
             .focusable(),
     ) {
-        Text((if (use24Hour) CLOCK else CLOCK12).format(Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault())), fontSize = 13.sp, color = Color.White,
+        Text((if (use24Hour) CLOCK else CLOCK12).format(Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault())) + pingMs?.let { "   " + org.imdtv.iptvtv.ui.pingLabel(it) }.orEmpty(), maxLines = 1, fontSize = 13.sp, color = Color.White,
             modifier = Modifier.align(Alignment.TopEnd).padding(top = 22.dp, end = 30.dp)
                 .border(1.dp, Color(0x66FFFFFF), RoundedCornerShape(3.dp)).padding(horizontal = 18.dp, vertical = 4.dp).width(160.dp))
+
+        // The last columns' names ran off the right edge: the row slides left to give them room.
+        val rawX = COL_X + colW * columns.indexOf(x.column).coerceAtLeast(0) + 20.dp
+        val slide by androidx.compose.animation.core.animateDpAsState((rawX + (if (x.column == XmbColumn.SPORTS) 180.dp else 330.dp) - 940.dp).coerceAtLeast(0.dp), label = "xmbSlide")
 
         // Icon row: hidden while a folder is open (its category moves left instead).
         if (!inFolder) columns.forEachIndexed { i, c ->
             val sel = c == x.column
-            Column(Modifier.offset(x = COL_X + colW * i, y = ROW_Y - 30.dp).width(110.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.offset(x = COL_X + colW * i - slide, y = ROW_Y - 30.dp).width(110.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(painterResource(ICONS.getValue(c)), null, tint = Color.White.copy(alpha = if (sel) 1f else .55f), modifier = Modifier.size(if (sel) 46.dp else 36.dp))
                 if (sel) Text(stringResource(LABELS.getValue(c)), fontSize = 13.sp, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
             }
         }
 
-        val colX = COL_X + colW * columns.indexOf(x.column).coerceAtLeast(0) + 20.dp
+        val colX = rawX - slide
         if (!inFolder) {
             // Items of the selected column; the focused one just under the icon row, earlier ones above it.
             items.forEachIndexed { i, title ->
@@ -279,7 +283,7 @@ fun XmbScreen(
                 if (d < -2 || d > 6) return@forEachIndexed
                 if (editing && x.column == XmbColumn.SEARCH && i == 0) return@forEachIndexed // the field is drawn there instead
                 val y = if (d < 0) ROW_Y - 60.dp + ITEM_H * (d + 1) - 30.dp else FOCUS_Y + ITEM_H * d + if (d > 0) 14.dp else 0.dp
-                XmbItem(title, d == 0, Modifier.offset(x = colX, y = y).width(500.dp),
+                XmbItem(title, d == 0, Modifier.offset(x = colX, y = y).width(minOf(500.dp, 940.dp - colX)),
                     folderIcon = x.column != XmbColumn.SETTINGS && x.column != XmbColumn.SPORTS && x.column != XmbColumn.RECORDINGS && !(x.column == XmbColumn.SEARCH && i == 0))
             }
             if (items.isEmpty() && x.column == XmbColumn.RECORDINGS) {
