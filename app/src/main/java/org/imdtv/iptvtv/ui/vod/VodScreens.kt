@@ -417,10 +417,12 @@ fun Poster(item: VodItem?, modifier: Modifier = Modifier, caption: Boolean = fal
 
 @Composable
 fun Backdrop(url: String?) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
+        // Beside a menu column (Celestial Q) the page is narrower and the words reach further into the picture: the fade moves with them.
+        val on = ((960.dp - maxWidth) / 700.dp).coerceIn(0f, .3f)
         Box(Modifier.size(700.dp, 410.dp)) {
             if (url != null) AsyncImage(url, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to LocalTheme.current.colors.vodBg, .22f to LocalTheme.current.colors.vodBg.copy(alpha = .85f), .6f to LocalTheme.current.colors.vodBg.copy(alpha = .2f), 1f to Color.Transparent)))
+            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to LocalTheme.current.colors.vodBg, .22f + on to LocalTheme.current.colors.vodBg.copy(alpha = .85f), .6f + on to LocalTheme.current.colors.vodBg.copy(alpha = .2f), 1f to Color.Transparent)))
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.45f to Color.Transparent, .75f to LocalTheme.current.colors.vodBg.copy(alpha = .6f), 1f to LocalTheme.current.colors.vodBg)))
         }
     }
