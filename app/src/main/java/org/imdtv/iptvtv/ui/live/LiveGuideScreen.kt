@@ -108,7 +108,7 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
                 modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(colors.cellDim).padding(horizontal = 7.dp, vertical = 2.dp),
             )
             val hints = org.imdtv.iptvtv.ui.LocalShowNavHints.current
-            if (hints) Text(stringResource(R.string.live_press_left), fontSize = 11.sp, color = colors.muted)
+            if (hints) Text(leftHint(), fontSize = 11.sp, color = colors.muted)
             pingMs?.let { Text((if (hints) "  |  " else "  ") + org.imdtv.iptvtv.ui.pingLabel(it), fontSize = 11.sp, color = colors.muted) }
             waiting?.let { Text(guideWaitText(it), fontSize = 11.sp, color = colors.muted) }
             if (waiting == null && updating) {
@@ -152,3 +152,11 @@ private fun GuideHero(vm: LiveViewModel, modifier: Modifier, size: HeaderSize, s
 fun guideWaitText(waiting: Long): String =
     if (waiting == org.imdtv.iptvtv.work.EpgRefreshWorker.WAITING_FOR_NETWORK) stringResource(R.string.live_guide_waiting)
     else stringResource(R.string.live_guide_retry, android.text.format.DateFormat.getTimeFormat(androidx.compose.ui.platform.LocalContext.current).format(java.util.Date(waiting)))
+
+/** What Left and Right do in the guide, as Settings has them: Hold Left for Catch-Up swaps the tap and the hold. */
+@Composable
+internal fun leftHint(): String {
+    val c = (androidx.compose.ui.platform.LocalContext.current.applicationContext as org.imdtv.iptvtv.IptvApp).container
+    val s by c.settings.settings.collectAsState(null)
+    return stringResource(if (s?.leftHoldCatchUp == true && s?.catchUpOn == true) R.string.live_press_left_catch_up else R.string.live_press_left)
+}
