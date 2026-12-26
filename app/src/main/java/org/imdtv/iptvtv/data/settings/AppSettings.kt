@@ -6,7 +6,8 @@ import org.imdtv.iptvtv.R
 /** Layout themes (spec §6A); each sub-stage appends its entry, so the drop-down lists only built themes. */
 enum class ThemeId(val label: String, @StringRes val labelRes: Int) {
     // List order (user, 15 Dec): Celestial Q under Celestial Glass, Teletext under TV Friend. Stored by name, so reordering is safe.
-    CELESTIAL_GLASS("Celestial Glass", R.string.set_a_theme_celestial_glass), CELESTIAL_Q("Celestial Q", R.string.set_a_theme_celestial_q),
+    CELESTIAL_GLASS("Celestial Glass", R.string.set_a_theme_celestial_glass),
+    CELESTIAL_STREAM("Celestial Stream", R.string.set_a_theme_celestial_stream), CELESTIAL_Q("Celestial Q", R.string.set_a_theme_celestial_q),
     CELESTIAL_PLUS("Celestial +", R.string.set_a_theme_celestial_plus),
     CELESTIAL_RETRO("Celestial Retro", R.string.set_a_theme_celestial_retro), TV_FRIEND("TV Friend", R.string.set_a_theme_tv_friend),
     TELETEXT("Teletext", R.string.set_a_theme_teletext),
@@ -14,9 +15,11 @@ enum class ThemeId(val label: String, @StringRes val labelRes: Int) {
     XCUBE_180("Xcube 360", R.string.set_a_theme_xcube), GAMESTATION("Gamestation", R.string.set_a_theme_gamestation),
     ;
     // shortcut: the 1.2 themes, hard-coded; empty it (or swap in the next release's) when they're no longer new.
-    val isNew get() = this == TV_FRIEND || this == TELETEXT || this == CELESTIAL_Q
+    val isNew get() = this == TV_FRIEND || this == TELETEXT || this == CELESTIAL_Q || this == CELESTIAL_STREAM
+    /** Celestial Glass, or Celestial Stream: the same but for the guide's picture and small player. */
+    val isCelestialGlass get() = this == CELESTIAL_GLASS || this == CELESTIAL_STREAM
     /** Has a Home page, and opens on it. */
-    val hasHome get() = this == CELESTIAL_GLASS || this == LIQUID_GLASS || this == TV_FRIEND
+    val hasHome get() = isCelestialGlass || this == LIQUID_GLASS || this == TV_FRIEND
 }
 
 /** A stored theme name this build doesn't know (old SKY_GLASS/MIDNIGHT…, or a newer build's theme) reads as the default. */

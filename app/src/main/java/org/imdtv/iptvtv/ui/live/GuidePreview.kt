@@ -161,24 +161,7 @@ fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifie
             }
             onDrawBehind { drawImage(corners) }
         }.border(1.dp, Brush.linearGradient(listOf(Color(0xB3FFFFFF), Color(0x26FFFFFF))), RoundedCornerShape(16.dp)))
-        if (edge == PreviewEdge.FADE) Box(Modifier.fillMaxSize().drawWithCache {
-            if (screen == Size.Zero) return@drawWithCache onDrawBehind {} // not measured yet: it would all be drawn twice
-            val (left, bottom) = keptBitmaps(listOfNotNull("fade", colors, size, origin, screen, flatBg)) {
-                val bg = if (flatBg == null) drawBackground(colors, this, size, origin, screen) else null
-                val left = ImageBitmap(size.width.toInt(), size.height.toInt())
-                CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(left), size) {
-                    if (bg != null) drawImage(bg) else drawRect(flatBg!!)
-                    drawRect(Brush.horizontalGradient(0f to Color.Black, .45f to Color.Transparent), blendMode = BlendMode.DstIn)
-                }
-                val bottom = ImageBitmap(size.width.toInt(), size.height.toInt())
-                CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(bottom), size) {
-                    if (bg != null) drawImage(bg) else drawRect(flatBg!!)
-                    drawRect(Brush.verticalGradient(.6f to Color.Transparent, 1f to Color.Black), blendMode = BlendMode.DstIn)
-                }
-                listOf(left, bottom)
-            }
-            onDrawBehind { drawImage(left); drawImage(bottom) }
-        })
+        if (edge == PreviewEdge.FADE) PictureFade(screen, origin, flatBg)
         if (lit) Box(Modifier.fillMaxSize().border(3.dp, Color.White, RoundedCornerShape(if (edge == PreviewEdge.NONE) 0.dp else 16.dp)))
         // Not over catch-up (#140: it keeps playing here after Back).
         if (vm.previewingId.collectAsState().value != null && vm.settings.collectAsState().value.showLiveBadge) Row(
@@ -190,6 +173,30 @@ fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifie
             Text(stringResource(R.string.live_badge_live), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
         }
     }
+}
+
+/** Blends a picture's left and bottom edges into the guide's background; [origin] is where it sits on the [screen]. */
+@Composable
+internal fun PictureFade(screen: Size, origin: Offset, flatBg: Color? = null) {
+    val colors = LocalTheme.current.colors
+    Box(Modifier.fillMaxSize().drawWithCache {
+        if (screen == Size.Zero) return@drawWithCache onDrawBehind {} // not measured yet: it would all be drawn twice
+        val (left, bottom) = keptBitmaps(listOfNotNull("fade", colors, size, origin, screen, flatBg)) {
+            val bg = if (flatBg == null) drawBackground(colors, this, size, origin, screen) else null
+            val left = ImageBitmap(size.width.toInt(), size.height.toInt())
+            CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(left), size) {
+                if (bg != null) drawImage(bg) else drawRect(flatBg!!)
+                drawRect(Brush.horizontalGradient(0f to Color.Black, .45f to Color.Transparent), blendMode = BlendMode.DstIn)
+            }
+            val bottom = ImageBitmap(size.width.toInt(), size.height.toInt())
+            CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(bottom), size) {
+                if (bg != null) drawImage(bg) else drawRect(flatBg!!)
+                drawRect(Brush.verticalGradient(.6f to Color.Transparent, 1f to Color.Black), blendMode = BlendMode.DstIn)
+            }
+            listOf(left, bottom)
+        }
+        onDrawBehind { drawImage(left); drawImage(bottom) }
+    })
 }
 
 /** A header title too long for its space scrolls, at most [MARQUEE_TIMES] times (#61), so the screen doesn't keep redrawing.

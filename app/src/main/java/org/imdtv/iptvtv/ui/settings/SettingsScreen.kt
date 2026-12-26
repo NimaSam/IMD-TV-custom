@@ -199,7 +199,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
     BackHandler(enabled = inRows) { runCatching { groupFocus.requestFocus() } }
 
     // A colour picked for Celestial Glass or TV Friend shows here too (users, 22 Dec: Settings kept the default blue); the default keeps its own look.
-    val picked = LocalTheme.current.id in setOf(org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_GLASS, org.imdtv.iptvtv.data.settings.ThemeId.TV_FRIEND) &&
+    val picked = LocalTheme.current.id in setOf(org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_GLASS, org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_STREAM, org.imdtv.iptvtv.data.settings.ThemeId.TV_FRIEND) &&
         vm.settings.collectAsState().value.themeColour != org.imdtv.iptvtv.data.settings.ThemeColour.DEFAULT
     Box(Modifier.fillMaxSize().then(if (picked) Modifier.background(androidx.compose.ui.graphics.Brush.linearGradient(LocalTheme.current.colors.bg))
         else Modifier.themeBackground(LocalTheme.current.colors.vodBg))) {

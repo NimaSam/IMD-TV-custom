@@ -34,7 +34,7 @@ import org.imdtv.iptvtv.ui.cleanTabName
 import org.imdtv.iptvtv.ui.moveTab
 import org.imdtv.iptvtv.ui.topMenuOrder
 
-internal fun AppSettings.glass() = theme == ThemeId.CELESTIAL_GLASS || theme == ThemeId.LIQUID_GLASS
+internal fun AppSettings.glass() = theme.isCelestialGlass || theme == ThemeId.LIQUID_GLASS
 /** #86/#92: the themes that take Theme colour and mode (the others are their colours by design). */
 private fun AppSettings.colourable() = glass() || theme == ThemeId.GAMESTATION || theme == ThemeId.TV_FRIEND
 
@@ -235,6 +235,7 @@ fun DateTimeRows(vm: SettingsViewModel, first: FocusRequester) {
 /** A picture of [t]'s guide: beside the theme list here, and on first run's theme page. */
 internal fun themePreviewRes(t: ThemeId) = when (t) {
     ThemeId.CELESTIAL_GLASS -> R.drawable.theme_preview_celestial_glass
+    ThemeId.CELESTIAL_STREAM -> R.drawable.theme_preview_celestial_stream
     ThemeId.CELESTIAL_PLUS -> R.drawable.theme_preview_celestial_plus
     ThemeId.CELESTIAL_RETRO -> R.drawable.theme_preview_celestial_retro
     ThemeId.TV_FRIEND -> R.drawable.theme_preview_tv_friend

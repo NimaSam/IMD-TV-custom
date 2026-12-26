@@ -63,4 +63,10 @@
     <string name="vod_rec_status_downloading">Downloaden · %1$s</string>
     <string name="vod_rec_stop_download">Downloaden stoppen</string>
     <string name="home_uhd_hint">Houd OK ingedrukt om in UHD te kijken</string>
+    <string name="set_a_theme_celestial_stream">Celestial Stream</string>
+    <string name="pl_theme_desc_celestial_stream">Celestial Glass met de afbeelding van het programma bovenaan en de zender die speelt in een klein venster rechtsonder.</string>
+    <string name="live_return_key_back">Terug</string>
+    <string name="live_return_press">Druk op %1$s voor volledig scherm</string>
+    <string name="live_return_hold">Houd %1$s ingedrukt voor volledig scherm</string>
+    <string name="live_return_ok">Druk op %1$s op deze zender voor volledig scherm</string>
 </resources>

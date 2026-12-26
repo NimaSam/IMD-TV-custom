@@ -31,7 +31,7 @@ fun colorsOf(id: ThemeId, colour: ThemeColour = ThemeColour.DEFAULT, dark: Boole
     if (colour == ThemeColour.DEFAULT && !dark) return base
     return when (id) {
         // Celestial Glass: cells, panel and VOD colours follow the chosen gradient the way the default blue's do.
-        ThemeId.CELESTIAL_GLASS -> {
+        ThemeId.CELESTIAL_GLASS, ThemeId.CELESTIAL_STREAM -> {
             val (d, m, l) = colour.glass.mapIndexed { i, c -> themeStop(c, dark, if (i == 0) DARK_PULL_DEEPEST else DARK_PULL) }
             base.copy(bg = listOf(d, m, l), cell = lerp(l, Color.White, .08f).copy(alpha = .55f), cellDim = l.copy(alpha = .35f),
                 panel = lerp(d, Color.Black, .25f).copy(alpha = .94f), onFocus = d, vodBg = lerp(d, Color.Black, .1f), vodCard = lerp(d, m, .35f))
@@ -66,7 +66,7 @@ private fun withCustom(id: ThemeId, base: ThemeColors, c: CustomColours, dark: B
     c.background?.let { argb ->
         val b = themeStop(argb, dark)
         t = when (id) {
-            ThemeId.CELESTIAL_GLASS -> {
+            ThemeId.CELESTIAL_GLASS, ThemeId.CELESTIAL_STREAM -> {
                 val d = lerp(b, Color.Black, .55f); val l = lerp(b, Color.White, .15f)
                 t.copy(bg = listOf(d, b, l), cell = lerp(l, Color.White, .08f).copy(alpha = .55f), cellDim = l.copy(alpha = .35f),
                     panel = lerp(d, Color.Black, .25f).copy(alpha = .94f), vodBg = lerp(d, Color.Black, .1f), vodCard = lerp(d, b, .35f))
@@ -93,7 +93,7 @@ private fun friend(t: ThemeColors, d: Color, m: Color, l: Color): ThemeColors {
 
 private fun baseColors(id: ThemeId): ThemeColors = when (id) {
     // Spec §6A.3: the old blue ~10% darker.
-    ThemeId.CELESTIAL_GLASS -> ThemeColors(
+    ThemeId.CELESTIAL_GLASS, ThemeId.CELESTIAL_STREAM -> ThemeColors(
         bg = listOf(Color(0xFF0A1753), Color(0xFF1A39A6), Color(0xFF3459CA)),
         panel = Color(0xF0071040), cell = Color(0x8C3F63CF), cellDim = Color(0x59365ABD),
         focus = Color(0xFFEEF3FF), onFocus = Color(0xFF0A1753), accent = Color(0xFFE5A00D),
@@ -165,7 +165,7 @@ val LocalTheme = staticCompositionLocalOf { themeOf(ThemeId.CELESTIAL_GLASS) }
 
 /** Celestial Glass, Liquid Glass and TV Friend use Inter (the website's font), Teletext the Bedstead teletext font; the others keep the TV's default font. */
 fun themeFont(id: ThemeId): androidx.compose.ui.text.font.FontFamily? = when (id) {
-    ThemeId.CELESTIAL_GLASS, ThemeId.LIQUID_GLASS, ThemeId.TV_FRIEND, ThemeId.CELESTIAL_Q -> Inter
+    ThemeId.CELESTIAL_GLASS, ThemeId.CELESTIAL_STREAM, ThemeId.LIQUID_GLASS, ThemeId.TV_FRIEND, ThemeId.CELESTIAL_Q -> Inter
     ThemeId.TELETEXT -> Bedstead
     else -> null
 }

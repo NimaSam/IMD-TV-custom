@@ -63,4 +63,10 @@
     <string name="vod_rec_status_downloading">Descargando · %1$s</string>
     <string name="vod_rec_stop_download">Detener descarga</string>
     <string name="home_uhd_hint">Mantén pulsado OK para ver en UHD</string>
+    <string name="set_a_theme_celestial_stream">Celestial Stream</string>
+    <string name="pl_theme_desc_celestial_stream">Celestial Glass con la imagen del programa arriba y el canal en reproducción en una ventana pequeña abajo a la derecha.</string>
+    <string name="live_return_key_back">Atrás</string>
+    <string name="live_return_press">Pulsa %1$s para volver a pantalla completa</string>
+    <string name="live_return_hold">Mantén pulsado %1$s para volver a pantalla completa</string>
+    <string name="live_return_ok">Pulsa %1$s en este canal para pantalla completa</string>
 </resources>

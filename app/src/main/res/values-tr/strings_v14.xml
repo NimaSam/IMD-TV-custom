@@ -63,4 +63,10 @@
     <string name="vod_rec_status_downloading">İndiriliyor · %1$s</string>
     <string name="vod_rec_stop_download">İndirmeyi durdur</string>
     <string name="home_uhd_hint">UHD izlemek için OK tuşunu basılı tutun</string>
+    <string name="set_a_theme_celestial_stream">Celestial Stream</string>
+    <string name="pl_theme_desc_celestial_stream">Üstte programın resmi, sağ altta küçük bir pencerede oynatılan kanal ile Celestial Glass.</string>
+    <string name="live_return_key_back">Geri</string>
+    <string name="live_return_press">Tam ekrana dönmek için %1$s tuşuna basın</string>
+    <string name="live_return_hold">Tam ekrana dönmek için %1$s tuşunu basılı tutun</string>
+    <string name="live_return_ok">Tam ekran için bu kanalda %1$s tuşuna basın</string>
 </resources>

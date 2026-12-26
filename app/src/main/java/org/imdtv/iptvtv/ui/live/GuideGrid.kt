@@ -92,6 +92,9 @@ data class GridStyle(
     fun sp(size: Float) = (size * textScale).sp
 }
 
+/** Rows shown above the highlighted one: one, or none when the second row would reach under what covers the bottom [coveredPx] of [areaPx]. */
+internal fun rowsAbove(areaPx: Int, rowPx: Int, gapPx: Int, coveredPx: Int): Int = if (coveredPx > 0 && areaPx - (2 * rowPx + gapPx) < coveredPx) 0 else 1
+
 /** Keeps the focused row one row below the top, so rows line up with the list's edges. (The TV default keeps it 30% down,
  *  which shows a sliver of a row at the top and cuts the last one off.) */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -171,6 +174,7 @@ fun GuideGrid(
     vm: LiveViewModel, state: GuideState, base: GridStyle, onFullScreen: (ChannelEntity) -> Unit, onLeftAtStart: () -> Unit,
     modifier: Modifier = Modifier, onUpAtTop: (() -> Unit)? = null, rows: Int = 0,
     /** Left held down; null = as [onLeftAtStart] (Celestial Q: a tap goes to the menu, a hold to the categories). */ onHoldLeft: (() -> Unit)? = null,
+    /** Celestial Stream: how far up from the bottom the small player covers the rows; the highlighted one stays above it. */ covered: Dp = 0.dp,
     /** Celestial Q's Catch-Up TV: programmes that started before now only. */ pastOnly: Boolean = false,
 ) {
     val previewLink = LocalPreviewLink.current
@@ -244,15 +248,18 @@ fun GuideGrid(
             // rows > 0: [rows] whole-pixel rows fill the measured height (5–9 in Glass and Liquid); else the style's row height.
             val density = LocalDensity.current
             val area = constraints.maxHeight
-            val (style, listHeight, scrollSpec) = remember(style, rows, area, epg) {
+            val (style, listHeight, scrollSpec) = remember(style, rows, area, epg, covered) {
                 if (rows <= 0) Triple(style, null, null) else with(density) {
                     val gap = style.gap.roundToPx()
                     val row = guideRowPx(area, rows, gap)
-                    Triple(grid.copy(rowHeight = row.toDp()).forGuide(multiLine, epg), (row * rows + gap * (rows - 1)).toDp(), wholeRowScroll(row + gap))
+                    Triple(grid.copy(rowHeight = row.toDp()).forGuide(multiLine, epg), (row * rows + gap * (rows - 1)).toDp(), wholeRowScroll((row + gap) * rowsAbove(area, row, gap, covered.roundToPx())))
                 }
             }
+            val toTop = rows > 0 && with(density) { rowsAbove(area, style.rowHeight.roundToPx(), style.gap.roundToPx(), covered.roundToPx()) } == 0
+            androidx.compose.runtime.LaunchedEffect(toTop) { if (toTop) state.list.scrollToItem(state.focusIndex) }
             CompositionLocalProvider(LocalBringIntoViewSpec provides (scrollSpec ?: LocalBringIntoViewSpec.current)) {
             LazyColumn(state = state.list, verticalArrangement = Arrangement.spacedBy(style.gap),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = if (toTop) (style.rowHeight + style.gap) * (rows - 1) else 0.dp),
                 modifier = if (listHeight != null) Modifier.height(listHeight) else Modifier.fillMaxSize()) {
                 itemsIndexed(channels, key = { _, ch -> ch.id }) { i, ch ->
                     val moving = move?.ch?.id == ch.id && !move.dropped || merging?.ch?.id == ch.id
