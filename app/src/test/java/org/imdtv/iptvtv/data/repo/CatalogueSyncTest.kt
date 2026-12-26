@@ -398,4 +398,33 @@ class CatalogueSyncTest {
         assertNull(db.providerDao().get(id))
         assertNull(repo.activeProviderId.first())
     }
+
+    // The quick insert writes what Room's own would, defaults included.
+    @Test fun newRowsAreWholeRows() = runTest {
+        val p = db.insertTestProvider()
+        val ch = org.imdtv.iptvtv.data.model.Channel(remoteId = "1", categoryRemoteId = "5", name = "It's \"UK\" ☕", logo = null, number = 3, tvgId = "t", streamUrl = "http://h/1.ts", archiveDays = 7)
+        sync.sync(p, FakeSource(liveCats = listOf(live("5", "UK")), channels = listOf(ch), movieList = listOf(Movie("9", null, "Film", null, 2001, 7.5, "http://h/9.mkv", 123L))))
+        val c = chan(p, "1")!!
+        assertEquals(org.imdtv.iptvtv.data.db.ChannelEntity(id = c.id, providerId = p, categoryId = liveCat(p, "5").id, remoteId = "1", name = "It's \"UK\" ☕", logo = null, number = 3, tvgId = "t",
+            streamUrl = "http://h/1.ts", archiveDays = 7), c)
+        val m = db.movieDao().byProvider(p).single()
+        assertEquals(org.imdtv.iptvtv.data.db.MovieEntity(id = m.id, providerId = p, categoryId = m.categoryId, remoteId = "9", name = "Film", poster = null, year = 2001, rating = 7.5, streamUrl = "http://h/9.mkv", addedAt = 123L), m)
+    }
+
+    // More than one page of stored rows, with another playlist's rows between them: one gone, one renamed, one new, the rest untouched.
+    @Test fun bigListsCompareAcrossPages() = runTest {
+        val p = db.insertTestProvider(); val other = db.insertTestProvider()
+        fun films(r: IntRange) = r.map { Movie("$it", null, "Film $it", null, null, null, "http://h/$it.mkv", 1L) }
+        sync.sync(p, FakeSource(movieList = films(1..2500)))
+        sync.sync(other, FakeSource(movieList = films(1..100)))
+        sync.sync(p, FakeSource(movieList = films(1..5000)))
+        val before = db.movieDao().byProvider(p).associateBy { it.remoteId }
+        assertEquals(5000, before.size)
+        sync.sync(p, FakeSource(movieList = films(2..5001).map { if (it.remoteId == "4321") it.copy(name = "New name") else it }))
+        val after = db.movieDao().byProvider(p).associateBy { it.remoteId }
+        assertEquals((2..5001).map { "$it" }.toSet(), after.keys)
+        assertEquals("New name", after.getValue("4321").name)
+        assertTrue((2..5000).all { before.getValue("$it").id == after.getValue("$it").id })
+        assertEquals(100, db.movieDao().byProvider(other).size)
+    }
 }
