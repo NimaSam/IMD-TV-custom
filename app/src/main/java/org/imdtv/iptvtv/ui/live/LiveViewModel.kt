@@ -623,7 +623,10 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
             val names = homeSportCategories(cats, s.homeSportCats).mapTo(HashSet()) { it.name }
             val name = cats.find { it.id == cat.id }?.name ?: return@update s
             // Other playlists' picks stay. shortcut: with the last one taken out it goes back to the "Sport" categories; Home's own settings hide the row.
-            s.copy(homeSportCats = s.homeSportCats - cats.mapTo(HashSet()) { it.name } + if (name in names) names - name else names + name)
+            val picked = if (name in names) names - name else names + name
+            // Back to exactly the "Sport" ones = no pick, so a sport category the provider adds later joins by itself again.
+            val none = picked == homeSportCategories(cats, emptySet()).mapTo(HashSet()) { it.name }
+            s.copy(homeSportCats = s.homeSportCats - cats.mapTo(HashSet()) { it.name } + if (none) emptySet() else picked)
         }
     } }
 

@@ -347,7 +347,7 @@
     <string name="set_a_catchup_offset">Zeitversatz für Catch-up</string>
     <string name="set_a_catchup_offset_expl">Verschiebt die Zeiten, die Catch-up für diese Playlist abfragt, wenn Catch-up den falschen Teil eines Programms abspielt</string>
     <string name="set_a_time_offset_all">Zeitversatz: alle Programmführer</string>
-    <string name="set_a_time_offset_all_expl">Setzt alle Quellen unten auf denselben Versatz. Ein Sender mit eigenem Versatz behält ihn</string>
+    <string name="set_a_time_offset_all_expl">Setzt alle Programmführer dieser Playlist auf denselben Versatz. Ein Sender mit eigenem Versatz behält ihn</string>
     <string name="set_a_logo_size">Senderlogo-Größe</string>
     <string name="set_a_logo_size_expl">Logo im Kopf des Programms und in der Vollbild-Info. Ein mittlerer Kopf zeigt jede Größe etwas kleiner, ein kleiner bleibt bei Mittel</string>
     <string name="set_a_categories_az">Kategorien A–Z</string>

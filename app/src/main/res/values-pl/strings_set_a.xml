@@ -369,7 +369,7 @@
     <string name="set_a_catchup_offset">Przesunięcie czasu oglądania wstecz</string>
     <string name="set_a_catchup_offset_expl">Przesuwa godziny, o które oglądanie wstecz prosi dla tej playlisty, gdy odtwarza niewłaściwy fragment programu</string>
     <string name="set_a_time_offset_all">Przesunięcie czasu: wszystkie przewodniki</string>
-    <string name="set_a_time_offset_all_expl">Ustawia to samo przesunięcie dla wszystkich źródeł poniżej. Kanał z własnym przesunięciem je zachowuje</string>
+    <string name="set_a_time_offset_all_expl">Ustawia to samo przesunięcie dla wszystkich przewodników tej playlisty. Kanał z własnym przesunięciem je zachowuje</string>
     <string name="set_a_logo_size">Rozmiar logo kanału</string>
     <string name="set_a_logo_size_expl">Logo w nagłówku przewodnika i w informacjach na pełnym ekranie. Średni nagłówek pokazuje każdy rozmiar nieco mniejszy; mały pozostaje przy Średnim</string>
     <string name="set_a_categories_az">Kategorie A–Z</string>

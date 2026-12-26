@@ -347,7 +347,7 @@
     <string name="set_a_catchup_offset">Décalage horaire du rattrapage</string>
     <string name="set_a_catchup_offset_expl">Décale les heures demandées au rattrapage pour cette playlist, quand il lit la mauvaise partie d\'une émission</string>
     <string name="set_a_time_offset_all">Décalage horaire : tous les guides</string>
-    <string name="set_a_time_offset_all_expl">Applique le même décalage à tous les guides ci-dessous. Une chaîne ayant son propre décalage le garde</string>
+    <string name="set_a_time_offset_all_expl">Applique le même décalage à tous les guides de cette playlist. Une chaîne ayant son propre décalage le garde</string>
     <string name="set_a_logo_size">Taille du logo de la chaîne</string>
     <string name="set_a_logo_size_expl">Logo dans l\'en-tête du guide et les infos plein écran. Un en-tête moyen affiche chaque taille un peu plus petite ; un petit reste à Moyen</string>
     <string name="set_a_categories_az">Catégories A–Z</string>

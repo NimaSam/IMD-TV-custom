@@ -347,7 +347,7 @@
     <string name="set_a_catchup_offset">Tijdverschuiving terugkijken</string>
     <string name="set_a_catchup_offset_expl">Verschuift de tijden die terugkijken voor deze playlist opvraagt, als het de verkeerde stukken van een programma afspeelt</string>
     <string name="set_a_time_offset_all">Tijdverschuiving: alle gidsen</string>
-    <string name="set_a_time_offset_all_expl">Geeft alle gidsen hieronder dezelfde verschuiving. Een zender met een eigen verschuiving houdt die</string>
+    <string name="set_a_time_offset_all_expl">Geeft alle gidsen van deze afspeellijst dezelfde verschuiving. Een zender met een eigen verschuiving houdt die</string>
     <string name="set_a_logo_size">Grootte zenderlogo</string>
     <string name="set_a_logo_size_expl">Logo in de kop van de gids en de info op volledig scherm. Een middelgrote kop toont elke grootte iets kleiner; een kleine blijft Gemiddeld</string>
     <string name="set_a_categories_az">Categorieën A–Z</string>

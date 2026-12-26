@@ -340,7 +340,7 @@
     <string name="set_a_catchup_offset">見逃し配信の時刻補正</string>
     <string name="set_a_catchup_offset_expl">見逃し配信で番組の違う部分が再生される場合に、このプレイリストへ要求する時刻をずらします</string>
     <string name="set_a_time_offset_all">時刻補正: すべての番組表</string>
-    <string name="set_a_time_offset_all_expl">下のすべての番組表に同じ補正値を設定します。個別に補正値を持つチャンネルはそのまま維持されます</string>
+    <string name="set_a_time_offset_all_expl">このプレイリストのすべての番組表に同じ補正値を設定します。個別に補正値を持つチャンネルはそのまま維持されます</string>
     <string name="set_a_logo_size">チャンネルロゴのサイズ</string>
     <string name="set_a_logo_size_expl">番組表のヘッダーと全画面情報に表示するロゴです。ヘッダーが「中」の場合は各サイズが少し小さく表示され、「小」の場合は「中」のままになります</string>
     <string name="set_a_categories_az">カテゴリをA–Z順にする</string>

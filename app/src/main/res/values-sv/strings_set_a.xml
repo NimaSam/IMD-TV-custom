@@ -347,7 +347,7 @@
     <string name="set_a_catchup_offset">Tidsförskjutning för catch-up</string>
     <string name="set_a_catchup_offset_expl">Flyttar tiderna som catch-up begär för den här spellistan, när catch-up spelar fel del av ett program</string>
     <string name="set_a_time_offset_all">Tidsförskjutning: alla guider</string>
-    <string name="set_a_time_offset_all_expl">Ger alla guider nedan samma förskjutning. En kanal med egen förskjutning behåller den</string>
+    <string name="set_a_time_offset_all_expl">Ger alla den här spellistans guider samma förskjutning. En kanal med egen förskjutning behåller den</string>
     <string name="set_a_logo_size">Storlek på kanallogga</string>
     <string name="set_a_logo_size_expl">Logga i guidens huvud och i helskärmsinfon. Ett medelstort huvud visar varje storlek lite mindre; ett litet stannar på Medel</string>
     <string name="set_a_categories_az">Kategorier A–Ö</string>

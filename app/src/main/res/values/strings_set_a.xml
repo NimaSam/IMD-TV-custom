@@ -351,7 +351,7 @@
     <string name="set_a_catchup_offset">Catch-Up Time Offset</string>
     <string name="set_a_catchup_offset_expl">Moves the times catch-up asks this playlist for, when its catch-up plays the wrong part of a programme</string>
     <string name="set_a_time_offset_all">Time Offset: All Guides</string>
-    <string name="set_a_time_offset_all_expl">Sets every guide below to the same offset. A channel with its own offset keeps it</string>
+    <string name="set_a_time_offset_all_expl">Sets all of this playlist\'s guides to the same offset. A channel with its own offset keeps it</string>
     <string name="set_a_logo_size">Channel Logo Size</string>
     <string name="set_a_logo_size_expl">Logo in the guide header and full-screen info. A Medium header shows each size a little smaller; a Small header stays at Medium</string>
     <string name="set_a_categories_az">Categories A–Z</string>
