@@ -57,4 +57,6 @@
     <string name="vod_btn_download">Shkarko</string>
     <string name="addons_tmdb_details">Aktorët dhe logot e titujve</string>
     <string name="addons_tmdb_details_expl">Tregon aktorët kryesorë dhe logon e titullit në faqet e filmave dhe serialeve.</string>
+    <string name="set_b_voice_search">Prefero kërkimin me zë</string>
+    <string name="set_b_voice_search_expl">Kur hap Kërkimin, dëgjimi fillon menjëherë. Shtyp Prapa për të shkruar.</string>
 </resources>

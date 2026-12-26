@@ -374,6 +374,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                     SettingsGroup.HOME -> HomeRows(vm, rowsFocus)
                     SettingsGroup.APPEARANCE -> PageRows(listOf(ChannelPage.APPEARANCE_APP, ChannelPage.APPEARANCE_LIVE, ChannelPage.APPEARANCE_VOD), vm, rowsFocus, openers) { park(); page = it }
                     SettingsGroup.REMOTE -> {
+                        SwitchRow(stringResource(R.string.set_b_voice_search), stringResource(R.string.set_b_voice_search_expl), s.voiceSearch) { on -> vm.update { it.copy(voiceSearch = on) } }
                         SettingsHeading(R.string.set_h_full_screen, top = false)
                         WatchingRows(vm, rowsFocus)
                         SwitchRow(stringResource(R.string.set_b_back_last), stringResource(R.string.set_b_back_last_expl), s.backLastChannel) { on -> vm.update { it.copy(backLastChannel = on) } }

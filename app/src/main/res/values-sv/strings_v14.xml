@@ -57,4 +57,6 @@
     <string name="vod_btn_download">Ladda ner</string>
     <string name="addons_tmdb_details">Skådespelare och titellogotyper</string>
     <string name="addons_tmdb_details_expl">Visar huvudrollsinnehavarna och titelns egen logotyp på film- och seriesidor.</string>
+    <string name="set_b_voice_search">Föredra röstsökning</string>
+    <string name="set_b_voice_search_expl">När du öppnar Sök börjar den lyssna direkt. Tryck på Bakåt för att skriva.</string>
 </resources>

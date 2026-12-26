@@ -57,4 +57,6 @@
     <string name="vod_btn_download">ダウンロード</string>
     <string name="addons_tmdb_details">出演者とタイトルロゴ</string>
     <string name="addons_tmdb_details_expl">映画とシリーズのページに主な出演者とタイトルのロゴを表示します。</string>
+    <string name="set_b_voice_search">音声検索を優先</string>
+    <string name="set_b_voice_search_expl">検索を開くとすぐに音声入力が始まります。文字で入力するには戻るを押します。</string>
 </resources>

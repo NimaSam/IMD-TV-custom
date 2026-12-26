@@ -64,6 +64,7 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     val query = MutableStateFlow("")
+    suspend fun voiceFirst() = c.settings.settings.first().voiceSearch
 
     /** null = nothing searched. */
     val results: StateFlow<SearchResults?> = searchFlow(query, c.search.version) { q ->

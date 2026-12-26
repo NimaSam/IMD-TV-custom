@@ -116,6 +116,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val leftHoldCatchUp = booleanPreferencesKey("left_hold_catch_up")
     private val wrapChannelList = booleanPreferencesKey("wrap_channel_list")
     private val reminderSwitch = booleanPreferencesKey("reminder_switch")
+    private val voiceSearch = booleanPreferencesKey("voice_search")
     private val logoEven = booleanPreferencesKey("logo_even")
     private val logoLeft = booleanPreferencesKey("logo_left")
     private val openGuidesAll = booleanPreferencesKey("open_guides_all")
@@ -296,6 +297,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             leftHoldCatchUp = this[leftHoldCatchUp] ?: d.leftHoldCatchUp,
             wrapChannelList = this[wrapChannelList] ?: d.wrapChannelList,
             reminderSwitch = this[reminderSwitch] ?: d.reminderSwitch,
+            voiceSearch = this[voiceSearch] ?: d.voiceSearch,
             logoEven = this[logoEven] ?: d.logoEven,
             logoLeft = this[logoLeft] ?: d.logoLeft,
             openGuidesAll = this[openGuidesAll] ?: d.openGuidesAll,
@@ -457,6 +459,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[leftHoldCatchUp] = s.leftHoldCatchUp
         this[wrapChannelList] = s.wrapChannelList
         this[reminderSwitch] = s.reminderSwitch
+        this[voiceSearch] = s.voiceSearch
         this[logoEven] = s.logoEven
         this[logoLeft] = s.logoLeft
         this[openGuidesAll] = s.openGuidesAll

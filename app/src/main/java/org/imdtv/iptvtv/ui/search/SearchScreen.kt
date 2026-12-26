@@ -126,11 +126,20 @@ fun SearchScreen(
     val interaction = remember { MutableInteractionSource() }
     OpenOnTap(interaction) { opens++; if (!editing) { editing = true; keyboard?.show() } }
     LaunchedEffect(Unit) { vm.warm() }
+    // Said nothing or pressed Back: the keyboard, as without the setting.
+    val voice = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        val said = r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (said.isNullOrBlank()) { editing = true; opens++; keyboard?.show() } else { editing = false; vm.query.value = said }
+    }
     LaunchedEffect(Unit) {
         withFrameNanos { }
         if (returnTo != null && runCatching { back.requestFocus() }.isSuccess) return@LaunchedEffect
         if (!openKeyboard) return@LaunchedEffect
         runCatching { field.requestFocus() }
+        if (vm.voiceFirst() && runCatching {
+                voice.launch(android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM))
+            }.isSuccess) return@LaunchedEffect // no voice prompt on this box: the keyboard
         opens++ // coming back to Search with an old query opens the keyboard too, cursor at the end
         keyboard?.show()
     }

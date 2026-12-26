@@ -463,6 +463,8 @@ data class AppSettings(
     val wrapChannelList: Boolean = false,
     /** A reminder nobody answered switches to its channel when the programme starts. */
     val reminderSwitch: Boolean = false,
+    /** Opening Search starts the TV's voice prompt instead of the keyboard (Discord, 26 Dec). */
+    val voiceSearch: Boolean = false,
     /** #207: channel logos sized to look alike whatever their shape. */
     val logoEven: Boolean = false,
     /** #207: channel logos against the left of their space. */

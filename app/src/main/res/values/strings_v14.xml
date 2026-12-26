@@ -57,4 +57,6 @@
     <string name="vod_btn_download">Download</string>
     <string name="addons_tmdb_details">Cast &amp; Title Logos</string>
     <string name="addons_tmdb_details_expl">Shows the main actors and the title’s own logo on film and series pages.</string>
+    <string name="set_b_voice_search">Prefer Voice Search</string>
+    <string name="set_b_voice_search_expl">Opening Search starts listening straight away. Press Back to type instead.</string>
 </resources>

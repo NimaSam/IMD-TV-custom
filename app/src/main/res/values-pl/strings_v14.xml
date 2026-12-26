@@ -57,4 +57,6 @@
     <string name="vod_btn_download">Pobierz</string>
     <string name="addons_tmdb_details">Obsada i logo tytułów</string>
     <string name="addons_tmdb_details_expl">Pokazuje głównych aktorów i logo tytułu na stronach filmów i seriali.</string>
+    <string name="set_b_voice_search">Preferuj wyszukiwanie głosowe</string>
+    <string name="set_b_voice_search_expl">Po otwarciu wyszukiwania od razu zaczyna się nasłuchiwanie. Naciśnij Wstecz, aby pisać.</string>
 </resources>

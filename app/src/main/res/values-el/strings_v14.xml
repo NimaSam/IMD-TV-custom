@@ -57,4 +57,6 @@
     <string name="vod_btn_download">Λήψη</string>
     <string name="addons_tmdb_details">Ηθοποιοί και λογότυπα τίτλων</string>
     <string name="addons_tmdb_details_expl">Δείχνει τους βασικούς ηθοποιούς και το λογότυπο του τίτλου στις σελίδες ταινιών και σειρών.</string>
+    <string name="set_b_voice_search">Προτίμηση φωνητικής αναζήτησης</string>
+    <string name="set_b_voice_search_expl">Ανοίγοντας την Αναζήτηση ξεκινά αμέσως η ακρόαση. Πατήστε Πίσω για πληκτρολόγηση.</string>
 </resources>

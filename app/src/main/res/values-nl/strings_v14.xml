@@ -57,4 +57,6 @@
     <string name="vod_btn_download">Downloaden</string>
     <string name="addons_tmdb_details">Cast en titellogo’s</string>
     <string name="addons_tmdb_details_expl">Toont de belangrijkste acteurs en het logo van de titel op film- en seriepagina’s.</string>
+    <string name="set_b_voice_search">Voorkeur voor spraakzoeken</string>
+    <string name="set_b_voice_search_expl">Bij het openen van Zoeken begint het luisteren meteen. Druk op Terug om te typen.</string>
 </resources>
