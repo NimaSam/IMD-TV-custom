@@ -100,7 +100,8 @@ internal fun onNow(progs: Map<Long, List<GuideProgramme>>, ch: ChannelEntity, no
 /** Each of [channels]' first programme of 20 minutes or more starting from [from] until [until], soonest first. */
 internal fun startingIn(progs: Map<Long, List<GuideProgramme>>, channels: List<ChannelEntity>, from: Long, until: Long): List<GuideHit> =
     channels.distinctBy { it.id }.mapNotNull { ch -> progs[ch.id]?.firstOrNull { it.start in from until until && it.stop - it.start >= 20 * 60_000L && !it.fromName }?.let { GuideHit(ch, it) } }
-        .sortedBy { it.p.start }.take(20)
+        // Two copies of a channel (HD and 4K, or two playlists) at the same time: one card, whatever their guides call the programme.
+        .sortedBy { it.p.start }.distinctBy { org.imdtv.iptvtv.data.repo.mergeKey(it.ch.name).ifEmpty { it.ch.name } to it.p.start }.take(20)
 
 /** This evening, 7 pm to midnight where the TV is. */
 internal fun evening(now: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): Pair<Long, Long> =
