@@ -366,12 +366,12 @@ class StalkerSource(
                     val id = r.str("id") ?: return@forEach
                     val name = r.str("name") ?: r.str("o_name") ?: id
                     if (r.str("is_series") == "1") {
-                        series += Series("vod:$id", "vod:${c.remoteId}", name, logo(r.str("screenshot_uri")), r.str("year")?.let(::yearOf), r.str("rating_imdb")?.toDoubleOrNull(), addedMs(r.str("added")))
+                        series += Series("vod:$id", "vod:${c.remoteId}", name, logo(r.str("screenshot_uri")), r.str("year")?.let(::yearOf), r.str("rating_imdb")?.let(::quickDouble), addedMs(r.str("added")))
                         seriesCats += Category("vod:${c.remoteId}", c.name, Kind.SERIES)
                     } else {
                         val cmd = vodCmd(r) ?: return@forEach
                         movies += Movie(id, c.remoteId, name, logo(r.str("screenshot_uri")), r.str("year")?.let(::yearOf),
-                            r.str("rating_imdb")?.toDoubleOrNull(), StalkerLink(providerId, "vod", cmd).toString(), addedMs(r.str("added")))
+                            r.str("rating_imdb")?.let(::quickDouble), StalkerLink(providerId, "vod", cmd).toString(), addedMs(r.str("added")))
                     }
                 }
             }
@@ -401,7 +401,7 @@ class StalkerSource(
             cats.flatMap { c ->
                 client.paged("type" to "series", "category" to c.remoteId).mapNotNull { r ->
                     val id = r.str("id") ?: return@mapNotNull null
-                    Series(id, c.remoteId, r.str("name") ?: id, logo(r.str("screenshot_uri")), r.str("year")?.let(::yearOf), r.str("rating_imdb")?.toDoubleOrNull())
+                    Series(id, c.remoteId, r.str("name") ?: id, logo(r.str("screenshot_uri")), r.str("year")?.let(::yearOf), r.str("rating_imdb")?.let(::quickDouble))
                 }
             }
         }

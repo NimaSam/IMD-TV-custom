@@ -713,9 +713,12 @@ private val ALIASES = mapOf(
     "west bromwich albion" to listOf("west brom"), "bayern munich" to listOf("bayern"), "borussia dortmund" to listOf("dortmund"),
 )
 
+private val MARKS = Regex("\\p{M}+")
+private val NOT_NAME = Regex("[^a-z0-9' ]")
+
 /** Lower case, no accents, no "&"/"FC"/"AFC" and no punctuation: how team names are compared with programme titles. */
-fun normTeam(s: String): String = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
-    .replace("&", " and ").replace(Regex("[^a-z0-9' ]"), " ").split(' ').filter { it.isNotEmpty() && it != "fc" && it != "afc" && it != "cf" }.joinToString(" ")
+fun normTeam(s: String): String = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(MARKS, "")
+    .replace("&", " and ").replace(NOT_NAME, " ").split(' ').filter { it.isNotEmpty() && it != "fc" && it != "afc" && it != "cf" }.joinToString(" ")
 
 /** The names a team may go by in a programme title, normalised. */
 fun teamNames(side: Side): Set<String> = (listOf(side.name, side.short) + ALIASES[side.name.lowercase()].orEmpty()).map(::normTeam)
