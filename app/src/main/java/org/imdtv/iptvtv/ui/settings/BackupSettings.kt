@@ -73,6 +73,8 @@ fun BackupRows(vm: SettingsViewModel, first: Modifier) {
             onFolder = { vm.setBackupFolder(it) }, onFile = { vm.openBackup(it); listing = false })
         return
     }
+    // The share's rows push Restore a page down, away from the message at the top.
+    if (settings.backupNas) status?.let { Text(it, fontSize = 15.sp, color = Color.White, modifier = Modifier.padding(top = 8.dp)) }
     SettingRow(stringResource(R.string.set_b_restore), stringResource(R.string.set_b_restore_expl), if (listing || pending != null) "▾" else "›",
         Modifier.focusRequester(restoreRow), busy = running) {
         if (running) return@SettingRow

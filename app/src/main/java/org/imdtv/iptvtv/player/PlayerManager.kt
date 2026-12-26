@@ -285,8 +285,8 @@ class PlayerManager(private val context: Context) {
             Log.i(TAG, "trying HLS ($hlsForm)"); return start()
         }
         if (waiting) { if (waitForConnection(error)) return; waiting = false } // connected again but refused: the usual retries
-        // #234: a dead source won't come back on a retry; a merged channel moves on at once.
-        if (causes.any { it is RepeatingStreamException } && giveUp?.invoke() == true) { retries = 0; return }
+        // #234: a dead source won't come back on a retry; a merged channel moves on at once. #265: nor will an address the server says is gone.
+        if (causes.any { it is RepeatingStreamException || (it as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode in GONE } && giveUp?.invoke() == true) { retries = 0; return }
         if (scheduleRetry()) return
         // #277: no network yet (waking from sleep) isn't the source's fault: a merged channel's best one was passed over for half an hour.
         if (offline() && waitForConnection(error)) return
@@ -1003,6 +1003,7 @@ class PlayerManager(private val context: Context) {
 
     private companion object {
         const val MAX_RETRIES = 3
+        private val GONE = setOf(404, 410)
         const val WAIT_MS = 5_000L
         /** Longer than the gaps of providers that send in bursts, short enough that a dead stream is retried within the buffer. */
         const val READ_TIMEOUT_MS = 20_000

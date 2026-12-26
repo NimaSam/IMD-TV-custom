@@ -322,6 +322,18 @@ class PlayerManagerTest {
     }
 
     @Test
+    fun aMergedChannelLeavesAnAddressThatIsGoneAtOnceButRetriesABusyOne() = retrying({ "http://x/1.ts" }) { _, _, wait ->
+        var asked = 0
+        manager.giveUp = { asked++; true }
+        fun answered(code: Int) = lost(androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException(code, null, null, emptyMap(), androidx.media3.datasource.DataSpec(android.net.Uri.EMPTY), ByteArray(0)))
+        manager.streamError(answered(503))
+        assertEquals(0, asked)
+        manager.streamError(answered(404))
+        assertEquals(1, asked)
+        wait(0)
+    }
+
+    @Test
     fun aMergedChannelKeepsItsBestSourceWhileThereIsNoNetwork() = retrying({ throw java.net.ConnectException() }) { _, _, wait ->
         var asked = 0
         manager.giveUp = { asked++; true }
