@@ -148,7 +148,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
     var vodView by remember { mutableStateOf<PlayerView?>(null) }
     androidx.lifecycle.compose.LifecycleResumeEffect(vodView) {
         val v = vodView
-        if (v != null && wasPaused[0]) v.post { v.requestFocus(); v.showController() }
+        if (v != null && wasPaused[0]) v.post { v.showController(); if (v.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_play_pause)?.requestFocus() != true) v.requestFocus() }
         onPauseOrDispose { wasPaused[0] = true }
     }
     // Leaving full screen: the channel plays on (behind live) in the guide's preview.

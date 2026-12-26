@@ -90,6 +90,18 @@ class PlayerManagerTest {
     }
 
     @Test
+    fun aPausedFilmComesBackPausedAndLiveComesBackPlaying() {
+        manager.play("http://x/1.mkv", null, vod = true)
+        manager.player.playWhenReady = false
+        manager.toBackground(); manager.toForeground()
+        assertFalse(manager.player.playWhenReady)
+        manager.play("http://x/2.ts", null)
+        manager.player.playWhenReady = false
+        manager.toBackground(); manager.toForeground()
+        assertTrue(manager.player.playWhenReady)
+    }
+
+    @Test
     fun foregroundWithoutBackgroundDoesNothing() {
         manager.toForeground()
         assertNull(manager.player.currentMediaItem)
