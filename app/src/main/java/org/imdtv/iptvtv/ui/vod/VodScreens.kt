@@ -57,6 +57,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -420,10 +421,16 @@ fun Backdrop(url: String?) {
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
         // Beside a menu column (Celestial Q) the page is narrower and the words reach further into the picture: the fade moves with them.
         val on = ((960.dp - maxWidth) / 700.dp).coerceIn(0f, .3f)
-        Box(Modifier.size(700.dp, 410.dp)) {
+        // Liquid Glass's page isn't one colour to fade into (the picture had a hard left edge): there the picture itself turns clear.
+        val clear = org.imdtv.iptvtv.ui.theme.LocalGlassBackdrop.current != null
+        Box(Modifier.size(700.dp, 410.dp).then(if (!clear) Modifier else Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.drawWithContent {
+            drawContent()
+            drawRect(Brush.horizontalGradient(0f to Color.Transparent, .22f to Color.Black.copy(alpha = .15f), .6f to Color.Black.copy(alpha = .8f), 1f to Color.Black), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+            drawRect(Brush.verticalGradient(.45f to Color.Black, .75f to Color.Black.copy(alpha = .4f), 1f to Color.Transparent), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+        })) {
             if (url != null) AsyncImage(url, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to LocalTheme.current.colors.vodBg, .22f + on to LocalTheme.current.colors.vodBg.copy(alpha = .85f), .6f + on to LocalTheme.current.colors.vodBg.copy(alpha = .2f), 1f to Color.Transparent)))
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.45f to Color.Transparent, .75f to LocalTheme.current.colors.vodBg.copy(alpha = .6f), 1f to LocalTheme.current.colors.vodBg)))
+            if (!clear) Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to LocalTheme.current.colors.vodBg, .22f + on to LocalTheme.current.colors.vodBg.copy(alpha = .85f), .6f + on to LocalTheme.current.colors.vodBg.copy(alpha = .2f), 1f to Color.Transparent)))
+            if (!clear) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.45f to Color.Transparent, .75f to LocalTheme.current.colors.vodBg.copy(alpha = .6f), 1f to LocalTheme.current.colors.vodBg)))
         }
     }
 }
