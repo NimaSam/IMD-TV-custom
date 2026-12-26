@@ -546,7 +546,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 show { it.copy(busy = false, load = null, result = r) }
                 // Not waited for (seconds on a big playlist, with every line ticked), and its failure isn't the edit's.
                 viewModelScope.launch {
-                    try { c.epgMatcher.rematch(new.id) } catch (e: CancellationException) { throw e } catch (e: Exception) { android.util.Log.w("AppViewModel", "Guide match after an edit failed", e) }
+                    if (!guide || !new.enabled) try { c.epgMatcher.rematch(new.id) } catch (e: CancellationException) { throw e } catch (e: Exception) { android.util.Log.w("AppViewModel", "Guide match after an edit failed", e) }
                     if (guide) EpgRefreshWorker.runNow(getApplication())
                 }
             } catch (e: Exception) {

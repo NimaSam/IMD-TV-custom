@@ -26,6 +26,8 @@ data class SyncResult(
     val newlyHidden: Int,
     /** Malformed source entries skipped (spec §7). */
     val skipped: Int = 0,
+    /** A channel was added, changed or removed, so the guide has to be matched again. */
+    val channelsChanged: Boolean = true,
 ) {
     fun summary() = "$categories categories, $channels channels, $movies movies, $series series, $newlyHidden hidden, $skipped skipped."
 }
@@ -106,6 +108,7 @@ class CatalogueSync(
             channels = live.items, movies = vod.items, series = ser.items,
             newlyHidden = live.newlyHidden + vod.newlyHidden + ser.newlyHidden,
             skipped = source.skipped(),
+            channelsChanged = live.changed,
         )
     }
 
@@ -136,7 +139,7 @@ class CatalogueSync(
         return (if (needed) cats + Category(UNCATEGORISED, "Uncategorised", kind) else cats) to resolve
     }
 
-    private data class KindResult(val categories: Int, val items: Int, val newlyHidden: Int)
+    private data class KindResult(val categories: Int, val items: Int, val newlyHidden: Int, val changed: Boolean = false)
     private class Library<T>(val items: List<T>, val keep: Set<String>)
 
     /**
@@ -251,7 +254,7 @@ class CatalogueSync(
         }
         ChannelMerge.applyAuto(db, providerId, mergeOptions()) // new duplicates join, gone ones leave
         timer.lap("merged")
-        return KindResult(c.idByRemote.size, total, c.newlyHidden)
+        return KindResult(c.idByRemote.size, total, c.newlyHidden, changed = writes + gone.size > 0)
     }
 
     /** [keepCats]: categories whose stored titles not in [movies] stay (only their changes were fetched). */

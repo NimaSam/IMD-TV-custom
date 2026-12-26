@@ -197,9 +197,10 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 val r = c.providerRepository.syncNow(id) { show(it) }
-                c.epgMatcher.rematch(id)
-                if (settings.value.epgUpdateOnPlaylistChange) EpgRefreshWorker.runNow(getApplication())
                 show(r.summary())
+                // The guide refresh matches the channels itself (100 s on a big playlist, so not twice); it leaves out switched-off playlists.
+                if (settings.value.epgUpdateOnPlaylistChange) EpgRefreshWorker.runNow(getApplication())
+                if (r.channelsChanged && !(settings.value.epgUpdateOnPlaylistChange && c.db.providerDao().get(id)?.enabled == true)) c.epgMatcher.rematch(id)
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 show(str(R.string.set_b_update_failed, e.message ?: e::class.simpleName ?: ""))

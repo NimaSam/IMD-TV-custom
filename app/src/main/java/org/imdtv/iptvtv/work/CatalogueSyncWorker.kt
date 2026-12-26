@@ -45,10 +45,10 @@ class CatalogueSyncWorker(context: Context, params: WorkerParameters) : Coroutin
             val maxAge = if (p.type.mediaServer && s.serverUpdateOnStart && inputData.getBoolean(LAUNCH, false)) kotlin.time.Duration.ZERO
                 else (if (p.type.mediaServer) s.serverUpdateHours else s.playlistUpdateHours).hours - 30.minutes
             runCatching { c.providerRepository.syncIfStale(p.id, maxAge) }
-                .onSuccess { if (it != null) { c.epgMatcher.rematch(p.id); synced = true } }
+                .onSuccess { if (it != null) { synced = true; if (it.channelsChanged && !s.epgUpdateOnPlaylistChange) c.epgMatcher.rematch(p.id) } } // else the guide refresh below matches
                 .onFailure { failed = true; Log.w(TAG, "Catalogue sync failed for provider ${p.id}", it) }
         }
-        if (synced && c.settings.settings.first().epgUpdateOnPlaylistChange) EpgRefreshWorker.runNow(applicationContext, automatic = true)
+        if (synced && s.epgUpdateOnPlaylistChange) EpgRefreshWorker.runNow(applicationContext, automatic = true)
         return if (failed) Result.retry() else Result.success()
     }
 

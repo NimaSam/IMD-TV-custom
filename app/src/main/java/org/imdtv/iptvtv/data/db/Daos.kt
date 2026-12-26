@@ -554,6 +554,7 @@ interface EpgDao {
     suspend fun links(providerId: Long): List<EpgLinkEntity>
     @Query("SELECT * FROM epg_link WHERE channelId = :channelId") suspend fun link(channelId: Long): EpgLinkEntity?
     @Query("DELETE FROM epg_link WHERE channelId = :id") suspend fun deleteLink(id: Long)
+    @Query("DELETE FROM epg_link WHERE channelId IN (:ids)") suspend fun deleteLinks(ids: List<Long>)
     @Query("DELETE FROM epg_link WHERE manual = 1 AND channelId IN (SELECT id FROM channel WHERE providerId = :providerId)")
     suspend fun deleteManualLinks(providerId: Long)
     /** What the guides call the channels [providerId]'s are linked to. */
@@ -571,8 +572,6 @@ interface EpgDao {
     // Offsets are in it so a changed source offset re-reads the guide without a refresh.
     @Query("SELECT coalesce((SELECT max(lastFetched) FROM epg_source), 0) + (SELECT count(*) FROM epg_link) + (SELECT coalesce(sum(offsetMinutes), 0) FROM epg_source)")
     fun observeGuideVersion(): Flow<Long>
-    @Query("DELETE FROM epg_link WHERE manual = 0 AND channelId IN (SELECT id FROM channel WHERE providerId = :providerId)")
-    suspend fun deleteAutoLinks(providerId: Long)
     @Query("DELETE FROM epg_link WHERE manual = 0") suspend fun deleteAllAutoLinks()
     @Query("DELETE FROM epg_channel") suspend fun deleteAllChannels()
     @Query("UPDATE epg_source SET lastStatus = :status WHERE id = :id") suspend fun setStatus(id: Long, status: String?)
