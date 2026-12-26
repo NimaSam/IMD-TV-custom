@@ -107,13 +107,14 @@ class SmbStore(private val s: SmbSettings) : RecordingStore {
         }
     }
 
-    override fun append(location: String): OutputStream {
+    override fun append(location: String): Pair<Long, OutputStream> {
         val (server, share, path) = parseSmbLocation(location) ?: throw IOException("not a network share file")
         val c = connectShare(s, server, share)
         try {
             val file = c.share.openFile(path.replace('/', '\\'), setOf(AccessMask.GENERIC_WRITE), null, SMB2ShareAccess.ALL,
                 SMB2CreateDisposition.FILE_OPEN, setOf(SMB2CreateOptions.FILE_NON_DIRECTORY_FILE))
-            return object : FilterOutputStream(file.getOutputStream(true)) {
+            // The standard information alone: all of it asks for a right a file opened for writing may not have.
+            return file.getFileInformation(com.hierynomus.msfscc.fileinformation.FileStandardInformation::class.java).endOfFile to object : FilterOutputStream(file.getOutputStream(true)) {
                 override fun write(b: ByteArray, off: Int, len: Int) = out.write(b, off, len)
                 override fun close() { try { super.close() } finally { runCatching { file.close() }; c.close() } }
             }
@@ -208,6 +209,7 @@ class SmbDataSource(private val settings: () -> SmbSettings) : BaseDataSource(tr
         uri = dataSpec.uri
         val size = f.fileInformation.standardInformation.endOfFile
         position = dataSpec.position
+        if (position > size) throw androidx.media3.datasource.DataSourceException(androidx.media3.common.PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE) // a file cut short
         chunkPos = 0; chunkLen = 0
         remaining = if (dataSpec.length != C.LENGTH_UNSET.toLong()) dataSpec.length else size - position
         transferStarted(dataSpec)

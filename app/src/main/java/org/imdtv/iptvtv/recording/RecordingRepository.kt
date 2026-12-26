@@ -86,7 +86,7 @@ class RecordingRepository(
     /** Starts [r] at once, if the login has a connection for it (asks before stopping what's playing). */
     private suspend fun startNow(r: RecordingEntity, displayName: String) {
         val (inUse, w) = inUseFor(r)
-        suspend fun go() { val id = if (r.id == 0L) dao.insert(r) else r.id.also { dao.update(r.copy(statusReason = null)) }; if (started(r.copy(id = id))) prompt.value = Prompt.Notice("Recording ${r.title}", res = R.string.vod_rec_notice_recording, args = listOf(r.title)) }
+        suspend fun go() { val id = if (r.id == 0L) dao.insert(r) else r.id.also { dao.update(r.copy(statusReason = null)) }; if (started(r.copy(id = id))) prompt.value = Prompt.Notice("Recording ${r.title}", res = if (r.vodUrl != null) R.string.vod_rec_notice_downloading else R.string.vod_rec_notice_recording, args = listOf(r.title)) }
         when (gate(limitFor(r.providerId), inUse, w)) {
             Gate.GO -> go()
             Gate.ASK -> prompt.value = Prompt.RecordNowStopsWatching(displayName) { stopPlayer(); scope.launch { go() } }

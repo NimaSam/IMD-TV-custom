@@ -59,4 +59,7 @@
     <string name="addons_tmdb_details_expl">Affiche les acteurs principaux et le logo du titre sur les pages des films et séries.</string>
     <string name="set_b_voice_search">Préférer la recherche vocale</string>
     <string name="set_b_voice_search_expl">L’écoute démarre dès l’ouverture de la recherche. Appuyez sur Retour pour écrire.</string>
+    <string name="vod_rec_notice_downloading">Téléchargement de %1$s</string>
+    <string name="vod_rec_status_downloading">Téléchargement · %1$s</string>
+    <string name="vod_rec_stop_download">Arrêter le téléchargement</string>
 </resources>

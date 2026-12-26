@@ -59,4 +59,7 @@
     <string name="addons_tmdb_details_expl">Visar huvudrollsinnehavarna och titelns egen logotyp på film- och seriesidor.</string>
     <string name="set_b_voice_search">Föredra röstsökning</string>
     <string name="set_b_voice_search_expl">När du öppnar Sök börjar den lyssna direkt. Tryck på Bakåt för att skriva.</string>
+    <string name="vod_rec_notice_downloading">Laddar ner %1$s</string>
+    <string name="vod_rec_status_downloading">Laddar ner · %1$s</string>
+    <string name="vod_rec_stop_download">Stoppa nedladdningen</string>
 </resources>

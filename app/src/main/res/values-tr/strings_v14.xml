@@ -59,4 +59,7 @@
     <string name="addons_tmdb_details_expl">Film ve dizi sayfalarında başlıca oyuncuları ve yapımın kendi logosunu gösterir.</string>
     <string name="set_b_voice_search">Sesli aramayı tercih et</string>
     <string name="set_b_voice_search_expl">Arama açılınca hemen dinlemeye başlar. Yazmak için Geri’ye basın.</string>
+    <string name="vod_rec_notice_downloading">%1$s indiriliyor</string>
+    <string name="vod_rec_status_downloading">İndiriliyor · %1$s</string>
+    <string name="vod_rec_stop_download">İndirmeyi durdur</string>
 </resources>

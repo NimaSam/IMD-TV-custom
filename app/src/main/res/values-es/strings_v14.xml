@@ -59,4 +59,7 @@
     <string name="addons_tmdb_details_expl">Muestra los actores principales y el logo del título en las páginas de películas y series.</string>
     <string name="set_b_voice_search">Preferir búsqueda por voz</string>
     <string name="set_b_voice_search_expl">Al abrir Buscar empieza a escuchar al momento. Pulsa Atrás para escribir.</string>
+    <string name="vod_rec_notice_downloading">Descargando %1$s</string>
+    <string name="vod_rec_status_downloading">Descargando · %1$s</string>
+    <string name="vod_rec_stop_download">Detener descarga</string>
 </resources>

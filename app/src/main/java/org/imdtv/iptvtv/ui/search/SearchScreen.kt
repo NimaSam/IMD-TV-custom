@@ -159,7 +159,8 @@ fun SearchScreen(
                 // Opening the keyboard keeps the last search with the cursor after it, so it can be deleted or added to (user, 18 Dec;
                 // replaces #114's empty box, which looked like text stuck before the cursor).
                 var tfv by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(query, androidx.compose.ui.text.TextRange(query.length))) }
-                LaunchedEffect(query) { if (query != tfv.text) tfv = androidx.compose.ui.text.input.TextFieldValue(query, androidx.compose.ui.text.TextRange(query.length)) }
+                // The value itself, not [query]: that one is a frame behind, and put back older text over fast typing ("main evnt").
+                LaunchedEffect(query) { vm.query.value.let { q -> if (q != tfv.text) tfv = androidx.compose.ui.text.input.TextFieldValue(q, androidx.compose.ui.text.TextRange(q.length)) } }
                 LaunchedEffect(editing, opens) { if (editing) tfv = tfv.copy(selection = androidx.compose.ui.text.TextRange(tfv.text.length)) }
                 if (tfv.text.isEmpty()) Text(stringResource(R.string.vod_search_hint), fontSize = 18.sp, color = LocalTheme.current.colors.muted)
                 BasicTextField(

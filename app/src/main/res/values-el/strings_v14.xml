@@ -59,4 +59,7 @@
     <string name="addons_tmdb_details_expl">Δείχνει τους βασικούς ηθοποιούς και το λογότυπο του τίτλου στις σελίδες ταινιών και σειρών.</string>
     <string name="set_b_voice_search">Προτίμηση φωνητικής αναζήτησης</string>
     <string name="set_b_voice_search_expl">Ανοίγοντας την Αναζήτηση ξεκινά αμέσως η ακρόαση. Πατήστε Πίσω για πληκτρολόγηση.</string>
+    <string name="vod_rec_notice_downloading">Λήψη: %1$s</string>
+    <string name="vod_rec_status_downloading">Λήψη · %1$s</string>
+    <string name="vod_rec_stop_download">Διακοπή λήψης</string>
 </resources>

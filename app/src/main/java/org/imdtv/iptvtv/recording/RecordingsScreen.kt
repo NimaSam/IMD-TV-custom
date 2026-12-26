@@ -58,7 +58,7 @@ fun recordingWhen(r: RecordingEntity): String {
 
 fun recordingStatus(context: Context, r: RecordingEntity): String = when (r.status) {
     RecStatus.SCHEDULED -> context.getString(R.string.vod_rec_status_scheduled)
-    RecStatus.RECORDING -> if (r.fromCatchUp) context.getString(R.string.vod_rec_status_saving, android.text.format.Formatter.formatShortFileSize(context, r.bytes))
+    RecStatus.RECORDING -> if (r.fromCatchUp) context.getString(if (r.vodUrl != null) R.string.vod_rec_status_downloading else R.string.vod_rec_status_saving, android.text.format.Formatter.formatShortFileSize(context, r.bytes))
         else context.getString(R.string.vod_rec_status_recording, clockTime(r.scheduledEnd))
     RecStatus.DONE -> ""
     RecStatus.STOPPED -> r.statusReason?.let { recordingReason(context, it) } ?: context.getString(R.string.vod_rec_status_stopped)
@@ -105,7 +105,8 @@ fun recordingReason(context: Context, reason: String): String {
 /** The row last focused, kept across the screen being rebuilt (full-screen playback and back). */
 private var lastRow: Long? = null
 
-internal fun RecordingEntity.playable() = location != null && (status == RecStatus.DONE || status == RecStatus.STOPPED)
+/** Not half a film: its index is mostly at the end of the file, so OK offers Resume instead (#257). */
+internal fun RecordingEntity.playable() = location != null && (status == RecStatus.DONE || status == RecStatus.STOPPED && vodUrl == null)
 
 /** What a recording's menu offers: [all] = every action (Gamestation's OK), else the hold-OK menu. */
 @Composable
@@ -129,7 +130,7 @@ fun RecordingMenu(r: RecordingEntity, all: Boolean, onPlay: (RecordingEntity) ->
                 add(stringResource(R.string.vod_rec_cancel_recording) to { scope.launch { c.recordings.cancel(r.id) }; onDismiss() })
                 if (r.serverId == null) add(stringResource(R.string.vod_rec_change_times) to { times = r })
             }
-            RecStatus.RECORDING -> add(stringResource(R.string.vod_rec_stop_recording) to {
+            RecStatus.RECORDING -> add(stringResource(if (r.vodUrl != null) R.string.vod_rec_stop_download else R.string.vod_rec_stop_recording) to {
                 if (r.serverId != null) scope.launch { c.recordings.stopOnServer(r) } else c.recordings.stop(r.id); onDismiss() })
             else -> {
                 if (r.fromCatchUp && r.status == RecStatus.STOPPED && r.location != null)
@@ -203,12 +204,12 @@ fun RecordingsScreen(nav: (@Composable () -> Unit)?, onPlay: (RecordingEntity) -
         rowFocus[id]?.let { runCatching { it.requestFocus() } }
     }
     Box(if (nav != null) Modifier.fillMaxSize().themeBackground(colors.vodBg) else Modifier.fillMaxSize()) {
-        Column(Modifier.padding(if (nav != null) androidx.compose.foundation.layout.PaddingValues(start = 50.dp, end = 50.dp, top = 22.dp) else androidx.compose.foundation.layout.PaddingValues(0.dp))) {
+        Column(Modifier.padding(if (nav != null) androidx.compose.foundation.layout.PaddingValues(start = 24.dp, end = 24.dp, top = 22.dp) else androidx.compose.foundation.layout.PaddingValues(0.dp))) {
             nav?.invoke()
             val list = rows
             // Entering the list (Down from the menu) lands on a row: the last one used, else the first.
             val enterRow = (lastRow?.takeIf { id -> list.orEmpty().any { it.id == id } } ?: list?.firstOrNull()?.id)?.let { rowFocus[it] }
-            LazyColumn(Modifier.padding(top = if (nav != null) 24.dp else 8.dp)
+            LazyColumn(Modifier.padding(horizontal = if (nav != null) 26.dp else 0.dp).padding(top = if (nav != null) 24.dp else 8.dp)
                 .focusProperties { enter = { enterRow ?: androidx.compose.ui.focus.FocusRequester.Default } }.focusGroup(),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (list != null) item(key = "rules") {

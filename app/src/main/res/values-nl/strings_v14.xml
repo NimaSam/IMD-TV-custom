@@ -59,4 +59,7 @@
     <string name="addons_tmdb_details_expl">Toont de belangrijkste acteurs en het logo van de titel op film- en seriepagina’s.</string>
     <string name="set_b_voice_search">Voorkeur voor spraakzoeken</string>
     <string name="set_b_voice_search_expl">Bij het openen van Zoeken begint het luisteren meteen. Druk op Terug om te typen.</string>
+    <string name="vod_rec_notice_downloading">%1$s wordt gedownload</string>
+    <string name="vod_rec_status_downloading">Downloaden · %1$s</string>
+    <string name="vod_rec_stop_download">Downloaden stoppen</string>
 </resources>

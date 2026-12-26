@@ -42,12 +42,12 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
     val others = otherStreams()
     // Resuming an interrupted catch-up download: add to its file, from the byte it reached.
     val resume = past && row.location != null && row.bytes > 0 && row.storage == store.kind
-    val from = if (resume) row.bytes else 0L
+    var from = 0L
     val (location, raw) = try {
-        if (resume) row.location!! to store.append(row.location!!) else store.create(recordingFileName(row.channelName, row.title, now(), ext = row.vodUrl?.let(::vodExt) ?: ".ts"))
+        if (resume) row.location!! to store.append(row.location!!).let { (size, out) -> from = size; out } else store.create(recordingFileName(row.channelName, row.title, now(), ext = row.vodUrl?.let(::vodExt) ?: ".ts"))
     } catch (e: Exception) {
         Log.w(TAG, "can't create the recording file: $e")
-        return finish(RecStatus.FAILED, "Failed — couldn't save to ${store.kind.label()}: ${e.message}", null, 0)
+        return finish(RecStatus.FAILED, "Failed — couldn't save to ${store.kind.label()}: ${e.message}", row.location.takeIf { resume }, if (resume) row.bytes else 0)
     }
     val out = Counting(raw)
     dao.update(row.copy(status = RecStatus.RECORDING, actualStart = now(), storage = store.kind, location = location))

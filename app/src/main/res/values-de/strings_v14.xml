@@ -59,4 +59,7 @@
     <string name="addons_tmdb_details_expl">Zeigt auf Film- und Serienseiten die Hauptdarsteller und das Logo des Titels.</string>
     <string name="set_b_voice_search">Sprachsuche bevorzugen</string>
     <string name="set_b_voice_search_expl">Beim Öffnen der Suche hört die App sofort zu. Mit Zurück kannst du stattdessen tippen.</string>
+    <string name="vod_rec_notice_downloading">Lade %1$s herunter</string>
+    <string name="vod_rec_status_downloading">Wird heruntergeladen · %1$s</string>
+    <string name="vod_rec_stop_download">Herunterladen stoppen</string>
 </resources>

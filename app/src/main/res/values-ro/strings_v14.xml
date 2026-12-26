@@ -59,4 +59,7 @@
     <string name="addons_tmdb_details_expl">Arată actorii principali și sigla titlului pe paginile de filme și seriale.</string>
     <string name="set_b_voice_search">Preferă căutarea vocală</string>
     <string name="set_b_voice_search_expl">La deschiderea căutării, ascultarea începe imediat. Apasă Înapoi ca să scrii.</string>
+    <string name="vod_rec_notice_downloading">Se descarcă %1$s</string>
+    <string name="vod_rec_status_downloading">Se descarcă · %1$s</string>
+    <string name="vod_rec_stop_download">Oprește descărcarea</string>
 </resources>

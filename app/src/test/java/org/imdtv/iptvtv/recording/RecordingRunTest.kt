@@ -134,7 +134,7 @@ class RecordingRunTest {
         val r = db.recordingDao().get(id)!!
         assertTrue(r.location!!, r.location!!.endsWith(".mkv")); assertEquals(3000L, r.bytes); assertTrue(r.fromCatchUp)
         File(r.location!!).writeBytes(ByteArray(1000))
-        db.recordingDao().update(r.copy(status = RecStatus.STOPPED, bytes = 1000))
+        db.recordingDao().update(r.copy(status = RecStatus.STOPPED, bytes = 1200)) // 200 counted that a dropped share never kept
         assertEquals(RecStatus.DONE, run(id))
         assertEquals(3000L, File(r.location!!).length())
     }

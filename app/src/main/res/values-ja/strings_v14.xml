@@ -59,4 +59,7 @@
     <string name="addons_tmdb_details_expl">映画とシリーズのページに主な出演者とタイトルのロゴを表示します。</string>
     <string name="set_b_voice_search">音声検索を優先</string>
     <string name="set_b_voice_search_expl">検索を開くとすぐに音声入力が始まります。文字で入力するには戻るを押します。</string>
+    <string name="vod_rec_notice_downloading">%1$sをダウンロード中</string>
+    <string name="vod_rec_status_downloading">ダウンロード中 · %1$s</string>
+    <string name="vod_rec_stop_download">ダウンロードを停止</string>
 </resources>
