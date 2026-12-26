@@ -119,7 +119,7 @@ fun TopNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier
                 Row(
                     Modifier.clip(if (tt) androidx.compose.ui.graphics.RectangleShape else RoundedCornerShape(15.dp))
                         .background(when { f -> if (tt) tc.focus else Color.White; t == selected -> if (tt) tc.cell else Color(0x1FFFFFFF); else -> Color.Transparent })
-                        .padding(horizontal = 13.dp, vertical = 5.dp),
+                        .padding(horizontal = if (tt) 8.dp else 13.dp, vertical = 5.dp), // Teletext's wide letters pushed the ping off the screen
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(painterResource(t.icon), contentDescription = null, tint = fg, modifier = Modifier.size(14.dp))
