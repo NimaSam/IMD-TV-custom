@@ -132,7 +132,8 @@ private fun country(code: String): String =
 /** Celestial Glass's background (cached bitmap, like the guide) or Liquid's backdrop. */
 @Composable
 internal fun Modifier.sportsBackground(onScreen: (Size) -> Unit = {}): Modifier {
-    val colors = LocalTheme.current.colors
+    // The words are white: a pale sky (Celestial Retro) gives way to the navy its Movies and Series have (#220).
+    val colors = LocalTheme.current.let { t -> if (t.id == org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_RETRO) t.colors.copy(bg = listOf(t.colors.vodBg, t.colors.cell)) else t.colors }
     val backdrop = LocalGlassBackdrop.current
     return fillMaxSize().onSizeChanged { onScreen(Size(it.width.toFloat(), it.height.toFloat())) }.drawWithCache {
         val img = backdrop?.sharp ?: backgroundBitmap(colors, this, size, Offset.Zero, size)

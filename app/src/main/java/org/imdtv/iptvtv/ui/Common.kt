@@ -300,14 +300,14 @@ fun OpenOnTap(interaction: androidx.compose.foundation.interaction.InteractionSo
     }
 }
 
-/** The app's wordmark (res/drawable/logo.xml from art/logo.svg); size it by height. Dark letters on a light theme background (Celestial Retro). */
+/** The app's wordmark (res/drawable/logo.xml from art/logo.svg); size it by height. Dark letters on a light theme background; Celestial Retro is light only on its menu, which says so. */
 /** Themes whose user wanted the dark-letter logo on their colourful backdrop. */
 private val DARK_LETTER_THEMES = setOf(org.imdtv.iptvtv.data.settings.ThemeId.LIQUID_GLASS)
 
 @Composable
 fun AppLogo(modifier: Modifier = Modifier, onLight: Boolean = LocalTheme.current.let { t ->
     // The middle stop too: a light custom colour sits there (Celestial Glass and TV Friend darken their first stop).
-    t.id in DARK_LETTER_THEMES || listOfNotNull(t.colors.bg.firstOrNull(), t.colors.bg.getOrNull(t.colors.bg.size / 2)).any { it.luminance() > .5f } }) =
+    t.id in DARK_LETTER_THEMES || t.id != org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_RETRO && listOfNotNull(t.colors.bg.firstOrNull(), t.colors.bg.getOrNull(t.colors.bg.size / 2)).any { it.luminance() > .5f } }) =
     androidx.compose.foundation.Image(painterResource(if (onLight) R.drawable.logo_on_light else R.drawable.logo), contentDescription = stringResource(R.string.app_name), modifier = modifier)
 
 /** The small bottom information bar ("Press ↩ to exit application", "5 channels hidden"); the caller places and times it. */
