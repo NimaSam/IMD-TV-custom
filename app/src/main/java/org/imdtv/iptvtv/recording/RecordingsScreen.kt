@@ -174,8 +174,10 @@ fun rememberRecordingRows(): List<RecordingEntity>? {
         value = rows(emptyMap())
         value = rows(kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { store.readInfos(names) })
     }
+    // Added to, never emptied: the share is read once, so a file deleted here would come back as another box's.
+    val mine = remember { mutableSetOf<String>() }
     return own?.let { list ->
-        val mine = list.mapNotNull { it.location }.toSet()
+        list.mapNotNullTo(mine) { it.location }
         val (top, done) = list.partition { it.status == RecStatus.SCHEDULED || it.status == RecStatus.RECORDING }
         top + (done + others.filter { it.location !in mine }).sortedByDescending { it.actualStart ?: it.scheduledStart }
     }
