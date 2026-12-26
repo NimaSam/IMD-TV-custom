@@ -221,7 +221,8 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
                     val firstCard = (0 until size).firstOrNull { keyOf(r, it) == target } ?: 0
                     LazyRow(state = rememberLazyListState(firstCard), horizontalArrangement = Arrangement.spacedBy(12.dp),
                         contentPadding = PaddingValues(start = start, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
-                        if (r.posters.isNotEmpty()) items(r.posters.size, key = { r.posters[it].id }) { i ->
+                        // By place: one taken out of Continue Watching leaves the focus on the next, not thrown up to the menu.
+                        if (r.posters.isNotEmpty()) items(r.posters.size, key = { it }) { i ->
                             val item = r.posters[i]
                             Poster(item, (if (keyOf(r, i) == target) Modifier.focusRequester(first) else Modifier).onLongOk { drop = item }, progress = progressFraction(item, progress), height = 150.dp,
                                 onFocused = { hero = item }, onClick = { live.homeKey = keyOf(r, i); onOpen(item) })
