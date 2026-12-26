@@ -62,4 +62,5 @@
     <string name="vod_rec_notice_downloading">%1$sをダウンロード中</string>
     <string name="vod_rec_status_downloading">ダウンロード中 · %1$s</string>
     <string name="vod_rec_stop_download">ダウンロードを停止</string>
+    <string name="home_uhd_hint">OK長押しでUHDで見る</string>
 </resources>

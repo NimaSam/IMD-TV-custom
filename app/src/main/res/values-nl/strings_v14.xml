@@ -62,4 +62,5 @@
     <string name="vod_rec_notice_downloading">%1$s wordt gedownload</string>
     <string name="vod_rec_status_downloading">Downloaden · %1$s</string>
     <string name="vod_rec_stop_download">Downloaden stoppen</string>
+    <string name="home_uhd_hint">Houd OK ingedrukt om in UHD te kijken</string>
 </resources>

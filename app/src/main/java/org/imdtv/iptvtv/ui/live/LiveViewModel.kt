@@ -234,6 +234,18 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         org.imdtv.iptvtv.data.repo.uhdOf(ch.id, ch.name, rows, strip.value).takeIf { it.isNotEmpty() }?.let { c.db.channelDao().byIds(it) }.orEmpty()
     }
 
+    /** #279, Home: the UHD channels of [ch]'s playlist showing what's on it now, [p]. */
+    suspend fun uhdFor(ch: ChannelEntity, p: GuideProgramme, playing: List<org.imdtv.iptvtv.data.sports.Game>): List<ChannelEntity> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+        if (org.imdtv.iptvtv.data.repo.qualityRank(ch.name) == 4) return@withContext emptyList()
+        // The card's own channel stays, for its country; the rest UHD only.
+        val rows = c.db.channelDao().popularRows(ch.providerId).filter { it.id == ch.id || org.imdtv.iptvtv.data.repo.qualityRank(it.name) == 4 }
+        // shortcut: the first 900 UHD channels (SQLite's limit on a list), chunk it if a playlist has more.
+        val uhd = c.db.channelDao().byIds(rows.map { it.id }.filter { it != ch.id }.take(900)).associateBy { it.id }
+        val n = System.currentTimeMillis()
+        val progs = guide.programmes(uhd.values.toList(), n, n + 60_000L)
+        org.imdtv.iptvtv.ui.home.uhdEvents(ch.id, ch.name, p, rows, { id -> progs[id]?.firstOrNull { it.start <= n && n < it.stop } }, playing, strip.value).mapNotNull { uhd[it] }
+    }
+
     /** #221: when the sleep timer runs out live TV stops, so the box's own screensaver and standby take over. */
     val sleepAt = MutableStateFlow<Long?>(null)
     private var sleepJob: kotlinx.coroutines.Job? = null

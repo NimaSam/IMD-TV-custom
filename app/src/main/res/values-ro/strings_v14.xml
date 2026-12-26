@@ -62,4 +62,5 @@
     <string name="vod_rec_notice_downloading">Se descarcă %1$s</string>
     <string name="vod_rec_status_downloading">Se descarcă · %1$s</string>
     <string name="vod_rec_stop_download">Oprește descărcarea</string>
+    <string name="home_uhd_hint">Ține apăsat OK pentru a vedea în UHD</string>
 </resources>

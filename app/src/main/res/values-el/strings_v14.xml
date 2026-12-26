@@ -62,4 +62,5 @@
     <string name="vod_rec_notice_downloading">Λήψη: %1$s</string>
     <string name="vod_rec_status_downloading">Λήψη · %1$s</string>
     <string name="vod_rec_stop_download">Διακοπή λήψης</string>
+    <string name="home_uhd_hint">Κρατήστε πατημένο το OK για προβολή σε UHD</string>
 </resources>
