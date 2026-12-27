@@ -106,7 +106,8 @@ fun TileGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
             itemsIndexed(channels, key = { _, ch -> ch.id }) { i, ch ->
                 ChannelTile(ch, ch.displayName(strip), onNow[ch.id], now, logoSource, (if (i == state.focusIndex) Modifier.focusRequester(state.rowFocus) else Modifier).onPreviewKeyEvent { e ->
                     // A held Left stops at the first column; a fresh one goes to the categories.
-                    if (e.key != Key.DirectionLeft || i % COLS != 0) false
+                    if (vm.numberKey(e, false)) true
+                    else if (e.key != Key.DirectionLeft || i % COLS != 0) false
                     else { if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) state.railOpen = true; true }
                 }.onLongOk { state.focusIndex = i; state.menu = GuideMenu.Channel(ch) }, onFocused = { vm.focused.value = ch; state.focusIndex = i }) { state.onOk(ch, onFullScreen) }
             }
@@ -124,8 +125,12 @@ private fun ChannelTile(ch: ChannelEntity, name: String, p: GuideProgramme?, now
             // The logo keeps its dark backing on a highlighted tile: many are white.
             Box(Modifier.fillMaxWidth().height(66.dp).clip(RoundedCornerShape(6.dp)).background(Color(if (f) 0xE61B2244 else 0x331B2244)).padding(6.dp)) { ChannelLogo(ch, logos, Modifier.fillMaxSize()) }
             val fg = if (f) Color.Black else Color.White
-            Text(name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 7.dp))
-            Text(p?.title.orEmpty(), fontSize = 12.sp, color = fg.copy(alpha = .75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // With no programme to show, a long name has both lines.
+            Column(Modifier.padding(top = 6.dp).height(36.dp)) {
+                Text(name, fontSize = 15.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, color = fg, maxLines = if (p == null) 2 else 1, overflow = if (f && p != null) TextOverflow.Clip else TextOverflow.Ellipsis,
+                    modifier = if (f && p != null) Modifier.marquee(3) else Modifier)
+                if (p != null) Text(p.title, fontSize = 12.sp, lineHeight = 16.sp, color = fg.copy(alpha = .75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
             Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(3.dp).background(if (p == null) Color.Transparent else fg.copy(alpha = .2f))) {
                 if (p != null) Box(Modifier.fillMaxWidth(org.imdtv.iptvtv.ui.home.progressOf(p, now)).height(3.dp).background(fg))
             }
