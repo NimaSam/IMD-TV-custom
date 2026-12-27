@@ -71,6 +71,7 @@ fun AboutRows(first: Modifier) {
     QrRow(stringResource(R.string.set_b_website), stringResource(R.string.set_b_website_expl), WEBSITE_LABEL, R.drawable.website_qr, WEBSITE_LABEL)
     QrRow(stringResource(R.string.set_b_source), stringResource(R.string.set_b_source_expl), SITE_LABEL, R.drawable.site_qr, SITE_LABEL)
     SettingRow(stringResource(R.string.set_b_licence), stringResource(R.string.set_b_licence_expl), "GPL-3.0") {}
+    SettingRow(stringResource(R.string.credit_blender), stringResource(R.string.credit_blender_expl), null) {}
     SettingRow(stringResource(R.string.set_b_contact), stringResource(R.string.set_b_contact_expl), CONTACT_EMAIL) {}
     SendLogsRow()
 }

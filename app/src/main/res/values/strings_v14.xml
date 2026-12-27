@@ -102,6 +102,8 @@
     <string name="set_a_tiles_expl">Live TV shows big tiles beside the category list instead of the guide. OK plays full screen.</string>
     <string name="sports_choose_channels">Choose Channels</string>
     <string name="sports_channels_done">Done</string>
+    <string name="credit_blender" translatable="false">Big Buck Bunny and Caminandes</string>
+    <string name="credit_blender_expl" translatable="false">© Blender Foundation, Creative Commons Attribution. Stills from both are in the Celestial Stream theme’s picture.</string>
     <string name="trakt" translatable="false">Trakt</string>
     <string name="trakt_expl">Adds the movies and episodes you finish to your Trakt history, marks what you’ve watched elsewhere, and shows your Trakt watchlist</string>
     <string name="trakt_connect">Connect Trakt</string>
