@@ -305,6 +305,31 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** TMDB's recommendations the playlists have, by the title they're for; looked up with its details. */
+    val similar = MutableStateFlow<Map<Pair<Kind, Long>, List<VodItem>>>(emptyMap())
+    fun loadSimilar(item: VodItem) {
+        if (similar.value.containsKey(item.detailKey)) return
+        viewModelScope.launch {
+            val s = c.settings.settings.first()
+            if (!s.tmdbOn || s.tmdbKey.isBlank()) return@launch
+            val found = c.titleFinder.find(c.tmdb.recommended(s.tmdbKey, item.kind == Kind.SERIES, item.name, item.year)).filter { it.detailKey != item.detailKey }
+            similar.value += item.detailKey to found
+        }
+    }
+
+    /** The list open over a title's page: an actor's titles, or ones like it. [items] null = looking; [at]: the one opened last, focused again. */
+    data class TitleList(val name: String, val items: List<VodItem>?, val at: Int = 0)
+    /** By the title whose page it is over, so Back from one of its films finds it as it was. */
+    val lists = MutableStateFlow<Map<Pair<Kind, Long>, TitleList>>(emptyMap())
+    fun openActor(item: VodItem, actor: org.imdtv.iptvtv.data.addons.TmdbActor) {
+        val id = actor.id ?: return
+        lists.value += item.detailKey to TitleList(actor.name, null)
+        viewModelScope.launch {
+            val found = c.titleFinder.find(c.tmdb.personTitles(c.settings.settings.first().tmdbKey, id))
+            lists.value[item.detailKey]?.takeIf { it.name == actor.name }?.let { lists.value += item.detailKey to it.copy(items = found) }
+        }
+    }
+
     fun loadTmdb(item: VodItem) {
         if (tmdb.value.containsKey(item.detailKey)) return
         viewModelScope.launch {
@@ -425,7 +450,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     fun learnedHeight(item: VodItem): Int? = learnedHeights.value[heightKey(item)]
     private var learn: kotlinx.coroutines.Job? = null
     /** #71: the link playing and where its intro is. */
-    val intro = MutableStateFlow<Pair<String, LongRange>?>(null)
+    val intro = MutableStateFlow<Pair<String, List<org.imdtv.iptvtv.data.addons.SkipPart>>?>(null)
     private var introJob: kotlinx.coroutines.Job? = null
     /** The episode started last: its link, series and remoteId. */
     private var playing: Triple<String, VodItem, String>? = null
@@ -529,7 +554,13 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         introJob?.cancel()
         intro.value = null
         if (p?.type?.mediaServer == true && item?.kind == Kind.SERIES && episode.isNotEmpty()) introJob = viewModelScope.launch {
-            runCatching { source(p).intro(episode) }.onFailure { Log.i("IptvVod", "No intro markers: $it") }.getOrNull()?.let { intro.value = url to it }
+            runCatching { source(p).intro(episode) }.onFailure { Log.i("IptvVod", "No intro markers: $it") }.getOrNull()?.let { intro.value = url to listOf(org.imdtv.iptvtv.data.addons.SkipPart(it.first, it.last)) }
+        } else if (item?.kind == Kind.SERIES && episode.isNotEmpty()) introJob = viewModelScope.launch {
+            val s = c.settings.settings.first()
+            val ep = details.value[item.detailKey]?.episodes?.firstOrNull { it.remoteId == episode }
+            if (!s.introDb || !s.tmdbOn || ep == null) return@launch
+            val imdb = c.tmdb.imdbId(s.tmdbKey, item.name, item.year) ?: return@launch
+            runCatching { c.introDb.parts(imdb, ep.season, ep.number) }.onFailure { Log.i("IptvVod", "IntroDB: ${it.javaClass.simpleName}") }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { intro.value = url to it }
         }
         stayedOn = null
         playing = item?.takeIf { it.kind == Kind.SERIES }?.let { Triple(url, it, episode) }

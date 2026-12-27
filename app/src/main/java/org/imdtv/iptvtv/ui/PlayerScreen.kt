@@ -61,7 +61,7 @@ private val OK = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 @Composable
 fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = null, onGuide: () -> Unit = {}, matchFrameRate: Boolean = false, showClock: Boolean = false,
                  aspect: VideoAspect = VideoAspect.AUTO, onCategories: () -> Unit = onGuide, onSettings: () -> Unit = {},
-                 /** Where the episode's intro is, in ms: Skip intro shows while inside it (#71). */ intro: LongRange? = null,
+                 /** The episode's intro and recap: Skip Intro shows while inside one (#71). */ skips: List<org.imdtv.iptvtv.data.addons.SkipPart> = emptyList(),
                  /** The episode playing has one after it (#71): its button shows near the end. */ next: NextUp? = null,
                  /** 1.3 glass themes, movies and series: "2022 · Drama · ★ 7.7" for the info shown with the controls; null = none. */ glassInfo: String? = null) {
     val live = liveVm != null
@@ -93,10 +93,10 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
         else if (live) { withFrameNanos { }; runCatching { keys.requestFocus() } }
     }
 
-    var inIntro by remember { mutableStateOf(false) }
-    LaunchedEffect(intro) {
-        inIntro = false
-        if (intro != null) while (true) { inIntro = player.player.currentPosition.let { it >= intro.first && it < intro.last - 1_000 }; delay(500) }
+    var inPart by remember { mutableStateOf<org.imdtv.iptvtv.data.addons.SkipPart?>(null) }
+    LaunchedEffect(skips) {
+        inPart = null
+        if (skips.isNotEmpty()) while (true) { val at = player.player.currentPosition; inPart = skips.find { at >= it.from && at < it.to - 1_000 }; delay(500) }
     }
     // Read while drawing only: the shade moves ten times a second.
     var shade by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
@@ -113,7 +113,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
     }
     val offerNext = next != null && nextShown && !stayed && error == null
     BackHandler(enabled = offerNext) { stayed = true; next?.onStay?.invoke() }
-    val skip = androidx.compose.runtime.rememberUpdatedState(if (inIntro && intro != null) ({ player.player.seekTo(intro.last); inIntro = false }) else if (offerNext) next!!.onPlay else null)
+    val skip = androidx.compose.runtime.rememberUpdatedState(inPart?.let { part -> ({ player.player.seekTo(part.to); inPart = null }) } ?: if (offerNext) next!!.onPlay else null)
 
     // Live pause (#79): the remote's media keys; without them, the overlay's buttons.
     val shifting = player.shifting.collectAsState().value && live
@@ -186,7 +186,8 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
                 modifier = Modifier.align(if (ms < 0) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = 64.dp).background(Color(0x99000000), RoundedCornerShape(50)).padding(horizontal = 18.dp, vertical = 8.dp))
         }
         if (glassInfo != null && controlsShown) GlassVodInfo(player, title, glassInfo, showClock)
-        if (inIntro && intro != null) Text(androidx.compose.ui.res.stringResource(org.imdtv.iptvtv.R.string.vod_skip_intro), fontSize = 15.sp, color = Color.Black,
+        val part = inPart
+        if (part != null) Text(androidx.compose.ui.res.stringResource(if (part.recap) R.string.vod_skip_recap else R.string.vod_skip_intro), fontSize = 15.sp, color = Color.Black,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 110.dp).background(Color.White, RoundedCornerShape(8.dp))
                 .onTouchTap { skip.value?.invoke() }.padding(horizontal = 18.dp, vertical = 9.dp))
         // A lighter shade sweeps across as the last seconds run out; with Auto-play off there's nothing to count down to.

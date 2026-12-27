@@ -91,4 +91,9 @@
     <string name="home_row_catchup">Verder kijken · Catch-up</string>
     <string name="set_a_playlist_colours">Kleuren van afspeellijsten</string>
     <string name="set_a_playlist_colours_expl">Een gekleurde stip op elk zenderlogo en bij de naam van de afspeellijst, om ze uit elkaar te houden</string>
+    <string name="vod_skip_recap">Terugblik overslaan</string>
+    <string name="vod_none_in_playlists">Geen van deze staat in je afspeellijsten</string>
+    <string name="vod_search_with">Met %1$s</string>
+    <string name="addons_introdb">Intro\'s en terugblikken overslaan</string>
+    <string name="addons_introdb_expl">In series uit afspeellijsten, uit de gratis communitylijst IntroDB. IntroDB krijgt te weten welke aflevering je speelt.</string>
 </resources>

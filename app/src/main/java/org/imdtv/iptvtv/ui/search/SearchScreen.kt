@@ -183,7 +183,11 @@ fun SearchScreen(
                 )
             }
         }
-        val r = results
+        val withPerson by vm.people.collectAsState()
+        // The list themes have no row for a person: their titles join the films and series there.
+        val r = results?.let { found -> val p = withPerson?.second.orEmpty()
+            fun Section<VodItem>.plus(kind: org.imdtv.iptvtv.data.model.Kind) = (items + p.filter { it.kind == kind }).distinctBy { it.id }.let { Section(it, total + it.size - items.size) }
+            if (lists && p.isNotEmpty()) found.copy(movies = found.movies.plus(org.imdtv.iptvtv.data.model.Kind.MOVIE), series = found.series.plus(org.imdtv.iptvtv.data.model.Kind.SERIES)) else found }
         if (r == null) {
             Text(stringResource(R.string.vod_search_prompt), fontSize = 15.sp, color = if (lists) textColor else colors.muted, modifier = Modifier.padding(top = 14.dp))
             return@Column
@@ -221,6 +225,10 @@ fun SearchScreen(
             }
             ResultRow(R.string.vod_search_movies, R.string.vod_search_no_movies, r.movies, 1, returnTo, back, firstResult.takeIf { firstSection == 1 }) { i, item, m -> Poster(item, m, caption = true, source = from(item), onFocused = {}) { vm.returnTo = 1 to i; onOpen(item) } }
             ResultRow(R.string.vod_search_series, R.string.vod_search_no_series, r.series, 2, returnTo, back, firstResult.takeIf { firstSection == 2 }) { i, item, m -> Poster(item, m, caption = true, source = from(item), onFocused = {}) { vm.returnTo = 2 to i; onOpen(item) } }
+            withPerson?.let { (name, items) ->
+                ResultRow(R.string.vod_search_with, R.string.vod_search_no_movies, Section(items, items.size), 6, returnTo, back, null, titleText = stringResource(R.string.vod_search_with, name)) { i, item, m ->
+                    Poster(item, m, caption = true, source = from(item), onFocused = {}) { vm.returnTo = 6 to i; onOpen(item) } }
+            }
             // TV guide: what airs today on one row, later days on the next.
             Text(stringResource(R.string.set_b_group_epg), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(top = 6.dp))
             ResultRow(R.string.live_today, R.string.vod_search_no_programmes, g.today, 3, returnTo, back, firstResult.takeIf { firstSection == 3 }) { i, h, m ->
@@ -240,10 +248,10 @@ fun SearchScreen(
 @Composable
 private fun <T> ResultRow(
     @StringRes title: Int, @StringRes none: Int, s: Section<T>, section: Int, returnTo: Pair<Int, Int>?, back: FocusRequester, first: FocusRequester?,
-    tile: @Composable (Int, T, Modifier) -> Unit,
+    titleText: String = stringResource(title), tile: @Composable (Int, T, Modifier) -> Unit,
 ) {
     val count = if (s.total > s.items.size) stringResource(R.string.vod_search_count_of, s.items.size, s.total) else "${s.total}"
-    Text(stringResource(R.string.vod_search_heading, stringResource(title), count), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+    Text(stringResource(R.string.vod_search_heading, titleText, count), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
     if (s.items.isEmpty()) { Text(stringResource(none), fontSize = 13.sp, color = LocalTheme.current.colors.muted); return }
     val start = returnTo?.takeIf { it.first == section }?.second?.coerceIn(0, s.items.size - 1)
     val state = rememberLazyListState(initialFirstVisibleItemIndex = start ?: 0)

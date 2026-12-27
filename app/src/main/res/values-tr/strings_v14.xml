@@ -91,4 +91,9 @@
     <string name="home_row_catchup">İzlemeye devam et · Catch-up</string>
     <string name="set_a_playlist_colours">Liste renkleri</string>
     <string name="set_a_playlist_colours_expl">Listeleri ayırt etmek için her kanalın logosunda ve liste adının yanında renkli bir nokta</string>
+    <string name="vod_skip_recap">Özeti atla</string>
+    <string name="vod_none_in_playlists">Bunların hiçbiri listelerinde yok</string>
+    <string name="vod_search_with">%1$s ile</string>
+    <string name="addons_introdb">Jenerik ve özetleri atla</string>
+    <string name="addons_introdb_expl">Listelerdeki dizilerde, IntroDB\'nin ücretsiz topluluk listesinden. IntroDB hangi bölümü oynattığını öğrenir.</string>
 </resources>

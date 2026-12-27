@@ -92,6 +92,13 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
         c.search.past(p, strip, q, System.currentTimeMillis()).let { Section(it.take(50), it.size) }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /** Films and series with the actor or director searched for, by name (Discord, 23 Dec: search by people); null = nobody by that name, or no TMDB key. */
+    val people: StateFlow<Pair<String, List<org.imdtv.iptvtv.ui.vod.VodItem>>?> = searchFlow(query, c.search.version) { q ->
+        val s = c.settings.settings.first()
+        val who = if (s.tmdbOn) c.tmdb.person(s.tmdbKey, q) else null
+        who?.let { it.name to c.titleFinder.find(c.tmdb.personTitles(s.tmdbKey, it.id)) }?.takeIf { it.second.isNotEmpty() }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     val logoSource: StateFlow<List<LogoKind>> = c.settings.settings.map { it.logoOrder }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings().logoOrder)
 
@@ -111,6 +118,6 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** The result opened last (section 0–5, index), focused again on return from full screen or detail; null = a fresh visit. */
+    /** The result opened last (section 0–6, index), focused again on return from full screen or detail; null = a fresh visit. */
     var returnTo: Pair<Int, Int>? = null
 }

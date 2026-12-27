@@ -498,6 +498,8 @@ data class AppSettings(
     val playerDescription: Boolean = false,
     /** The list of changes shown once after an update. */
     val whatsNewOn: Boolean = true,
+    /** Skip Intro in playlists' series too, from IntroDB's community list (Discord, 24 Dec); it is told which episode, so off until switched on. */
+    val introDb: Boolean = false,
     /** Each playlist has its own colour, a dot on its channels' logos and beside its name (Discord, 24 Dec). */
     val playlistColours: Boolean = false,
     /** Home's Starting Soon and Tonight: "" = Favourites and recent channels, "fav" = Favourites, else one of your categories by name (Discord, 22 Dec). */

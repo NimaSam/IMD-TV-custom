@@ -91,4 +91,9 @@
     <string name="home_row_catchup">Continuar a ver · Catch-up</string>
     <string name="set_a_playlist_colours">Cores das listas</string>
     <string name="set_a_playlist_colours_expl">Um ponto colorido no logótipo de cada canal e junto ao nome da lista, para as distinguir</string>
+    <string name="vod_skip_recap">Saltar resumo</string>
+    <string name="vod_none_in_playlists">Nenhum está nas suas listas</string>
+    <string name="vod_search_with">Com %1$s</string>
+    <string name="addons_introdb">Saltar introduções e resumos</string>
+    <string name="addons_introdb_expl">Nas séries das listas, a partir da lista comunitária gratuita IntroDB. O IntroDB fica a saber que episódio reproduz.</string>
 </resources>

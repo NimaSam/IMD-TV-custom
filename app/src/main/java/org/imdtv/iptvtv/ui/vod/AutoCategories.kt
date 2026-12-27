@@ -25,8 +25,10 @@ fun genreIndex(titles: List<TitleRow>, cache: Map<String, TmdbTitleEntity>, seri
 }
 
 /** Trending: the library's ids for [trending] keys, in that order, each once; a library title with no year matches by name. */
-fun trendingIds(titles: List<TitleRow>, trending: List<String>, series: Boolean): List<Long> {
-    val byKey = HashMap<String, Long>()
-    for (r in titles) tmdbKey(series, r.name, r.year)?.let { byKey.putIfAbsent(it, r.id) }
-    return trending.mapNotNull { t -> byKey[t] ?: byKey[t.substringBeforeLast('|') + "|"] }.distinct()
-}
+fun trendingIds(titles: List<TitleRow>, trending: List<String>, series: Boolean): List<Long> =
+    titleIndex(titles, series).let { byKey -> trending.mapNotNull(byKey::idOf).distinct() }
+
+/** The library's titles by [tmdbKey], the first of each. */
+internal fun titleIndex(titles: List<TitleRow>, series: Boolean): Map<String, Long> =
+    HashMap<String, Long>().also { m -> for (r in titles) tmdbKey(series, r.name, r.year)?.let { m.putIfAbsent(it, r.id) } }
+internal fun Map<String, Long>.idOf(key: String): Long? = this[key] ?: this[key.substringBeforeLast('|') + "|"]

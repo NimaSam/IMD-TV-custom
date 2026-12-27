@@ -12,6 +12,7 @@ import org.imdtv.iptvtv.ui.theme.themeBackground
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -559,7 +560,7 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
     val context = androidx.compose.ui.platform.LocalContext.current
     fun episodeTitle(ep: Episode) = context.getString(R.string.vod_episode_title, item.name, ep.season, ep.number)
     val play = remember { FocusRequester() }
-    LaunchedEffect(item.id) { vm.loadDetail(item); vm.loadTmdb(item); vm.loadTmdbDetails(item); withFrameNanos { }; runCatching { play.requestFocus() } }
+    LaunchedEffect(item.id) { vm.loadDetail(item); vm.loadTmdb(item); vm.loadTmdbDetails(item); vm.loadSimilar(item); withFrameNanos { }; runCatching { play.requestFocus() } }
     val tmdb = vm.tmdb.collectAsState().value[item.detailKey]
     val more = vm.tmdbDetails.collectAsState().value[item.detailKey].takeIf { vm.settings.collectAsState().value.tmdbDetails }
     val recordingOn = vm.settings.collectAsState().value.recordingOn // downloads are kept with the recordings
@@ -576,9 +577,19 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
     vm.learnedHeights.collectAsState().value // recompose when a height is learned
     val resolution = (d?.height ?: vm.learnedHeight(item))?.let { org.imdtv.iptvtv.player.resolutionLabel(it) }
 
+    // An actor's titles, or ones like this: over the page, which is there again on Back.
+    val list = vm.lists.collectAsState().value[item.detailKey]
+    var listClosed by remember { mutableStateOf(false) }
+    LaunchedEffect(listClosed) { if (listClosed) { withFrameNanos { }; runCatching { play.requestFocus() }; listClosed = false } }
+    if (list != null) {
+        TitleListPage(list, onOpen = { i, m -> vm.lists.value += item.detailKey to list.copy(at = i); onOpen(m) }) { vm.lists.value -= item.detailKey; listClosed = true }
+        return
+    }
+    val similar = vm.similar.collectAsState().value[item.detailKey].orEmpty()
+
     Box(Modifier.fillMaxSize().themeBackground(LocalTheme.current.colors.vodBg)) {
         Backdrop(d?.backdrop ?: item.poster)
-        more?.cast?.takeIf { it.isNotEmpty() }?.let { CastRow(it, Modifier.align(Alignment.TopEnd).padding(top = 44.dp, end = 50.dp)) }
+        more?.cast?.takeIf { it.isNotEmpty() }?.let { CastRow(it, { a -> vm.openActor(item, a) }, Modifier.align(Alignment.TopEnd).padding(top = 44.dp, end = 50.dp)) }
         if (item.kind == Kind.MOVIE) {
             Column(Modifier.padding(start = 50.dp, top = 55.dp).width(430.dp)) {
                 Hero(item, d, Modifier, resolution = resolution, tmdb = tmdb, more = more)
@@ -597,13 +608,15 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
                 }
             }
             item.categoryId?.let { catId ->
-                val more by produceState(emptyList<VodItem>(), catId) { value = vm.inCategory(catId).filter { it.id != item.id } }
+                val category by produceState(emptyList<VodItem>(), catId) { value = vm.inCategory(catId).filter { it.id != item.id } }
+                val more = remember(similar, category) { (similar + category).distinctBy { it.id } } // TMDB's recommendations first
                 // Bottom-anchored inside the TV-safe area; padding leaves room for the focused poster's scale and outline.
                 Column(Modifier.align(Alignment.BottomStart).padding(start = 50.dp, bottom = 20.dp)) {
                     Text(stringResource(R.string.vod_more_like_this), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(bottom = 2.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(11.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 8.dp, end = 50.dp, top = 6.dp, bottom = 6.dp),
                         modifier = Modifier.offset(x = (-8).dp)) {
-                        items(more, key = { it.id }) { m -> Poster(m, onFocused = {}, onClick = { onOpen(m) }) }
+                        // By place: TMDB's arriving in front mustn't leave the row scrolled past them.
+                        items(more) { m -> Poster(m, onFocused = {}, onClick = { onOpen(m) }) }
                     }
                 }
             }
@@ -631,6 +644,7 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
                     }
                     Btn(stringResource(if (fav) R.string.vod_btn_favourited else R.string.vod_btn_favourite)) { vm.toggleFavourite(item) }
                     if (ne != null) Btn(stringResource(R.string.vod_btn_mark_episode_watched, ne.number)) { vm.setWatched(item, true, ne.remoteId) }
+                    if (similar.isNotEmpty()) stringResource(R.string.vod_more_like_this).let { t -> Btn(t) { vm.lists.value += item.detailKey to VodViewModel.TitleList(t, similar) } }
                 }
             }
             Column(Modifier.padding(start = 50.dp, top = 300.dp)) {
@@ -712,19 +726,41 @@ private fun airDate(iso: String): String? = runCatching {
 
 private class SourcePick(val title: String, val episode: String, val startMs: Long, val links: List<Pair<String, String>>)
 
-/** #280: the first few actors, to look at only (nothing to focus). */
+/** The playlists' titles with an actor, or like another title: a grid with its name above. */
 @Composable
-private fun CastRow(cast: List<org.imdtv.iptvtv.data.addons.TmdbActor>, modifier: Modifier) {
+private fun TitleListPage(list: VodViewModel.TitleList, onOpen: (Int, VodItem) -> Unit, onClose: () -> Unit) {
+    androidx.activity.compose.BackHandler(onBack = onClose)
+    val first = remember { FocusRequester() }
+    LaunchedEffect(list.items?.size) { withFrameNanos { }; runCatching { first.requestFocus() } }
+    Column(Modifier.fillMaxSize().themeBackground(LocalTheme.current.colors.vodBg).padding(start = 50.dp, top = 40.dp)) {
+        Text(list.name, fontSize = 26.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1)
+        val items = list.items
+        // Holds the focus while there's no poster to, so Back and the remote stay with this page.
+        if (items.isNullOrEmpty()) Text(stringResource(if (items == null) R.string.live_looking else R.string.vod_none_in_playlists), fontSize = 14.sp, color = LocalTheme.current.colors.muted,
+            modifier = Modifier.padding(top = 14.dp).focusRequester(first).focusable())
+        else {
+            val at = list.at.coerceIn(items.indices)
+            LazyVerticalGrid(GridCells.Fixed(7), state = androidx.compose.foundation.lazy.grid.rememberLazyGridState(at), verticalArrangement = Arrangement.spacedBy(14.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 8.dp, top = 14.dp, end = 42.dp, bottom = 20.dp), modifier = Modifier.fillMaxSize().offset(x = (-8).dp)) {
+                itemsIndexed(items) { i, m -> Poster(m, if (i == at) Modifier.focusRequester(first) else Modifier, caption = true, onFocused = {}) { onOpen(i, m) } }
+            }
+        }
+    }
+}
+
+/** #280: the first few actors; OK on one lists their titles in the playlists (Discord, 23 Dec). */
+@Composable
+private fun CastRow(cast: List<org.imdtv.iptvtv.data.addons.TmdbActor>, onActor: (org.imdtv.iptvtv.data.addons.TmdbActor) -> Unit, modifier: Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         cast.forEach { a ->
-            Column(Modifier.width(74.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(58.dp).clip(androidx.compose.foundation.shape.CircleShape).background(LocalTheme.current.colors.vodCard), contentAlignment = Alignment.Center) {
+            FocusBox(onClick = { onActor(a) }) { f -> Column(Modifier.width(74.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(58.dp).border(2.dp, if (f) Color.White else Color.Transparent, androidx.compose.foundation.shape.CircleShape).padding(if (f) 3.dp else 0.dp).clip(androidx.compose.foundation.shape.CircleShape).background(LocalTheme.current.colors.vodCard), contentAlignment = Alignment.Center) {
                     Text(a.name.take(1), fontSize = 20.sp, color = Color.White)
                     a.photo?.let { AsyncImage(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                 }
                 Text(a.name, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
                 a.role?.let { Text(it, fontSize = 9.sp, color = Color.White.copy(alpha = .75f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            }
+            } }
         }
     }
 }

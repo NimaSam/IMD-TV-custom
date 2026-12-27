@@ -91,4 +91,9 @@
     <string name="home_row_catchup">Weiterschauen · Catch-up</string>
     <string name="set_a_playlist_colours">Playlist-Farben</string>
     <string name="set_a_playlist_colours_expl">Ein farbiger Punkt am Senderlogo und beim Playlist-Namen, um Playlists zu unterscheiden</string>
+    <string name="vod_skip_recap">Rückblick überspringen</string>
+    <string name="vod_none_in_playlists">Nichts davon ist in deinen Playlists</string>
+    <string name="vod_search_with">Mit %1$s</string>
+    <string name="addons_introdb">Intros und Rückblicke überspringen</string>
+    <string name="addons_introdb_expl">Bei Serien aus Playlists, aus der freien Community-Liste IntroDB. IntroDB erfährt, welche Folge du abspielst.</string>
 </resources>

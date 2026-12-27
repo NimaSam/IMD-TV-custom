@@ -91,4 +91,9 @@
     <string name="home_row_catchup">続きを見る · 見逃し視聴</string>
     <string name="set_a_playlist_colours">プレイリストの色</string>
     <string name="set_a_playlist_colours_expl">チャンネルのロゴとプレイリスト名に色の点を付けて、見分けやすくします</string>
+    <string name="vod_skip_recap">前回のあらすじをスキップ</string>
+    <string name="vod_none_in_playlists">あなたのプレイリストにはありません</string>
+    <string name="vod_search_with">%1$s の出演作</string>
+    <string name="addons_introdb">イントロとあらすじをスキップ</string>
+    <string name="addons_introdb_expl">プレイリストのシリーズで、無料のコミュニティリスト IntroDB を使います。再生する回が IntroDB に送られます。</string>
 </resources>

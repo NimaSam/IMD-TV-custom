@@ -91,4 +91,9 @@
     <string name="home_row_catchup">Continue Watching · Catch-Up</string>
     <string name="set_a_playlist_colours">Playlist Colours</string>
     <string name="set_a_playlist_colours_expl">A coloured dot on each channel’s logo and by the playlist’s name, to tell playlists apart</string>
+    <string name="vod_skip_recap">Skip Recap</string>
+    <string name="vod_none_in_playlists">None of these are in your playlists</string>
+    <string name="vod_search_with">With %1$s</string>
+    <string name="addons_introdb">Skip Intros and Recaps</string>
+    <string name="addons_introdb_expl">In playlists’ series, from IntroDB’s free community list. IntroDB is told which episode you play.</string>
 </resources>

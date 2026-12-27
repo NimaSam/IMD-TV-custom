@@ -91,4 +91,9 @@
     <string name="home_row_catchup">Συνέχεια παρακολούθησης · Catch-up</string>
     <string name="set_a_playlist_colours">Χρώματα λιστών</string>
     <string name="set_a_playlist_colours_expl">Μια χρωματιστή κουκκίδα στο λογότυπο κάθε καναλιού και δίπλα στο όνομα της λίστας, για να τις ξεχωρίζεις</string>
+    <string name="vod_skip_recap">Παράλειψη ανακεφαλαίωσης</string>
+    <string name="vod_none_in_playlists">Κανένα από αυτά δεν υπάρχει στις λίστες σου</string>
+    <string name="vod_search_with">Με %1$s</string>
+    <string name="addons_introdb">Παράλειψη εισαγωγών και ανακεφαλαιώσεων</string>
+    <string name="addons_introdb_expl">Σε σειρές από λίστες, από τη δωρεάν λίστα κοινότητας IntroDB. Το IntroDB μαθαίνει ποιο επεισόδιο παίζεις.</string>
 </resources>

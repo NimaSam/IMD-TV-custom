@@ -123,4 +123,27 @@ class TmdbTest {
         assertEquals("https://image.tmdb.org/t/p/w500/de.png", d.logo)
         assertEquals(listOf(TmdbActor("Al Pacino", "Vincent", "https://image.tmdb.org/t/p/w185/p.jpg"), TmdbActor("Extra", null, null)), d.cast)
     }
+
+    @Test fun peopleAreFoundByNameNotByATitle() = runTest {
+        val body = """{"results":[{"id":1,"name":"Tom Hanks","popularity":50.0},{"id":2,"name":"Tom Hanks Jr","popularity":1.0},{"id":3,"name":"Alien Ant","popularity":2.0}]}"""
+        listOf("tom hanks" to 1L, "Tom Han" to 1L, "alien" to null).forEach { (q, id) ->
+            server.enqueue(MockResponse().setBody(body)); assertEquals(q, id, client.person("k", q)?.id)
+        }
+        assertNull(client.person("k", "tom")) // too short to ask
+    }
+
+    @Test fun aPersonsTitlesActedOrDirectedNotTalkShows() = runTest {
+        server.enqueue(MockResponse().setBody("""{"cast":[{"media_type":"movie","title":"Big","release_date":"1988-06-03","popularity":5},{"media_type":"tv","name":"Late Show","first_air_date":"2015-01-01","popularity":99,"genre_ids":[10767]}],
+            "crew":[{"media_type":"movie","title":"Larry Crowne","release_date":"2011-06-30","popularity":9,"job":"Director"},{"media_type":"movie","title":"Produced","release_date":"2001-01-01","popularity":70,"job":"Producer"}]}"""))
+        assertEquals(listOf("MOVIE|larry crowne|2011", "MOVIE|big|1988"), client.personTitles("k", 31).map { it.key })
+    }
+
+    @Test fun introAndRecapFromIntroDb() = runTest {
+        val db = IntroDb(OkHttpClient(), server.url("/"))
+        server.enqueue(MockResponse().setBody("""{"intro":{"start_ms":60000,"end_ms":90000,"confidence":0.9},"recap":{"start_ms":null,"end_ms":45000},"outro":null}"""))
+        assertEquals(listOf(SkipPart(0, 45_000, true), SkipPart(60_000, 90_000)), db.parts("tt0903747", 1, 2))
+        assertEquals("/segments?imdb_id=tt0903747&season=1&episode=2", server.takeRequest().path)
+        server.enqueue(MockResponse().setBody("""{"intro":null,"recap":null,"outro":null}"""))
+        assertTrue(db.parts("tt1", 1, 1).isEmpty())
+    }
 }

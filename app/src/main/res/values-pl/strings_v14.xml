@@ -91,4 +91,9 @@
     <string name="home_row_catchup">Kontynuuj oglądanie · Catch-up</string>
     <string name="set_a_playlist_colours">Kolory playlist</string>
     <string name="set_a_playlist_colours_expl">Kolorowa kropka na logo kanału i przy nazwie playlisty, aby je odróżnić</string>
+    <string name="vod_skip_recap">Pomiń przypomnienie</string>
+    <string name="vod_none_in_playlists">Żadnego z nich nie ma w twoich playlistach</string>
+    <string name="vod_search_with">Z udziałem: %1$s</string>
+    <string name="addons_introdb">Pomijaj czołówki i przypomnienia</string>
+    <string name="addons_introdb_expl">W serialach z playlist, z darmowej listy społeczności IntroDB. IntroDB dowie się, który odcinek odtwarzasz.</string>
 </resources>

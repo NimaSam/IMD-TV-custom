@@ -501,7 +501,7 @@ class MainActivity : ComponentActivity() {
                         val detailsNow = vod.details.collectAsState().value
                         PlayerScreen(app.player, p.title, live.takeIf { p.live }, onGuide = { app.back() }, matchFrameRate = settings.matchFrameRate, showClock = settings.playerClock == org.imdtv.iptvtv.data.settings.PlayerClock.ALL ||
                             settings.playerClock == org.imdtv.iptvtv.data.settings.PlayerClock.LIVE && p.live, aspect = settings.videoAspect,
-                            intro = intro?.takeIf { !p.live && it.first == playingUrl }?.second,
+                            skips = intro?.takeIf { !p.live && it.first == playingUrl }?.second.orEmpty(),
                             next = playingUrl?.takeIf { !p.live }?.let { url ->
                                 val auto = autoNext
                                 if (after == null) null else org.imdtv.iptvtv.ui.NextUp(url, auto, onStay = { vod.stayOn(url) }, onPlay = {

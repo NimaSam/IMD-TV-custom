@@ -52,6 +52,8 @@ class AppContainer(context: Context) {
     val onlineSubtitles by lazy { org.imdtv.iptvtv.data.source.OnlineSubtitles(http, appContext.cacheDir) }
     val tmdbClient by lazy { org.imdtv.iptvtv.data.addons.TmdbClient(http) }
     val tmdb by lazy { org.imdtv.iptvtv.data.addons.TmdbRatings(tmdbClient, db.tmdbDao(), titles = db.tmdbTitleDao()) }
+    val introDb by lazy { org.imdtv.iptvtv.data.addons.IntroDb(http) }
+    val titleFinder by lazy { org.imdtv.iptvtv.ui.vod.TitleFinder(this) }
     val autoLibrary by lazy {
         org.imdtv.iptvtv.data.addons.AutoLibrary(tmdbClient, db.tmdbTitleDao(),
             rows = { k, ids -> if (k == org.imdtv.iptvtv.data.model.Kind.MOVIE) db.movieDao().titles(ids) else db.seriesDao().titles(ids) },

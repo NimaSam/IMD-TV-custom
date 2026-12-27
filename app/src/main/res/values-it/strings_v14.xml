@@ -91,4 +91,9 @@
     <string name="home_row_catchup">Continua a guardare · Catch-up</string>
     <string name="set_a_playlist_colours">Colori delle playlist</string>
     <string name="set_a_playlist_colours_expl">Un punto colorato sul logo di ogni canale e accanto al nome della playlist, per distinguerle</string>
+    <string name="vod_skip_recap">Salta il riepilogo</string>
+    <string name="vod_none_in_playlists">Nessuno di questi è nelle tue playlist</string>
+    <string name="vod_search_with">Con %1$s</string>
+    <string name="addons_introdb">Salta sigle e riepiloghi</string>
+    <string name="addons_introdb_expl">Nelle serie delle playlist, dalla lista gratuita della comunità IntroDB. IntroDB saprà quale episodio guardi.</string>
 </resources>

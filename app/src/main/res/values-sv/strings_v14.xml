@@ -91,4 +91,9 @@
     <string name="home_row_catchup">Fortsätt titta · Catch-up</string>
     <string name="set_a_playlist_colours">Spellisternas färger</string>
     <string name="set_a_playlist_colours_expl">En färgad prick på varje kanals logotyp och vid spellistans namn, för att skilja dem åt</string>
+    <string name="vod_skip_recap">Hoppa över tillbakablick</string>
+    <string name="vod_none_in_playlists">Inget av dessa finns i dina spellistor</string>
+    <string name="vod_search_with">Med %1$s</string>
+    <string name="addons_introdb">Hoppa över intron och tillbakablickar</string>
+    <string name="addons_introdb_expl">I spellistornas serier, från IntroDB:s fria communitylista. IntroDB får veta vilket avsnitt du spelar.</string>
 </resources>
