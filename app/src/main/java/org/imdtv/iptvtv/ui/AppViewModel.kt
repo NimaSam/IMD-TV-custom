@@ -73,6 +73,9 @@ fun rootBack(top: Screen, menuFocused: Boolean, hintShowing: Boolean, confirmExi
     else -> RootBack.EXIT
 }
 
+/** Double Back to Exit: [now] comes quickly enough after [last], as a double click does; a menu closed with one Back and a page with the next must not count. */
+fun isDoubleBack(last: Long, now: Long) = last > 0 && now - last <= 400
+
 /** The screens at launch; the Player's title is filled in once the channel has loaded. */
 fun startStack(hasProvider: Boolean, s: AppSettings, lastChannelExists: Boolean): List<Screen> = when {
     !hasProvider -> listOf(Screen.Setup())

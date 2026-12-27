@@ -75,4 +75,17 @@
     <string name="set_b_vod_audio_own">Domyślny pliku</string>
     <string name="multi_add_hide">Ukryj kafelek dodawania</string>
     <string name="multi_add_show">Pokaż kafelek dodawania</string>
+    <string name="set_b_update_check">Sprawdzaj aktualizacje</string>
+    <string name="set_b_update_check_expl">Szuka nowej wersji przy otwarciu aplikacji. Wył.: tylko w Informacje › Wersja.</string>
+    <string name="set_b_double_back">Podwójne Wstecz zamyka aplikację</string>
+    <string name="set_b_double_back_expl">Dwa szybkie naciśnięcia Wstecz zamykają aplikację z każdego ekranu</string>
+    <string name="set_b_ask_start">Pytaj o oglądanie od początku</string>
+    <string name="set_b_ask_start_expl">Po otwarciu na pełnym ekranie kanału z catch-up pyta: na żywo czy program od początku</string>
+    <string name="ask_start_live">Oglądaj na żywo</string>
+    <string name="set_a_font">Czcionka</string>
+    <string name="set_a_font_expl">Krój liter w całej aplikacji</string>
+    <string name="set_a_font_theme">Z motywu</string>
+    <string name="set_a_home_channels">Kanały</string>
+    <string name="set_a_home_channels_expl">Gdzie te dwa rzędy szukają programów</string>
+    <string name="set_a_home_channels_both">Ulubione i ostatnie kanały</string>
 </resources>

@@ -75,4 +75,17 @@
     <string name="set_b_vod_audio_own">The File’s Own</string>
     <string name="multi_add_hide">Hide the Add Tile</string>
     <string name="multi_add_show">Show the Add Tile</string>
+    <string name="set_b_update_check">Check for Updates</string>
+    <string name="set_b_update_check_expl">Looks for a new version when the app opens. Off: only About › Version looks.</string>
+    <string name="set_b_double_back">Double Back to Exit</string>
+    <string name="set_b_double_back_expl">Two quick presses of Back close the app from any screen</string>
+    <string name="set_b_ask_start">Ask to Watch from the Start</string>
+    <string name="set_b_ask_start_expl">Opening a catch-up channel in full screen asks: live, or the programme from its start</string>
+    <string name="ask_start_live">Watch Live</string>
+    <string name="set_a_font">Font</string>
+    <string name="set_a_font_expl">The lettering used across the app</string>
+    <string name="set_a_font_theme">The Theme’s Own</string>
+    <string name="set_a_home_channels">Channels</string>
+    <string name="set_a_home_channels_expl">Where these two rows look for programmes</string>
+    <string name="set_a_home_channels_both">Favourites and Recent Channels</string>
 </resources>

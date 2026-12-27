@@ -75,4 +75,17 @@
     <string name="set_b_vod_audio_own">Wie in der Datei</string>
     <string name="multi_add_hide">Kachel „Hinzufügen“ ausblenden</string>
     <string name="multi_add_show">Kachel „Hinzufügen“ anzeigen</string>
+    <string name="set_b_update_check">Nach Updates suchen</string>
+    <string name="set_b_update_check_expl">Sucht beim Öffnen der App nach einer neuen Version. Aus: nur unter Info › Version.</string>
+    <string name="set_b_double_back">Zweimal Zurück zum Beenden</string>
+    <string name="set_b_double_back_expl">Zweimal schnell Zurück schließt die App von jedem Bildschirm aus</string>
+    <string name="set_b_ask_start">Fragen: von Anfang an ansehen</string>
+    <string name="set_b_ask_start_expl">Beim Öffnen eines Senders mit Catch-up im Vollbild wird gefragt: live oder die Sendung von Anfang an</string>
+    <string name="ask_start_live">Live ansehen</string>
+    <string name="set_a_font">Schriftart</string>
+    <string name="set_a_font_expl">Die Schrift in der ganzen App</string>
+    <string name="set_a_font_theme">Die des Designs</string>
+    <string name="set_a_home_channels">Sender</string>
+    <string name="set_a_home_channels_expl">Wo diese beiden Reihen nach Sendungen suchen</string>
+    <string name="set_a_home_channels_both">Favoriten und zuletzt gesehene Sender</string>
 </resources>

@@ -75,4 +75,17 @@
     <string name="set_b_vod_audio_own">Dosyanın kendi dili</string>
     <string name="multi_add_hide">Ekleme kutusunu gizle</string>
     <string name="multi_add_show">Ekleme kutusunu göster</string>
+    <string name="set_b_update_check">Güncellemeleri denetle</string>
+    <string name="set_b_update_check_expl">Uygulama açılınca yeni sürüm arar. Kapalı: yalnızca Hakkında › Sürüm arar.</string>
+    <string name="set_b_double_back">Çıkmak için iki kez Geri</string>
+    <string name="set_b_double_back_expl">Geri tuşuna iki kez hızlıca basmak uygulamayı her ekrandan kapatır</string>
+    <string name="set_b_ask_start">Baştan izlemeyi sor</string>
+    <string name="set_b_ask_start_expl">Catch-up destekli bir kanal tam ekran açılınca sorar: canlı mı, programın başından mı</string>
+    <string name="ask_start_live">Canlı izle</string>
+    <string name="set_a_font">Yazı tipi</string>
+    <string name="set_a_font_expl">Uygulamanın tamamındaki yazı</string>
+    <string name="set_a_font_theme">Temanınki</string>
+    <string name="set_a_home_channels">Kanallar</string>
+    <string name="set_a_home_channels_expl">Bu iki satırın program aradığı yer</string>
+    <string name="set_a_home_channels_both">Favoriler ve son kanallar</string>
 </resources>

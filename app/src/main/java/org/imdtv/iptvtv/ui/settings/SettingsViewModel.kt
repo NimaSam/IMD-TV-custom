@@ -93,6 +93,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     private fun str(@androidx.annotation.StringRes id: Int, vararg a: Any): String = getApplication<Application>().getString(id, *a)
     fun notice(text: String) { c.recordings.prompt.value = org.imdtv.iptvtv.recording.Prompt.Notice(text) }
 
+    /** Your live categories' names, of every playlist (Settings › Home). */
+    val liveGroups: StateFlow<List<String>> = c.db.customGroupDao().observeAllGroups().map { l -> l.map { it.name }.distinct() }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val guideUpdating: StateFlow<Boolean> = EpgRefreshWorker.updating(app).stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** #162: the running guide update's stage, for "Update now" and the guide's status line. */

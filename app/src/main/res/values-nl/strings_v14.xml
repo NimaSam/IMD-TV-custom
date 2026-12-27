@@ -75,4 +75,17 @@
     <string name="set_b_vod_audio_own">Die van het bestand</string>
     <string name="multi_add_hide">Tegel Toevoegen verbergen</string>
     <string name="multi_add_show">Tegel Toevoegen tonen</string>
+    <string name="set_b_update_check">Zoeken naar updates</string>
+    <string name="set_b_update_check_expl">Zoekt naar een nieuwe versie als de app opent. Uit: alleen via Over › Versie.</string>
+    <string name="set_b_double_back">Dubbel Terug om af te sluiten</string>
+    <string name="set_b_double_back_expl">Twee keer snel op Terug sluit de app vanaf elk scherm</string>
+    <string name="set_b_ask_start">Vragen om vanaf het begin te kijken</string>
+    <string name="set_b_ask_start_expl">Bij het schermvullend openen van een catch-upzender wordt gevraagd: live, of het programma vanaf het begin</string>
+    <string name="ask_start_live">Live kijken</string>
+    <string name="set_a_font">Lettertype</string>
+    <string name="set_a_font_expl">De letters in de hele app</string>
+    <string name="set_a_font_theme">Die van het thema</string>
+    <string name="set_a_home_channels">Zenders</string>
+    <string name="set_a_home_channels_expl">Waar deze twee rijen programma\'s zoeken</string>
+    <string name="set_a_home_channels_both">Favorieten en recente zenders</string>
 </resources>

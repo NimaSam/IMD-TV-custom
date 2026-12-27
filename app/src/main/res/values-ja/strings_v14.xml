@@ -75,4 +75,17 @@
     <string name="set_b_vod_audio_own">ファイルの既定</string>
     <string name="multi_add_hide">追加タイルを隠す</string>
     <string name="multi_add_show">追加タイルを表示</string>
+    <string name="set_b_update_check">アップデートを確認</string>
+    <string name="set_b_update_check_expl">アプリを開いたときに新しいバージョンを探します。オフ：「情報 › バージョン」からのみ確認します。</string>
+    <string name="set_b_double_back">戻るを2回で終了</string>
+    <string name="set_b_double_back_expl">どの画面でも、戻るを素早く2回押すとアプリを閉じます</string>
+    <string name="set_b_ask_start">最初から見るか確認する</string>
+    <string name="set_b_ask_start_expl">見逃し視聴対応チャンネルを全画面で開くと、ライブか番組の最初からかを確認します</string>
+    <string name="ask_start_live">ライブで見る</string>
+    <string name="set_a_font">フォント</string>
+    <string name="set_a_font_expl">アプリ全体で使う文字</string>
+    <string name="set_a_font_theme">テーマのフォント</string>
+    <string name="set_a_home_channels">チャンネル</string>
+    <string name="set_a_home_channels_expl">この2つの列が番組を探す場所</string>
+    <string name="set_a_home_channels_both">お気に入りと最近のチャンネル</string>
 </resources>

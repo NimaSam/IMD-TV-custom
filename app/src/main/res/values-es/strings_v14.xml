@@ -75,4 +75,17 @@
     <string name="set_b_vod_audio_own">El del archivo</string>
     <string name="multi_add_hide">Ocultar el recuadro de añadir</string>
     <string name="multi_add_show">Mostrar el recuadro de añadir</string>
+    <string name="set_b_update_check">Buscar actualizaciones</string>
+    <string name="set_b_update_check_expl">Busca una versión nueva al abrir la app. Desactivado: solo desde Acerca de › Versión.</string>
+    <string name="set_b_double_back">Doble Atrás para salir</string>
+    <string name="set_b_double_back_expl">Dos pulsaciones rápidas de Atrás cierran la app desde cualquier pantalla</string>
+    <string name="set_b_ask_start">Preguntar si ver desde el principio</string>
+    <string name="set_b_ask_start_expl">Al abrir a pantalla completa un canal con catch-up, pregunta: en directo o el programa desde el principio</string>
+    <string name="ask_start_live">Ver en directo</string>
+    <string name="set_a_font">Tipo de letra</string>
+    <string name="set_a_font_expl">La letra usada en toda la app</string>
+    <string name="set_a_font_theme">La del tema</string>
+    <string name="set_a_home_channels">Canales</string>
+    <string name="set_a_home_channels_expl">Dónde buscan programas estas dos filas</string>
+    <string name="set_a_home_channels_both">Favoritos y canales recientes</string>
 </resources>

@@ -75,4 +75,17 @@
     <string name="set_b_vod_audio_own">Του αρχείου</string>
     <string name="multi_add_hide">Απόκρυψη πλακιδίου προσθήκης</string>
     <string name="multi_add_show">Εμφάνιση πλακιδίου προσθήκης</string>
+    <string name="set_b_update_check">Έλεγχος για ενημερώσεις</string>
+    <string name="set_b_update_check_expl">Ψάχνει για νέα έκδοση όταν ανοίγει η εφαρμογή. Ανενεργό: μόνο από το Σχετικά › Έκδοση.</string>
+    <string name="set_b_double_back">Διπλό Πίσω για έξοδο</string>
+    <string name="set_b_double_back_expl">Δύο γρήγορα πατήματα του Πίσω κλείνουν την εφαρμογή από οποιαδήποτε οθόνη</string>
+    <string name="set_b_ask_start">Ερώτηση για προβολή από την αρχή</string>
+    <string name="set_b_ask_start_expl">Όταν ανοίγει κανάλι με catch-up σε πλήρη οθόνη, ρωτά: ζωντανά ή το πρόγραμμα από την αρχή</string>
+    <string name="ask_start_live">Ζωντανή προβολή</string>
+    <string name="set_a_font">Γραμματοσειρά</string>
+    <string name="set_a_font_expl">Η γραφή σε όλη την εφαρμογή</string>
+    <string name="set_a_font_theme">Του θέματος</string>
+    <string name="set_a_home_channels">Κανάλια</string>
+    <string name="set_a_home_channels_expl">Πού ψάχνουν προγράμματα αυτές οι δύο σειρές</string>
+    <string name="set_a_home_channels_both">Αγαπημένα και πρόσφατα κανάλια</string>
 </resources>

@@ -75,4 +75,17 @@
     <string name="set_b_vod_audio_own">Cea a fișierului</string>
     <string name="multi_add_hide">Ascunde caseta de adăugare</string>
     <string name="multi_add_show">Arată caseta de adăugare</string>
+    <string name="set_b_update_check">Caută actualizări</string>
+    <string name="set_b_update_check_expl">Caută o versiune nouă la deschiderea aplicației. Oprit: doar din Despre › Versiune.</string>
+    <string name="set_b_double_back">Înapoi de două ori pentru ieșire</string>
+    <string name="set_b_double_back_expl">Două apăsări rapide pe Înapoi închid aplicația din orice ecran</string>
+    <string name="set_b_ask_start">Întreabă dacă vrei de la început</string>
+    <string name="set_b_ask_start_expl">La deschiderea pe tot ecranul a unui canal cu catch-up întreabă: live sau programul de la început</string>
+    <string name="ask_start_live">Vezi live</string>
+    <string name="set_a_font">Font</string>
+    <string name="set_a_font_expl">Literele folosite în toată aplicația</string>
+    <string name="set_a_font_theme">Cel al temei</string>
+    <string name="set_a_home_channels">Canale</string>
+    <string name="set_a_home_channels_expl">Unde caută programe aceste două rânduri</string>
+    <string name="set_a_home_channels_both">Favorite și canale recente</string>
 </resources>

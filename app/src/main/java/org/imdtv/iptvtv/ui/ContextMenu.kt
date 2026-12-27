@@ -148,7 +148,7 @@ private fun SidePanel(onDismiss: () -> Unit, side: (@Composable () -> Unit)?, ok
             // Touch: a tap beside the panel closes it (not focusable, so the D-pad can't land here).
             androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxHeight()
                 .pointerInput(Unit) { detectTapGestures { onDismiss() } }, contentAlignment = Alignment.CenterEnd) {
-                if (side != null) androidx.compose.foundation.layout.Box(Modifier.padding(end = 24.dp)) { side() }
+                if (side != null) androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 24.dp)) { side() }
             }
             Column(Modifier.layout { m, c -> val pl = m.measure(c); layout(pl.width, pl.height) { pl.place((pl.width * slide.value).toInt(), 0) } }
                 .onPreviewKeyEvent(okGuard).width(460.dp).fillMaxHeight().background(LocalTheme.current.menuColor().copy(alpha = .97f))

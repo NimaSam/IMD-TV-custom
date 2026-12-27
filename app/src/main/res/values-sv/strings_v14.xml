@@ -75,4 +75,17 @@
     <string name="set_b_vod_audio_own">Filens eget</string>
     <string name="multi_add_hide">Dölj rutan Lägg till</string>
     <string name="multi_add_show">Visa rutan Lägg till</string>
+    <string name="set_b_update_check">Sök efter uppdateringar</string>
+    <string name="set_b_update_check_expl">Söker efter en ny version när appen öppnas. Av: bara via Om › Version.</string>
+    <string name="set_b_double_back">Dubbeltryck Bakåt för att avsluta</string>
+    <string name="set_b_double_back_expl">Två snabba tryck på Bakåt stänger appen från vilken skärm som helst</string>
+    <string name="set_b_ask_start">Fråga om att titta från början</string>
+    <string name="set_b_ask_start_expl">När en kanal med catch-up öppnas i helskärm frågar appen: live, eller programmet från början</string>
+    <string name="ask_start_live">Titta live</string>
+    <string name="set_a_font">Typsnitt</string>
+    <string name="set_a_font_expl">Bokstäverna i hela appen</string>
+    <string name="set_a_font_theme">Temats eget</string>
+    <string name="set_a_home_channels">Kanaler</string>
+    <string name="set_a_home_channels_expl">Var de här två raderna letar efter program</string>
+    <string name="set_a_home_channels_both">Favoriter och senaste kanaler</string>
 </resources>

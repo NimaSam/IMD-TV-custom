@@ -306,6 +306,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                             s.okFullScreen) { on -> vm.update { it.copy(okFullScreen = on) } }
                         SwitchRow(stringResource(R.string.set_b_catch_up), stringResource(R.string.set_b_catch_up_expl), s.catchUpOn) { on -> vm.update { it.copy(catchUpOn = on) } }
                         if (s.catchUpOn) SwitchRow(stringResource(R.string.set_b_left_hold_catch_up), stringResource(R.string.set_b_left_hold_catch_up_expl), s.leftHoldCatchUp) { on -> vm.update { it.copy(leftHoldCatchUp = on) } }
+                        if (s.catchUpOn) SwitchRow(stringResource(R.string.set_b_ask_start), stringResource(R.string.set_b_ask_start_expl), s.askFromStart) { on -> vm.update { it.copy(askFromStart = on) } }
                         SwitchRow(stringResource(R.string.set_b_catch_up_category), stringResource(R.string.set_b_catch_up_category_expl), s.showCatchUpCategory) { on -> vm.update { it.copy(showCatchUpCategory = on) } }
                         SwitchRow(stringResource(R.string.set_b_live_badge), stringResource(R.string.set_b_live_badge_expl), s.showLiveBadge) { on -> vm.update { it.copy(showLiveBadge = on) } }
                         SwitchRow(stringResource(R.string.set_b_last_channel), stringResource(R.string.set_b_last_channel_expl), s.lastChannelOnStart) { on ->
@@ -401,6 +402,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         SwitchRow(stringResource(R.string.set_b_confirm_exit), stringResource(R.string.set_b_confirm_exit_expl), s.confirmExit) { on ->
                             vm.update { it.copy(confirmExit = on) }
                         }
+                        SwitchRow(stringResource(R.string.set_b_double_back), stringResource(R.string.set_b_double_back_expl), s.doubleBackExit) { on -> vm.update { it.copy(doubleBackExit = on) } }
                     }
                     SettingsGroup.PARENTAL -> {
                         // Once on, the page itself takes the PIN (or backup word): it can turn the controls off.
@@ -420,6 +422,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         SettingsHeading(R.string.set_h_general)
                         LanguageChoiceRow()
                         SwitchRow(stringResource(R.string.set_b_whats_new_on), stringResource(R.string.set_b_whats_new_on_expl), s.whatsNewOn) { on -> vm.update { it.copy(whatsNewOn = on) } }
+                        SwitchRow(stringResource(R.string.set_b_update_check), stringResource(R.string.set_b_update_check_expl), s.updateCheck) { on -> vm.update { it.copy(updateCheck = on) } }
                         var confirmHistory by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
                         val historyCleared = stringResource(R.string.set_b_clear_history)
                         val cleared = stringResource(R.string.set_b_history_cleared)

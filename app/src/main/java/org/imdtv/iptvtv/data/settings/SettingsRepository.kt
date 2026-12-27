@@ -129,6 +129,11 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val playerTags = booleanPreferencesKey("player_tags")
     private val playerDescription = booleanPreferencesKey("player_description")
     private val whatsNewOn = booleanPreferencesKey("whats_new_on")
+    private val homeChannels = stringPreferencesKey("home_channels")
+    private val appFont = stringPreferencesKey("app_font")
+    private val askFromStart = booleanPreferencesKey("ask_from_start")
+    private val doubleBackExit = booleanPreferencesKey("double_back_exit")
+    private val updateCheck = booleanPreferencesKey("update_check")
     private val numberPerCategory = booleanPreferencesKey("number_per_category")
     private val continueFirst = booleanPreferencesKey("continue_first")
     private val continueWide = booleanPreferencesKey("continue_wide")
@@ -313,6 +318,11 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             playerTags = this[playerTags] ?: d.playerTags,
             playerDescription = this[playerDescription] ?: d.playerDescription,
             whatsNewOn = this[whatsNewOn] ?: d.whatsNewOn,
+            homeChannels = this[homeChannels] ?: d.homeChannels,
+            appFont = this[appFont] ?: d.appFont,
+            askFromStart = this[askFromStart] ?: d.askFromStart,
+            doubleBackExit = this[doubleBackExit] ?: d.doubleBackExit,
+            updateCheck = this[updateCheck] ?: d.updateCheck,
             numberPerCategory = this[numberPerCategory] ?: d.numberPerCategory,
             continueFirst = this[continueFirst] ?: d.continueFirst,
             continueWide = this[continueWide] ?: d.continueWide,
@@ -476,6 +486,11 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[playerTags] = s.playerTags
         this[playerDescription] = s.playerDescription
         this[whatsNewOn] = s.whatsNewOn
+        this[homeChannels] = s.homeChannels
+        this[appFont] = s.appFont
+        this[askFromStart] = s.askFromStart
+        this[doubleBackExit] = s.doubleBackExit
+        this[updateCheck] = s.updateCheck
         this[numberPerCategory] = s.numberPerCategory
         this[continueFirst] = s.continueFirst
         this[continueWide] = s.continueWide

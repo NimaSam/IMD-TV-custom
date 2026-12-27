@@ -168,7 +168,7 @@ fun themeOf(id: ThemeId, colour: ThemeColour = ThemeColour.DEFAULT, dark: Boolea
 val LocalTheme = staticCompositionLocalOf { themeOf(ThemeId.CELESTIAL_GLASS) }
 
 /** Celestial Glass, Liquid Glass and TV Friend use Inter (the website's font), Teletext the Bedstead teletext font; the others keep the TV's default font. */
-fun themeFont(id: ThemeId): androidx.compose.ui.text.font.FontFamily? = when (id) {
+fun themeFont(id: ThemeId, chosen: String = ""): androidx.compose.ui.text.font.FontFamily? = if (chosen == "DOSIS" && id != ThemeId.TELETEXT) Dosis else when (id) {
     ThemeId.CELESTIAL_GLASS, ThemeId.CELESTIAL_STREAM, ThemeId.LIQUID_GLASS, ThemeId.TV_FRIEND, ThemeId.CELESTIAL_Q -> Inter
     ThemeId.TELETEXT -> Bedstead
     else -> null
@@ -177,9 +177,13 @@ fun themeFont(id: ThemeId): androidx.compose.ui.text.font.FontFamily? = when (id
 /** Bedstead (public domain), a copy of the SAA5050 teletext character set. */
 val Bedstead = androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Font(org.imdtv.iptvtv.R.font.bedstead))
 
-/** Inter, one variable font file at the weights the app uses. */
+/** One variable font [file] at the weights the app uses. */
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
-val Inter = androidx.compose.ui.text.font.FontFamily(listOf(400, 500, 600, 700, 800).map { w ->
-    androidx.compose.ui.text.font.Font(org.imdtv.iptvtv.R.font.inter, androidx.compose.ui.text.font.FontWeight(w),
+private fun variable(file: Int) = androidx.compose.ui.text.font.FontFamily(listOf(400, 500, 600, 700, 800).map { w ->
+    androidx.compose.ui.text.font.Font(file, androidx.compose.ui.text.font.FontWeight(w),
         variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(androidx.compose.ui.text.font.FontVariation.weight(w)))
 })
+
+val Inter = variable(org.imdtv.iptvtv.R.font.inter)
+/** Close to the lettering of a well-known satellite box (SIL Open Font License, see NOTICE). */
+val Dosis = variable(org.imdtv.iptvtv.R.font.dosis)

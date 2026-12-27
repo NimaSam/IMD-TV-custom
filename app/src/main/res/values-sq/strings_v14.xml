@@ -75,4 +75,17 @@
     <string name="set_b_vod_audio_own">E vetë skedarit</string>
     <string name="multi_add_hide">Fshih kutinë e shtimit</string>
     <string name="multi_add_show">Shfaq kutinë e shtimit</string>
+    <string name="set_b_update_check">Kontrollo për përditësime</string>
+    <string name="set_b_update_check_expl">Kërkon për version të ri kur hapet aplikacioni. Joaktiv: vetëm te Rreth › Versioni.</string>
+    <string name="set_b_double_back">Dy herë Prapa për dalje</string>
+    <string name="set_b_double_back_expl">Dy shtypje të shpejta të Prapa mbyllin aplikacionin nga çdo ekran</string>
+    <string name="set_b_ask_start">Pyet për shikim nga fillimi</string>
+    <string name="set_b_ask_start_expl">Kur hapet në ekran të plotë një kanal me catch-up, pyet: drejtpërdrejt apo programi nga fillimi</string>
+    <string name="ask_start_live">Shiko drejtpërdrejt</string>
+    <string name="set_a_font">Fonti</string>
+    <string name="set_a_font_expl">Shkronjat në të gjithë aplikacionin</string>
+    <string name="set_a_font_theme">I temës</string>
+    <string name="set_a_home_channels">Kanalet</string>
+    <string name="set_a_home_channels_expl">Ku kërkojnë programe këto dy rreshta</string>
+    <string name="set_a_home_channels_both">Të preferuarat dhe kanalet e fundit</string>
 </resources>

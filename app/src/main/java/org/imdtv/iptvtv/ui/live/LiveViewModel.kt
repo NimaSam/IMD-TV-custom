@@ -654,9 +654,22 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
             .mapLatest { (list, n) -> guide.programmes(list, n, n + 60_000L) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /** Home's Starting Soon and Tonight look at these channels (Settings › Home). A category since deleted: Favourites and recents again. */
+    val homeUpcoming: StateFlow<List<ChannelEntity>> = combine(providerId, c.settings.settings.map { it.homeChannels }.distinctUntilChanged(), ::Pair).flatMapLatest { (p, from) ->
+        if (from == "fav") favouriteChannels
+        else c.db.customGroupDao().observeAllGroups().map { l -> (l.filter { it.name == from }.minByOrNull { it.providerId != p })?.takeIf { from.isNotEmpty() } }.distinctUntilChanged()
+            .flatMapLatest { g -> if (g == null) combine(favouriteChannels, recents) { f, r -> f + r } else c.db.customGroupDao().observeChannels(g.id).map { it.take(200) } }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** [ch]'s programme has been on for two minutes or more, so there is something to go back for. */
+    suspend fun startedAWhileAgo(ch: ChannelEntity): Boolean {
+        val n = System.currentTimeMillis()
+        return guide.programmes(listOf(ch), n, n + 1)[ch.id].orEmpty().any { it.start <= n - 120_000L && n < it.stop && !it.fromName }
+    }
+
     /** Home: now and next for its favourite and recent channels, refreshed with the guide. */
     val homeProgrammes: StateFlow<Map<Long, List<GuideProgramme>>> =
-        combine(recents, favouriteChannels, now, c.db.epgDao().observeGuideVersion()) { r, f, n, _ -> (f + r).distinctBy { it.id } to n }
+        combine(recents, favouriteChannels, homeUpcoming, now, c.db.epgDao().observeGuideVersion()) { r, f, up, n, _ -> (f + r + up).distinctBy { it.id } to n }
             .mapLatest { (list, n) -> guide.programmes(list, n, n + 12 * 3_600_000L)
                 // For Send logs: whether the guide gives Home's cards pictures (user, 18 Dec: none showed).
                 .also { m -> m.values.mapNotNull { l -> l.firstOrNull { it.start <= n && n < it.stop } }.let { on -> android.util.Log.i("Home", "${list.size} channels, ${on.size} on now, ${on.count { it.icon != null }} with a picture") } } }

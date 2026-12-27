@@ -498,6 +498,16 @@ data class AppSettings(
     val playerDescription: Boolean = false,
     /** The list of changes shown once after an update. */
     val whatsNewOn: Boolean = true,
+    /** Home's Starting Soon and Tonight: "" = Favourites and recent channels, "fav" = Favourites, else one of your categories by name (Discord, 22 Dec). */
+    val homeChannels: String = "",
+    /** Appearance › Font: "" = the theme's own, or "DOSIS" (Discord, 23 Dec). */
+    val appFont: String = "",
+    /** Opening a catch-up channel full screen asks: live, or the programme from its start (Discord, 22 Dec). */
+    val askFromStart: Boolean = false,
+    /** Two quick presses of Back leave the app from any screen (Reddit, 27 Dec). */
+    val doubleBackExit: Boolean = false,
+    /** The app looks for a new version by itself when it opens (Reddit, Yoshi_King90); off: only About › Version does. */
+    val updateCheck: Boolean = true,
     /** Channel numbers count from 1 in each category instead of the playlist's own numbers. */
     val numberPerCategory: Boolean = false,
     /** #247: Movies and Series' Continue watching row above Favourites. */
@@ -541,7 +551,7 @@ data class AppSettings(
 
     /** Appearance › Reset: every Appearance setting (all themes' looks too) back to its default. */
     fun resetAppearance() = AppSettings().let { d ->
-        copy(theme = d.theme, themeColour = d.themeColour, themeDark = d.themeDark, guideRows = d.guideRows, headerSize = d.headerSize,
+        copy(theme = d.theme, appFont = d.appFont, themeColour = d.themeColour, themeDark = d.themeDark, guideRows = d.guideRows, headerSize = d.headerSize,
             previewFade = d.previewFade, themeLooks = emptyMap(), multiLineGuide = d.multiLineGuide, channelWidth = d.channelWidth, markPlaying = d.markPlaying, playlistInPlayer = d.playlistInPlayer, playlistInGuide = d.playlistInGuide, railDocked = d.railDocked, autoHideMenu = d.autoHideMenu, showDateTime = d.showDateTime,
             showDate = d.showDate, clock24h = d.clock24h, playerClock = d.playerClock, epgTextSize = d.epgTextSize, logoSize = d.logoSize, customColours = d.customColours, clock12Colon = d.clock12Colon, dateFormat = d.dateFormat,
             topMenuOrder = d.topMenuOrder, topMenuNames = d.topMenuNames, topMenuHidden = d.topMenuHidden, topMenuStyle = d.topMenuStyle, topMenuDim = d.topMenuDim, topMenuOpenOnHighlight = d.topMenuOpenOnHighlight, homeHidden = d.homeHidden, homeOrder = d.homeOrder)

@@ -663,6 +663,7 @@ abstract class CustomGroupDao {
     @Query("DELETE FROM custom_group WHERE providerId = :p") abstract suspend fun deleteForProvider(p: Long)
     @Query("SELECT * FROM custom_group WHERE providerId = :providerId ORDER BY sortOrder, name")
     abstract fun observe(providerId: Long): Flow<List<CustomGroupEntity>>
+    @Query("SELECT * FROM custom_group ORDER BY sortOrder, name") abstract fun observeAllGroups(): Flow<List<CustomGroupEntity>>
     /** #132: [providerId]'s groups and those of every other playlist in use. */
     @Query("SELECT g.* FROM custom_group g JOIN provider p ON p.id = g.providerId WHERE g.providerId = :providerId OR p.enabled = 1 ORDER BY g.sortOrder, g.name")
     abstract fun observeGlobal(providerId: Long): Flow<List<CustomGroupEntity>>

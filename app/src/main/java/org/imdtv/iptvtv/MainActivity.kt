@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv
 
+import org.imdtv.iptvtv.ui.hasCatchUp
 import org.imdtv.iptvtv.ui.celestialq.QItem
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.SpanStyle
@@ -191,7 +192,7 @@ class MainActivity : ComponentActivity() {
             // Celestial Glass and Liquid Glass: every TV Text in Inter (the website's font). Inside MaterialTheme, which
             // otherwise sets its own sans-serif text style over anything provided outside it.
             CompositionLocalProvider(androidx.tv.material3.LocalTextStyle provides androidx.tv.material3.LocalTextStyle.current.copy(
-                fontFamily = org.imdtv.iptvtv.ui.theme.themeFont(themeId) ?: androidx.tv.material3.LocalTextStyle.current.fontFamily)) {
+                fontFamily = org.imdtv.iptvtv.ui.theme.themeFont(themeId, app.settings.collectAsState().value.appFont) ?: androidx.tv.material3.LocalTextStyle.current.fontFamily)) {
                 val stack by app.stack.collectAsState()
                 val tab by app.tab.collectAsState()
                 val grid by vod.gridCategory.collectAsState()
@@ -388,12 +389,16 @@ class MainActivity : ComponentActivity() {
                     }
                     androidx.compose.runtime.LaunchedEffect(live) { live.multiWatch.collect(app::addToMulti) }
                     app.resumeLive = { live.focused.value?.let(live::preview) }
+                    // Ask to Watch from the Start: the channel just opened, while the question shows.
+                    var askStart by remember { mutableStateOf<org.imdtv.iptvtv.data.db.ChannelEntity?>(null) }
+                    val askScope = androidx.compose.runtime.rememberCoroutineScope()
                     val full: (org.imdtv.iptvtv.data.db.ChannelEntity) -> Unit = { ch ->
                         if (!app.takeMultiPick(ch)) {
                         live.focused.value = ch // #88/#99: from SportsHub the guide never focused it, so OK showed the old channel's info
                         live.preview(ch)
                         live.watched(ch)
                         app.playFullScreen(ch.displayName(live.strip.value), live = true)
+                        if (settings.askFromStart && ch.hasCatchUp) askScope.launch { if (live.startedAWhileAgo(ch)) askStart = ch }
                         }
                     }
                     // #65: a tile's channel full screen, as from search: Back lands on it in its own category. The paused stream isn't played again.
@@ -516,6 +521,13 @@ class MainActivity : ComponentActivity() {
                     org.imdtv.iptvtv.recording.PromptHost((application as IptvApp).container.recordings) {
                         if ((app.stack.value.last() as? Screen.Player)?.live == true) app.back()
                     }
+                    askStart?.let { ch ->
+                        // Gone back or changed channel before it opened: nothing to ask.
+                        if ((top as? Screen.Player)?.live != true || live.focused.collectAsState().value?.id != ch.id) androidx.compose.runtime.SideEffect { askStart = null }
+                        else org.imdtv.iptvtv.ui.ContextMenu(ch.displayName(live.strip.collectAsState().value), listOf(
+                            androidx.compose.ui.res.stringResource(R.string.ask_start_live) to { askStart = null },
+                            androidx.compose.ui.res.stringResource(R.string.live_menu_from_start) to { askStart = null; live.jumpBack(ch, fromStart = true) })) { askStart = null }
+                    }
                     org.imdtv.iptvtv.ui.live.NumberEntryBox(live)
                     // Watch from a reminder: leave any player (a recording keeps its place), then the channel as from search.
                     org.imdtv.iptvtv.ui.live.ReminderPrompt(live) { ch ->
@@ -566,8 +578,20 @@ class MainActivity : ComponentActivity() {
             return true
         }
         if (remoteButton(event)) return true
+        if (event.keyCode == android.view.KeyEvent.KEYCODE_BACK && down && event.repeatCount == 0 && !crashScreen) {
+            val twice = app.settings.value.doubleBackExit && org.imdtv.iptvtv.ui.isDoubleBack(lastBack, event.eventTime)
+            lastBack = event.eventTime
+            if (twice) {
+                if ((app.stack.value.last() as? Screen.Player)?.live == false) app.back() // keeps a recording's place
+                exiting = true; finishAndRemoveTask()
+                return true
+            }
+        }
         return super.dispatchKeyEvent(event)
     }
+
+    /** The last press of Back, for Double Back to Exit. */
+    private var lastBack = 0L
 
     private var buttonKey = 0 // a button handled below: its release (and repeats) mustn't reach the screen either
 
@@ -642,7 +666,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         if (crashScreen) return
         // TV boxes keep the app alive for days: check on every return to it, at most once an hour.
-        lifecycleScope.launch { (application as IptvApp).container.updater.check() }
+        lifecycleScope.launch { (application as IptvApp).container.run { if (settings.settings.first().updateCheck) updater.check() } }
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { org.imdtv.iptvtv.data.support.LogCollector.keepRunning(applicationContext) }
         (application as IptvApp).container.sync.onForeground()
         org.imdtv.iptvtv.work.EpgRefreshWorker.runOverdue(this)

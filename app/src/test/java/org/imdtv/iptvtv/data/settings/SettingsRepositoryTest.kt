@@ -33,6 +33,7 @@ class SettingsRepositoryTest {
             .copy(logoSize = LogoSize.LARGE, multiPip = true, timeshiftMinutes = 30, subtitlesOn = true, subtitleLanguage = "fr", zapLeftRight = true, backToFullScreen = true, showChannelNumbers = false, themeDark = true, clock24h = false, playerClock = PlayerClock.LIVE, liveSubtitlesOn = true, headerSize = HeaderSize.SMALL, previewFade = false, vodTwoRows = true,
                 showDate = false, themeLooks = mapOf("CELESTIAL_GLASS" to "TEAL;true;7;MEDIUM;false"), guidesOff = setOf("https://g/ie1.xml.gz"), channelWidth = ChannelWidth.LARGE, dpadKeys = "LEFT=GUIDE")
             .copy(topMenuOrder = listOf("SETTINGS", "LIVE"), topMenuNames = mapOf("LIVE" to "TV Guide = now"), topMenuHidden = setOf("SPORTS"), topMenuStyle = TopMenuStyle.ICON, topMenuDim = TopMenuDim.STRONG, topMenuOpenOnHighlight = true, homeHidden = setOf("sport", "multiview"), homeOrder = listOf("recent", "movies"))
+            .copy(updateCheck = false, doubleBackExit = true, askFromStart = true, appFont = "DOSIS", homeChannels = "News")
         repo.update { s }
         assertEquals(s, repo.settings.first())
     }

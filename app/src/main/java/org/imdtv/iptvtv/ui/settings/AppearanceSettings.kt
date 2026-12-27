@@ -14,6 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.draw.clip
@@ -75,6 +78,7 @@ fun AppearanceAppRows(vm: SettingsViewModel, first: FocusRequester, openers: Map
     if (s.colourable() || s.theme == ThemeId.CELESTIAL_Q) {
         ChoiceRow(stringResource(R.string.set_a_theme_mode), stringResource(R.string.set_a_theme_mode_expl), listOf(false, true), s.themeDark, { if (it) stringResource(R.string.set_a_mode_dark) else stringResource(R.string.set_a_mode_light) }, default = AppSettings().themeDark, onPick = { d -> vm.update { it.copy(themeDark = d) } })
     }
+    if (s.theme != ThemeId.TELETEXT) ChoiceRow(stringResource(R.string.set_a_font), stringResource(R.string.set_a_font_expl), listOf("", "DOSIS"), s.appFont, { if (it.isEmpty()) stringResource(R.string.set_a_font_theme) else "Dosis" }, default = "") { v -> vm.update { it.copy(appFont = v) } }
     SettingsHeading(R.string.set_h_menu_top_bar)
     // Celestial Q's column always shows (user, 15 Dec): no switch there.
     if (s.theme != ThemeId.CELESTIAL_Q) SwitchRow(stringResource(R.string.set_a_auto_hide_menu), stringResource(R.string.set_a_auto_hide_menu_expl), s.autoHideMenu) { on -> vm.update { it.copy(autoHideMenu = on) } }
@@ -202,6 +206,10 @@ fun HomeRows(vm: SettingsViewModel, first: FocusRequester) {
                 { n -> "${n + 1}  ${names[n]}" }) { to -> vm.update { it.copy(homeOrder = org.imdtv.iptvtv.data.settings.moveHomeRow(it.homeOrder, key, to)) } }
         }
     }
+    val groups by vm.liveGroups.collectAsState()
+    SettingsHeading(stringResource(titles.getValue("soon")) + " · " + stringResource(titles.getValue("tonight")))
+    ChoiceRow(stringResource(R.string.set_a_home_channels), stringResource(R.string.set_a_home_channels_expl), (listOf("", "fav") + groups + listOfNotNull(s.homeChannels.takeIf { it.isNotEmpty() })).distinct(), s.homeChannels,
+        { when (it) { "" -> stringResource(R.string.set_a_home_channels_both); "fav" -> stringResource(R.string.live_rail_favourites); else -> it } }, default = "") { v -> vm.update { it.copy(homeChannels = v) } }
     // Home's preview follows the guide's Autoplay on Scroll: the same switch, shown here too so it can be found.
     SettingsHeading(R.string.set_h_playing)
     SwitchRow(stringResource(R.string.set_b_autoplay_title), stringResource(R.string.set_b_autoplay_expl), s.autoplayOnScroll) { on -> vm.update { it.copy(autoplayOnScroll = on) } }
@@ -250,7 +258,8 @@ internal fun themePreviewRes(t: ThemeId) = when (t) {
 private fun ThemePreview(t: ThemeId) = androidx.compose.foundation.Image(
     androidx.compose.ui.res.painterResource(themePreviewRes(t)),
     contentDescription = null,
-    modifier = androidx.compose.ui.Modifier.width(480.dp).height(270.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),
+    // As wide as the space beside the list allows: 480 dp ran off the left of the screen (user, 27 Dec).
+    modifier = androidx.compose.ui.Modifier.widthIn(max = 480.dp).fillMaxWidth().aspectRatio(16f / 9).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),
 )
 
 /** Settings › System › Language. Not an AppSettings value: Android (13+) or AppLanguage keeps it, and the screen restarts in the new language. */
