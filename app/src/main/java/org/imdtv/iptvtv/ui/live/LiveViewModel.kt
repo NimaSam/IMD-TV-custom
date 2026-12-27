@@ -125,8 +125,9 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     val hasChannels: StateFlow<Boolean> = providerId.flatMapLatest { c.db.channelDao().anyIn(it) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
     /** The rail's sections for the other playlists (Live on), and which are opened (this session only). */
     val otherPlaylists: StateFlow<List<org.imdtv.iptvtv.data.repo.OtherPlaylist>> =
-        combine(org.imdtv.iptvtv.data.repo.otherPlaylists(c.db, c.providerRepository.activeProviderId, flowOf(Kind.LIVE), c.settings.settings.map { it.playlistOrder }.distinctUntilChanged()), c.settings.settings.map { it.categoriesAz }.distinctUntilChanged()) { o, az ->
-            if (az) o.map { p -> p.copy(categories = p.categories.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.first.name })) } else o
+        combine(org.imdtv.iptvtv.data.repo.otherPlaylists(c.db, c.providerRepository.activeProviderId, flowOf(Kind.LIVE), c.settings.settings.map { it.playlistOrder }.distinctUntilChanged(),
+            c.settings.settings.map { s -> app.getString(R.string.live_rail_favourites).takeIf { s.favouritesPerPlaylist } }.distinctUntilChanged()), c.settings.settings.map { it.categoriesAz }.distinctUntilChanged()) { o, az ->
+            if (az) o.map { p -> p.copy(categories = p.categories.sortedWith(compareBy<Pair<CategoryEntity, Int>> { it.first.id >= 0 }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.first.name })) } else o
         }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList()) // only while a rail shows: counts re-run on every sync write
     val expandedPlaylists = MutableStateFlow<Set<Long>>(emptySet())
@@ -139,7 +140,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     fun usePlaylistAt(providerId: Long, categoryId: Long?) {
         // #119: what's playing keeps playing (and stays the previewed channel) while the other playlist is browsed.
         resetForPlaylistSwitch()
-        pendingEntryKey = categoryId?.let { "c$it" }
+        pendingEntryKey = categoryId?.let { org.imdtv.iptvtv.data.repo.railKeyOf(it) }
         viewModelScope.launch { c.providerRepository.setActive(providerId) }
     }
 
