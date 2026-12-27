@@ -350,21 +350,8 @@ class SportsViewModel(app: Application) : AndroidViewModel(app) {
     // --- Standings and team picker: fetched when their page opens. ---
     suspend fun standings(l: League): Fetched<List<Table>>? = runCatching { espn.standings(l) }.getOrNull()
 
-    /**
-     * Each team's last five (oldest first) from its latest result; the standings feed has no form. A week at a time, up to
-     * four, until every team in [teams] has one (European cups play every other week).
-     */
-    suspend fun form(l: League, teams: Set<String>): Map<String, String> = kotlinx.coroutines.coroutineScope {
-        val found = LinkedHashMap<String, String>()
-        for (week in 0 until 4) {
-            (week * 7 until week * 7 + 7).map { d -> async { runCatching { espn.day(listOf(l), LocalDate.now().minusDays(d.toLong()))?.value }.getOrNull().orEmpty() } }.awaitAll()
-                .flatten().filter { it.state == GameState.POST }.sortedByDescending { it.start }
-                .flatMap { listOf(it.home, it.away) }.filter { !it.form.isNullOrEmpty() && it.id !in found }
-                .forEach { found.putIfAbsent(it.id, it.form!!.take(5).reversed()) }
-            if (found.keys.containsAll(teams)) break
-        }
-        found
-    }
+    /** Each team's last five league games; the standings feed has none. */
+    suspend fun form(l: League, teams: Set<String>): Map<String, String> = espn.lastFive(l, teams)
     suspend fun teams(l: League): List<Side>? = runCatching { espn.teams(l) }.getOrNull()
 
     /** F1 drivers' teams: fetched once, when an F1 page first needs them. */

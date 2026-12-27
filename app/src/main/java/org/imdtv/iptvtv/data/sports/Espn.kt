@@ -150,9 +150,8 @@ fun leagueById(id: String) = LEAGUES.find { it.id == id }
 enum class GameState { PRE, IN, POST }
 
 /** [color] / [altColor]: ESPN's home and away colours, "660e36" (lineup tags, see [kitColours]). */
-/** [form]: ESPN's last results, newest first ("DWWLW", all competitions). */
 data class Side(val id: String, val name: String, val short: String, val abbr: String, val logo: String?, val score: String?,
-                val color: String? = null, val altColor: String? = null, val form: String? = null)
+                val color: String? = null, val altColor: String? = null)
 
 data class Game(
     val id: String, val league: League, val leagueName: String, val leagueLogo: String?, val start: Long, val state: GameState,
@@ -191,10 +190,10 @@ fun favouriteTeamKey(fav: String) = fav.split(':', limit = 3).take(2).joinToStri
 
 data class Player(val jersey: String, val name: String, val position: String, val starter: Boolean, val place: Int, val subbedIn: Boolean, val subbedOut: Boolean)
 /** SportsHub › Spoiler-free (#90): no scores, results or finishing order; a finished game only says it's over. */
-fun Game.spoilerFree(): Game = copy(home = home.copy(score = null, form = null), away = away.copy(score = null, form = null),
+fun Game.spoilerFree(): Game = copy(home = home.copy(score = null), away = away.copy(score = null),
     detail = if (state == GameState.POST) "FT" else detail.takeIf { state == GameState.IN && race == null && !detail.any { it.isLetter() && it.isLowerCase() } } ?: "",
     race = race?.copy(order = emptyList()))
-fun Match.spoilerFree(): Match = copy(game = game?.spoilerFree(), stats = emptyList(), events = emptyList(), teams = teams.map { it.copy(side = it.side.copy(score = null, form = null), form = emptyList()) })
+fun Match.spoilerFree(): Match = copy(game = game?.spoilerFree(), stats = emptyList(), events = emptyList(), teams = teams.map { it.copy(side = it.side.copy(score = null), form = emptyList()) })
 
 data class FormGame(val result: String, val score: String, val opponent: String, val atVs: String, val league: String, val date: Long)
 data class TeamSheet(val side: Side, val formation: String?, val starters: List<Player>, val subs: List<Player>, val form: List<FormGame>)
@@ -281,7 +280,7 @@ private fun side(c: JsonElement): Side? {
     val name = t.s("displayName") ?: t.s("name") ?: return null
     return Side(id, name, t.s("shortDisplayName") ?: name, t.s("abbreviation") ?: name.take(3).uppercase(),
         t.s("logo") ?: t.first("logos").s("href") ?: c.s("logo") ?: t.o("flag").s("href"), c.s("score") ?: (c.o("score") as? JsonObject).s("displayValue"),
-        hex(t.s("color")), hex(t.s("alternateColor")), c.s("form"))
+        hex(t.s("color")), hex(t.s("alternateColor")))
 }
 
 /** One scoreboard response → its games; a game that doesn't parse is skipped. */
@@ -585,6 +584,18 @@ internal fun cricketOn(g: Game, day: LocalDate, today: LocalDate, zone: java.tim
 internal fun formResult(result: String, score: String): String =
     score.split('-').map { it.trim() }.let { if (it.size == 2 && it[0].isNotEmpty() && it[0] == it[1]) "D" else result }
 
+/** One team's result in a finished league game. */
+internal data class LeagueResult(val season: String?, val start: Long, val team: String, val result: Char)
+
+/** A league scoreboard's finished games, twice each (once per team); one put off counts as "post" too, but not as completed. */
+internal fun leagueResults(root: JsonElement): List<LeagueResult> = root.a("events").filter { it.o("status").o("type").s("completed") == "true" }.flatMap { e ->
+    val (a, b) = e.first("competitions").a("competitors").mapNotNull { c -> (c.s("id") ?: return@mapNotNull null) to (c.s("score")?.toIntOrNull() ?: return@mapNotNull null) }
+        .takeIf { it.size == 2 } ?: return@flatMap emptyList()
+    val at = time(e.s("date")) ?: return@flatMap emptyList()
+    fun of(x: Pair<String, Int>, y: Pair<String, Int>) = LeagueResult(e.o("season").s("year"), at, x.first, if (x.second > y.second) 'W' else if (x.second < y.second) 'L' else 'D')
+    listOf(of(a, b), of(b, a))
+}
+
 fun parseSummary(root: JsonElement, league: League): Match {
     val header = root.o("header")
     val comp = header.first("competitions")
@@ -835,11 +846,29 @@ class EspnClient(private val http: OkHttpClient, private val json: Json, private
         }
     }
 
+    /**
+     * Each team's last five in [l] itself this season, oldest first ("WDLWW"), a month of games at a time until every one of [teams]
+     * has five. ESPN's own form counts every competition (Reddit, 23 Dec: a Champions League defeat in the Premier League table).
+     */
+    suspend fun lastFive(l: League, teams: Set<String>): Map<String, String> = withContext(Dispatchers.Default) {
+        val all = ArrayList<LeagueResult>()
+        var byTeam = emptyMap<String, List<LeagueResult>>()
+        for (back in 0L..4L) {
+            val month = java.time.YearMonth.now().minusMonths(back).format(java.time.format.DateTimeFormatter.ofPattern("yyyyMM", java.util.Locale.ROOT))
+            // An earlier month's answer may have been saved before that month was over, so it isn't kept for good.
+            all += runCatching { get("$site/${l.sport.path}/${l.slug}/scoreboard?dates=$month", maxAgeMs = if (back == 0L) 0 else 12 * 60 * 60_000L) }.getOrNull()?.let { leagueResults(it.value) }.orEmpty()
+            val season = all.maxByOrNull { it.start }?.season
+            byTeam = all.filter { it.season == season }.sortedByDescending { it.start }.groupBy { it.team }
+            if (teams.all { byTeam[it].orEmpty().size >= 5 } || all.any { it.season != season }) break
+        }
+        byTeam.mapValues { (_, r) -> r.take(5).map { it.result }.reversed().joinToString("") }
+    }
+
     /** One day's games of [leagues], fetched in parallel; a league that fails (and has no cache) is left out. Null = all failed. */
     /** [cacheOnly]: the last saved answers only, to show at once while the network answers. */
     /** [quiet]: leagues with nothing on now, asked again only once their saved answer is 10 min old. */
     suspend fun day(leagues: List<League>, day: LocalDate, cacheOnly: Boolean = false, quiet: Set<League> = emptySet()): Fetched<List<Game>>? = withContext(Dispatchers.Default) {
-        // Results from before yesterday don't change (the standings' form reads up to four weeks of days); ESPN's day is US time.
+        // Results from before yesterday don't change; ESPN's day is US time.
         // Golf: a tournament runs for days, and its match page asks for its first day.
         val past = if (day < LocalDate.now().minusDays(1)) Long.MAX_VALUE else 0L
         // Tennis: a Grand Slam comes whole, 1.7 MB.
