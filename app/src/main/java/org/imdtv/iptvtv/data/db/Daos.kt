@@ -591,6 +591,8 @@ interface RuleDao {
 @Dao
 abstract class ProgressDao {
     @Upsert abstract suspend fun upsert(p: ProgressEntity)
+    @Upsert abstract suspend fun upsertAll(p: List<ProgressEntity>)
+    @Query("SELECT * FROM progress") abstract suspend fun everything(): List<ProgressEntity>
     /** App behaviour › Clear watch history (#126). */
     @Query("DELETE FROM progress") abstract suspend fun deleteAll()
     @Query("DELETE FROM progress WHERE providerId = :providerId") abstract suspend fun deleteForProvider(providerId: Long)

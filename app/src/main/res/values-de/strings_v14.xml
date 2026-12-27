@@ -102,4 +102,15 @@
     <string name="set_a_tiles_expl">Live-TV zeigt große Kacheln neben der Kategorieliste statt des Programms. OK spielt im Vollbild.</string>
     <string name="sports_choose_channels">Sender auswählen</string>
     <string name="sports_channels_done">Fertig</string>
+    <string name="trakt_expl">Fügt beendete Filme und Folgen deinem Trakt-Verlauf hinzu, markiert, was du anderswo gesehen hast, und zeigt deine Trakt-Merkliste</string>
+    <string name="trakt_connect">Trakt verbinden</string>
+    <string name="trakt_code_expl">Öffne %1$s auf einem Handy oder Computer und gib diesen Code ein</string>
+    <string name="trakt_failed">Keine Verbindung zu Trakt. Drücke OK, um es erneut zu versuchen.</string>
+    <string name="trakt_update">Jetzt von Trakt aktualisieren</string>
+    <string name="trakt_connected">Verbunden als %1$s</string>
+    <string name="trakt_disconnect">Trakt trennen</string>
+    <string name="trakt_disconnect_expl">Meldet dich auf diesem TV ab. Dein Verlauf bleibt auf Trakt.</string>
+    <string name="trakt_disconnect_sure">Zum Trennen erneut OK drücken</string>
+    <string name="trakt_notice">IMD TV verwendet Trakt, wird aber von Trakt weder unterstützt noch zertifiziert.</string>
+    <string name="vod_trakt_watchlist">Trakt-Merkliste</string>
 </resources>

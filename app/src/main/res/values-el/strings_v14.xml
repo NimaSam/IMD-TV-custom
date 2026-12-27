@@ -102,4 +102,15 @@
     <string name="set_a_tiles_expl">Η ζωντανή TV δείχνει μεγάλα πλακίδια δίπλα στις κατηγορίες αντί για τον οδηγό. Το OK παίζει σε πλήρη οθόνη.</string>
     <string name="sports_choose_channels">Επιλογή καναλιών</string>
     <string name="sports_channels_done">Τέλος</string>
+    <string name="trakt_expl">Προσθέτει τις ταινίες και τα επεισόδια που ολοκληρώνετε στο ιστορικό σας στο Trakt, επισημαίνει όσα είδατε αλλού και δείχνει τη λίστα παρακολούθησης του Trakt</string>
+    <string name="trakt_connect">Σύνδεση με το Trakt</string>
+    <string name="trakt_code_expl">Σε κινητό ή υπολογιστή, ανοίξτε το %1$s και πληκτρολογήστε αυτόν τον κωδικό</string>
+    <string name="trakt_failed">Δεν ήταν δυνατή η σύνδεση με το Trakt. Πατήστε OK για νέα προσπάθεια.</string>
+    <string name="trakt_update">Ενημέρωση από το Trakt τώρα</string>
+    <string name="trakt_connected">Συνδεδεμένος λογαριασμός: %1$s</string>
+    <string name="trakt_disconnect">Αποσύνδεση από το Trakt</string>
+    <string name="trakt_disconnect_expl">Αποσυνδέει αυτή την τηλεόραση. Το ιστορικό σας παραμένει στο Trakt.</string>
+    <string name="trakt_disconnect_sure">Πατήστε ξανά OK για αποσύνδεση</string>
+    <string name="trakt_notice">Το IMD TV χρησιμοποιεί το Trakt, αλλά δεν υποστηρίζεται ούτε είναι πιστοποιημένο από το Trakt.</string>
+    <string name="vod_trakt_watchlist">Λίστα παρακολούθησης Trakt</string>
 </resources>

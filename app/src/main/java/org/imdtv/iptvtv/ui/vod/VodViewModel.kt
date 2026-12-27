@@ -196,6 +196,10 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         todo
     }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    /** Trakt › the watchlist's titles the playlists have, both kinds; looked for again when the catalogue changes. */
+    private val watchlist: StateFlow<List<VodItem>> = combine(providerId, c.trakt.watchlist, c.search.version.debounce(2_000).onStart { emit(0) }) { _, l, _ -> l } // an update writes many times
+        .mapLatest { if (it.isEmpty()) emptyList() else c.titleFinder.find(it) }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     val categories: StateFlow<List<RailCategory>> = combine(providerId, kind) { p, k -> p to k }
         .flatMapLatest { (p, k) ->
             val counts = if (k == Kind.MOVIE) c.db.movieDao().observeCounts(p) else c.db.seriesDao().observeCounts(p)
@@ -206,9 +210,10 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
                 listOfNotNull(cont.takeIf { it.isNotEmpty() }?.let { RailCategory(CategoryEntity(CONTINUE_ID, p, k, "", app.getString(R.string.vod_continue_watching)), it.size) },
                     // #201: the newest titles of every shown category.
                     shown.takeIf { recent && it.isNotEmpty() }?.let { l -> RailCategory(CategoryEntity(RECENT_ID, p, k, "", app.getString(R.string.vod_recently_added)), minOf(l.sumOf { it.count }, GRID_LIMIT)) }) + shown
-            }.let { base -> combine(base, auto, c.autoLibrary.genreNames, unwatchedFavourites) { l, a0, names, unseen -> val a = a0.takeIf { it.kind == k } ?: Auto()
+            }.let { base -> combine(base, auto, c.autoLibrary.genreNames, unwatchedFavourites, watchlist) { l, a0, names, unseen, wanted -> val a = a0.takeIf { it.kind == k } ?: Auto()
                 // Trending, then the genres A–Z, after Continue watching and Recently added.
                 val extra = listOfNotNull(unseen.filter { it.kind == k }.takeIf { it.isNotEmpty() }?.let { RailCategory(CategoryEntity(UNWATCHED_ID, p, k, "", app.getString(R.string.vod_unwatched_favs)), it.size) },
+                    wanted.count { it.kind == k }.takeIf { it > 0 }?.let { RailCategory(CategoryEntity(WATCHLIST_ID, p, k, "", app.getString(R.string.vod_trakt_watchlist)), it) },
                     a.trending.takeIf { it.isNotEmpty() }?.let { RailCategory(CategoryEntity(TRENDING_ID, p, k, "", app.getString(R.string.vod_trending)), it.size) }) +
                     a.genres.mapNotNull { (g, ids) -> names[k]?.get(g)?.let { n -> RailCategory(CategoryEntity(GENRE_BASE - g, p, k, "", n), ids.size) } }.sortedBy { it.category.name }
                 val at = l.indexOfFirst { it.category.id >= 0 }.let { if (it < 0) l.size else it }
@@ -270,7 +275,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     private suspend fun inUse(k: Kind): List<Long> = provider.value?.id?.let { c.providerRepository.inUse(it, k) } ?: emptyList()
 
     /** Media servers' own part-watched titles into Continue watching (each at most every 5 min). */
-    fun refreshResume() { viewModelScope.launch { inUse(kind.value).forEach { c.providerRepository.importResume(it) } } }
+    fun refreshResume() { c.background.launch { c.trakt.sync() }; viewModelScope.launch { inUse(kind.value).forEach { c.providerRepository.importResume(it) } } }
 
     fun warmSearch() { viewModelScope.launch { inUse(kind.value).forEach { c.search.warm(it, emptyList(), listOf(kind.value)) } } }
 
@@ -361,6 +366,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     suspend fun inCategory(categoryId: Long, limit: Int = ROW_LIMIT): List<VodItem> {
         if (categoryId == CONTINUE_ID) return continueWatching.value.take(limit)
         if (categoryId == UNWATCHED_ID) return unwatchedFavourites.value.take(limit)
+        if (categoryId == WATCHLIST_ID) return watchlist.value.filter { it.kind == kind.value }.take(limit)
         if (categoryId == TRENDING_ID) return items(kind.value, autoFor(kind.value).trending.take(limit))
         if (categoryId <= GENRE_BASE) return items(kind.value, autoFor(kind.value).genres[(GENRE_BASE - categoryId).toInt()].orEmpty().take(limit))
         if (categoryId == RECENT_ID) return inCategories(categories.value.map { it.category.id }.filter { it >= 0 }, minOf(limit, GRID_LIMIT), "ADDED")
@@ -397,7 +403,8 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
                 } else source(p).seriesDetail(item.remoteId).let {
                     VodDetail(it.backdrop, it.plot, it.genre, null, null, null, it.episodes)
                 }
-            }.onSuccess { d -> details.value = details.value + (item.detailKey to d) }
+            }.onSuccess { d -> details.value = details.value + (item.detailKey to d)
+                    if (item.kind == Kind.SERIES) c.trakt.opened(item.id, item.providerId, item.name, item.year, d.episodes) }
                 .onFailure { Log.w("IptvVod", "Detail failed for ${item.name}", it) }
         }
     }
@@ -423,6 +430,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         val rows = progress.value.filter { it.kind == item.kind && it.itemId == item.id }
         viewModelScope.launch {
             c.db.progressDao().deleteForItems(item.providerId, item.kind, listOf(item.id))
+            c.trakt.unwatched(rows) // else its next update marks them again, and the series is back
             rows.filter { !it.completed }.forEach { c.providerRepository.reportProgress(it.copy(positionMs = 0)) }
         }
     }
@@ -434,6 +442,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
                 System.currentTimeMillis(), completed = watched, episode = episode)
             if (watched) c.db.progressDao().upsert(row) else c.db.progressDao().delete(item.providerId, item.kind, item.id, episode)
             c.providerRepository.reportProgress(row) // unwatched: position 0, not completed = the server forgets it too
+            if (watched) c.trakt.watched(row) else c.trakt.unwatched(listOf(row))
         }
     }
 
@@ -589,6 +598,8 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         const val TRENDING_ID = -4L
         /** #273: Unwatched Favourites pseudo-category. */
         const val UNWATCHED_ID = -5L
+        /** Trakt watchlist pseudo-category. */
+        const val WATCHLIST_ID = -6L
         /** Automatic library: genre g is the pseudo-category GENRE_BASE - g. */
         const val GENRE_BASE = -100L
     }

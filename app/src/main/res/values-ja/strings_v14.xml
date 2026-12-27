@@ -102,4 +102,15 @@
     <string name="set_a_tiles_expl">ライブTVで番組表の代わりに、カテゴリ一覧の横に大きなタイルを表示します。OKで全画面再生します。</string>
     <string name="sports_choose_channels">チャンネルを選ぶ</string>
     <string name="sports_channels_done">完了</string>
+    <string name="trakt_expl">見終わった映画やエピソードをTraktの履歴に追加し、ほかで視聴したものに印を付け、Traktのウォッチリストを表示します</string>
+    <string name="trakt_connect">Traktに接続</string>
+    <string name="trakt_code_expl">スマートフォンまたはパソコンで%1$sを開き、このコードを入力してください</string>
+    <string name="trakt_failed">Traktに接続できませんでした。OKを押すと再試行します。</string>
+    <string name="trakt_update">今すぐTraktから更新</string>
+    <string name="trakt_connected">%1$sとして接続中</string>
+    <string name="trakt_disconnect">Traktの接続を解除</string>
+    <string name="trakt_disconnect_expl">このテレビからログアウトします。履歴はTraktに残ります。</string>
+    <string name="trakt_disconnect_sure">もう一度OKを押すと接続を解除します</string>
+    <string name="trakt_notice">IMD TVはTraktを使用していますが、Traktによる推奨や認定を受けたものではありません。</string>
+    <string name="vod_trakt_watchlist">Traktウォッチリスト</string>
 </resources>

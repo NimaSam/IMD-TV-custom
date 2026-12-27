@@ -102,4 +102,15 @@
     <string name="set_a_tiles_expl">Live-tv toont grote tegels naast de categorieën in plaats van de gids. OK speelt schermvullend.</string>
     <string name="sports_choose_channels">Zenders kiezen</string>
     <string name="sports_channels_done">Klaar</string>
+    <string name="trakt_expl">Voegt films en afleveringen die je afkijkt toe aan je Trakt-geschiedenis, markeert wat je elders hebt gezien en toont je Trakt-kijklijst</string>
+    <string name="trakt_connect">Trakt verbinden</string>
+    <string name="trakt_code_expl">Open %1$s op een telefoon of computer en voer deze code in</string>
+    <string name="trakt_failed">Kan geen verbinding maken met Trakt. Druk op OK om het opnieuw te proberen.</string>
+    <string name="trakt_update">Nu bijwerken vanuit Trakt</string>
+    <string name="trakt_connected">Verbonden als %1$s</string>
+    <string name="trakt_disconnect">Trakt loskoppelen</string>
+    <string name="trakt_disconnect_expl">Meldt je af op deze tv. Je geschiedenis blijft op Trakt staan.</string>
+    <string name="trakt_disconnect_sure">Druk nogmaals op OK om los te koppelen</string>
+    <string name="trakt_notice">IMD TV gebruikt Trakt, maar wordt niet door Trakt onderschreven of gecertificeerd.</string>
+    <string name="vod_trakt_watchlist">Trakt-kijklijst</string>
 </resources>

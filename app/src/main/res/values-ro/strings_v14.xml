@@ -102,4 +102,15 @@
     <string name="set_a_tiles_expl">TV live arată dale mari lângă categorii în locul ghidului. OK redă pe tot ecranul.</string>
     <string name="sports_choose_channels">Alege canalele</string>
     <string name="sports_channels_done">Gata</string>
+    <string name="trakt_expl">Adaugă în istoricul Trakt filmele și episoadele terminate, marchează ce ați văzut în altă parte și afișează lista de urmărit din Trakt</string>
+    <string name="trakt_connect">Conectare la Trakt</string>
+    <string name="trakt_code_expl">Pe un telefon sau computer, deschideți %1$s și introduceți acest cod</string>
+    <string name="trakt_failed">Nu s-a putut face conectarea la Trakt. Apăsați OK pentru a încerca din nou.</string>
+    <string name="trakt_update">Actualizare din Trakt acum</string>
+    <string name="trakt_connected">Conectat ca %1$s</string>
+    <string name="trakt_disconnect">Deconectare de la Trakt</string>
+    <string name="trakt_disconnect_expl">Vă deconectează pe acest televizor. Istoricul rămâne pe Trakt.</string>
+    <string name="trakt_disconnect_sure">Apăsați din nou OK pentru deconectare</string>
+    <string name="trakt_notice">IMD TV folosește Trakt, dar nu este susținută sau certificată de Trakt.</string>
+    <string name="vod_trakt_watchlist">Lista de urmărit Trakt</string>
 </resources>

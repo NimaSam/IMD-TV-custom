@@ -102,4 +102,15 @@
     <string name="set_a_tiles_expl">Telewizja na żywo pokazuje duże kafelki obok kategorii zamiast przewodnika. OK odtwarza na pełnym ekranie.</string>
     <string name="sports_choose_channels">Wybierz kanały</string>
     <string name="sports_channels_done">Gotowe</string>
+    <string name="trakt_expl">Dodaje obejrzane do końca filmy i odcinki do historii Trakt, oznacza to, co obejrzano gdzie indziej, i pokazuje listę do obejrzenia z Trakt</string>
+    <string name="trakt_connect">Połącz z Trakt</string>
+    <string name="trakt_code_expl">Na telefonie lub komputerze otwórz %1$s i wpisz ten kod</string>
+    <string name="trakt_failed">Nie udało się połączyć z Trakt. Naciśnij OK, aby spróbować ponownie.</string>
+    <string name="trakt_update">Aktualizuj teraz z Trakt</string>
+    <string name="trakt_connected">Połączono jako %1$s</string>
+    <string name="trakt_disconnect">Odłącz Trakt</string>
+    <string name="trakt_disconnect_expl">Wylogowuje na tym telewizorze. Historia pozostaje w Trakt.</string>
+    <string name="trakt_disconnect_sure">Naciśnij OK ponownie, aby odłączyć</string>
+    <string name="trakt_notice">IMD TV korzysta z Trakt, ale nie jest wspierana ani certyfikowana przez Trakt.</string>
+    <string name="vod_trakt_watchlist">Do obejrzenia (Trakt)</string>
 </resources>

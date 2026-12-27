@@ -348,6 +348,8 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         SettingsHeading(R.string.set_h_vod_tmdb)
                         val tmdb = ChannelPage.TMDB
                         SettingRow(stringResource(tmdb.titleRes), stringResource(tmdb.explanationRes), "›", Modifier.focusRequester(openers.getValue(tmdb))) { park(); page = tmdb }
+                        val trakt = ChannelPage.TRAKT
+                        SettingRow(stringResource(trakt.titleRes), stringResource(trakt.explanationRes), "›", Modifier.focusRequester(openers.getValue(trakt))) { park(); page = trakt }
                     }
                     SettingsGroup.RECORDING -> org.imdtv.iptvtv.recording.RecordingGroupRows(vm, first)
                     SettingsGroup.PICTURE -> {

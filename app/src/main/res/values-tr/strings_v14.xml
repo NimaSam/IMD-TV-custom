@@ -102,4 +102,15 @@
     <string name="set_a_tiles_expl">Canlı TV, rehber yerine kategori listesinin yanında büyük kutucuklar gösterir. OK tam ekran oynatır.</string>
     <string name="sports_choose_channels">Kanalları seç</string>
     <string name="sports_channels_done">Bitti</string>
+    <string name="trakt_expl">Bitirdiğiniz filmleri ve bölümleri Trakt geçmişinize ekler, başka yerde izlediklerinizi işaretler ve Trakt izleme listenizi gösterir</string>
+    <string name="trakt_connect">Trakt’a bağlan</string>
+    <string name="trakt_code_expl">Telefonda veya bilgisayarda %1$s adresini açıp bu kodu girin</string>
+    <string name="trakt_failed">Trakt’a bağlanılamadı. Yeniden denemek için OK’a basın.</string>
+    <string name="trakt_update">Trakt’tan şimdi güncelle</string>
+    <string name="trakt_connected">%1$s olarak bağlı</string>
+    <string name="trakt_disconnect">Trakt bağlantısını kes</string>
+    <string name="trakt_disconnect_expl">Bu TV’de oturumu kapatır. Geçmişiniz Trakt’ta kalır.</string>
+    <string name="trakt_disconnect_sure">Bağlantıyı kesmek için yeniden OK’a basın</string>
+    <string name="trakt_notice">IMD TV, Trakt’ı kullanır ancak Trakt tarafından desteklenmez veya onaylanmaz.</string>
+    <string name="vod_trakt_watchlist">Trakt izleme listesi</string>
 </resources>

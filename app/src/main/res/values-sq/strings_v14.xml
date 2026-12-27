@@ -102,4 +102,15 @@
     <string name="set_a_tiles_expl">TV live shfaq pllaka të mëdha pranë kategorive në vend të guidës. OK luan në ekran të plotë.</string>
     <string name="sports_choose_channels">Zgjidh kanalet</string>
     <string name="sports_channels_done">U krye</string>
+    <string name="trakt_expl">Shton te historiku yt në Trakt filmat dhe episodet që përfundon, shënon ato që ke parë diku tjetër dhe shfaq listën tënde të Trakt</string>
+    <string name="trakt_connect">Lidh Trakt</string>
+    <string name="trakt_code_expl">Në telefon ose kompjuter, hap %1$s dhe shkruaj këtë kod</string>
+    <string name="trakt_failed">Nuk u lidh dot me Trakt. Shtyp OK për të provuar përsëri.</string>
+    <string name="trakt_update">Përditëso tani nga Trakt</string>
+    <string name="trakt_connected">Lidhur si %1$s</string>
+    <string name="trakt_disconnect">Shkëput Trakt</string>
+    <string name="trakt_disconnect_expl">Del nga llogaria në këtë televizor. Historiku yt mbetet në Trakt.</string>
+    <string name="trakt_disconnect_sure">Shtyp përsëri OK për ta shkëputur</string>
+    <string name="trakt_notice">IMD TV përdor Trakt, por nuk është miratuar apo certifikuar nga Trakt.</string>
+    <string name="vod_trakt_watchlist">Lista e Trakt për të parë</string>
 </resources>

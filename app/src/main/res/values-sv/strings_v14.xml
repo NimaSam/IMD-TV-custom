@@ -102,4 +102,15 @@
     <string name="set_a_tiles_expl">Live-tv visar stora rutor bredvid kategorierna i stället för guiden. OK spelar i helskärm.</string>
     <string name="sports_choose_channels">Välj kanaler</string>
     <string name="sports_channels_done">Klar</string>
+    <string name="trakt_expl">Lägger till filmer och avsnitt du sett klart i din Trakt-historik, markerar det du sett på annat håll och visar din Trakt-bevakningslista</string>
+    <string name="trakt_connect">Anslut Trakt</string>
+    <string name="trakt_code_expl">Öppna %1$s på en telefon eller dator och ange den här koden</string>
+    <string name="trakt_failed">Det gick inte att ansluta till Trakt. Tryck på OK för att försöka igen.</string>
+    <string name="trakt_update">Uppdatera från Trakt nu</string>
+    <string name="trakt_connected">Ansluten som %1$s</string>
+    <string name="trakt_disconnect">Koppla från Trakt</string>
+    <string name="trakt_disconnect_expl">Loggar ut på den här tv:n. Din historik finns kvar på Trakt.</string>
+    <string name="trakt_disconnect_sure">Tryck på OK igen för att koppla från</string>
+    <string name="trakt_notice">IMD TV använder Trakt men är inte godkänd eller certifierad av Trakt.</string>
+    <string name="vod_trakt_watchlist">Bevakningslista på Trakt</string>
 </resources>

@@ -102,4 +102,15 @@
     <string name="set_a_tiles_expl">La TV in diretta mostra grandi riquadri accanto alle categorie al posto della guida. OK riproduce a schermo intero.</string>
     <string name="sports_choose_channels">Scegli i canali</string>
     <string name="sports_channels_done">Fatto</string>
+    <string name="trakt_expl">Aggiunge alla cronologia di Trakt i film e gli episodi che finisci, segna ciò che hai visto altrove e mostra la tua watchlist di Trakt</string>
+    <string name="trakt_connect">Collega Trakt</string>
+    <string name="trakt_code_expl">Su un telefono o un computer, apri %1$s e inserisci questo codice</string>
+    <string name="trakt_failed">Impossibile connettersi a Trakt. Premi OK per riprovare.</string>
+    <string name="trakt_update">Aggiorna ora da Trakt</string>
+    <string name="trakt_connected">Connesso come %1$s</string>
+    <string name="trakt_disconnect">Scollega Trakt</string>
+    <string name="trakt_disconnect_expl">Esce dall’account su questa TV. La cronologia resta su Trakt.</string>
+    <string name="trakt_disconnect_sure">Premi di nuovo OK per scollegare</string>
+    <string name="trakt_notice">IMD TV utilizza Trakt ma non è approvata né certificata da Trakt.</string>
+    <string name="vod_trakt_watchlist">Watchlist di Trakt</string>
 </resources>
