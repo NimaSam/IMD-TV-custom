@@ -415,26 +415,27 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         }
                     }
                     SettingsGroup.SPORTS -> org.imdtv.iptvtv.ui.sports.SportsSettingsRows(s, vm::update, first)
-                    SettingsGroup.SYSTEM -> if (s.simpleMode) {
-                        SettingsHeading(R.string.set_h_general, top = false)
-                        SimpleModeRow(s.simpleMode, first) { on -> vm.update { it.copy(simpleMode = on) } }
+                    SettingsGroup.SYSTEM -> {
+                        if (!s.simpleMode) {
+                            SettingsHeading(R.string.set_h_android_tv, top = false)
+                            StartOnBootRow(s.startOnBoot, first) { on -> vm.update { it.copy(startOnBoot = on) } }
+                            SwitchRow(stringResource(R.string.set_b_home_live), stringResource(R.string.set_b_home_live_expl), s.homeLive) { on -> vm.update { it.copy(homeLive = on) } }
+                            SwitchRow(stringResource(R.string.set_b_home_vod), stringResource(R.string.set_b_home_vod_expl), s.homeVod) { on -> vm.update { it.copy(homeVod = on) } }
+                        }
+                        SettingsHeading(R.string.set_h_general, top = !s.simpleMode)
+                        // One row for both: a row of its own in each would drop the focus when switched.
+                        SimpleModeRow(s.simpleMode, if (s.simpleMode) first else Modifier) { on -> vm.update { it.copy(simpleMode = on) } }
                         LanguageChoiceRow()
-                    } else {
-                        SettingsHeading(R.string.set_h_android_tv, top = false)
-                        StartOnBootRow(s.startOnBoot, first) { on -> vm.update { it.copy(startOnBoot = on) } }
-                        SwitchRow(stringResource(R.string.set_b_home_live), stringResource(R.string.set_b_home_live_expl), s.homeLive) { on -> vm.update { it.copy(homeLive = on) } }
-                        SwitchRow(stringResource(R.string.set_b_home_vod), stringResource(R.string.set_b_home_vod_expl), s.homeVod) { on -> vm.update { it.copy(homeVod = on) } }
-                        SettingsHeading(R.string.set_h_general)
-                        SimpleModeRow(s.simpleMode) { on -> vm.update { it.copy(simpleMode = on) } }
-                        LanguageChoiceRow()
-                        SwitchRow(stringResource(R.string.set_b_whats_new_on), stringResource(R.string.set_b_whats_new_on_expl), s.whatsNewOn) { on -> vm.update { it.copy(whatsNewOn = on) } }
-                        SwitchRow(stringResource(R.string.set_b_update_check), stringResource(R.string.set_b_update_check_expl), s.updateCheck) { on -> vm.update { it.copy(updateCheck = on) } }
-                        var confirmHistory by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-                        val historyCleared = stringResource(R.string.set_b_clear_history)
-                        val cleared = stringResource(R.string.set_b_history_cleared)
-                        SettingRow(historyCleared,
-                            stringResource(if (confirmHistory) R.string.set_b_clear_history_confirm else R.string.set_b_clear_history_expl), null,
-                        ) { if (confirmHistory) { vm.clearWatchHistory(); confirmHistory = false; vm.notice.value = cleared } else confirmHistory = true }
+                        if (!s.simpleMode) {
+                            SwitchRow(stringResource(R.string.set_b_whats_new_on), stringResource(R.string.set_b_whats_new_on_expl), s.whatsNewOn) { on -> vm.update { it.copy(whatsNewOn = on) } }
+                            SwitchRow(stringResource(R.string.set_b_update_check), stringResource(R.string.set_b_update_check_expl), s.updateCheck) { on -> vm.update { it.copy(updateCheck = on) } }
+                            var confirmHistory by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                            val historyCleared = stringResource(R.string.set_b_clear_history)
+                            val cleared = stringResource(R.string.set_b_history_cleared)
+                            SettingRow(historyCleared,
+                                stringResource(if (confirmHistory) R.string.set_b_clear_history_confirm else R.string.set_b_clear_history_expl), null,
+                            ) { if (confirmHistory) { vm.clearWatchHistory(); confirmHistory = false; vm.notice.value = cleared } else confirmHistory = true }
+                        }
                     }
                     SettingsGroup.BACKUP -> {
                         SettingRow(stringResource(R.string.set_b_backup_restore), stringResource(R.string.set_b_backup_restore_expl), "›",
