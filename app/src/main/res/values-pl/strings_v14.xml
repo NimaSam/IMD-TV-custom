@@ -98,4 +98,8 @@
     <string name="addons_introdb_expl">W serialach z playlist, z darmowej listy społeczności IntroDB. IntroDB dowie się, który odcinek odtwarzasz.</string>
     <string name="set_b_simple">Tryb prosty</string>
     <string name="set_b_simple_expl">Tylko to, co potrzebne do oglądania: ukrywa SportsHub, Nagrania, Multi-Watch oraz większość ustawień i menu, bez komunikatów o aktualizacjach. Wyłączenie przywraca wszystko.</string>
+    <string name="set_a_tiles">Kafelki kanałów</string>
+    <string name="set_a_tiles_expl">Telewizja na żywo pokazuje duże kafelki obok kategorii zamiast przewodnika. OK odtwarza na pełnym ekranie.</string>
+    <string name="sports_choose_channels">Wybierz kanały</string>
+    <string name="sports_channels_done">Gotowe</string>
 </resources>

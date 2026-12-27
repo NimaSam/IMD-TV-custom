@@ -552,7 +552,7 @@ internal fun Btn(text: String, modifier: Modifier = Modifier, onClick: () -> Uni
 /** Movie detail (mockup 02 screen 3) and series detail with season tabs and episode cards (screen 2). */
 @Composable
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
-fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title: String, episode: String, startMs: Long) -> Unit, onOpen: (VodItem) -> Unit) {
+fun VodDetailScreen(vm: VodViewModel, item: VodItem, onMulti: (org.imdtv.iptvtv.data.db.ChannelEntity) -> Unit, onPlay: (url: String, title: String, episode: String, startMs: Long) -> Unit, onOpen: (VodItem) -> Unit) {
     val details by vm.details.collectAsState()
     val favs by vm.favourites.collectAsState()
     val rows by vm.progress.collectAsState()
@@ -605,6 +605,7 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
                     Btn(stringResource(if (fav) R.string.vod_btn_favourited else R.string.vod_btn_favourite)) { vm.toggleFavourite(item) }
                     Btn(stringResource(if (row?.completed == true) R.string.vod_btn_watched else R.string.vod_btn_mark_watched)) { vm.setWatched(item, row?.completed != true) }
                     if (recordingOn) item.streamUrl?.takeIf(vm::canDownload)?.let { url -> Btn(stringResource(R.string.vod_btn_download)) { vm.download(item, item.name, url, d?.plot) } } // #257
+                    if (!org.imdtv.iptvtv.ui.simpleMode) item.streamUrl?.takeIf(vm::canDownload)?.let { url -> Btn(stringResource(R.string.multi_add)) { onMulti(vm.tile(item, item.name, url)) } }
                 }
             }
             item.categoryId?.let { catId ->
@@ -710,6 +711,7 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onPlay: (url: String, title
                     if (r?.completed == true) stringResource(R.string.vod_menu_mark_unwatched) to { menuFor = null; vm.setWatched(item, false, ep.remoteId) }
                     else stringResource(R.string.vod_btn_mark_watched) to { menuFor = null; vm.setWatched(item, true, ep.remoteId) },
                     if (recordingOn && vm.canDownload(ep.streamUrl)) stringResource(R.string.vod_btn_download) to { menuFor = null; vm.download(item, episodeTitle(ep), ep.streamUrl, ep.plot) } else null,
+                    if (!org.imdtv.iptvtv.ui.simpleMode && vm.canDownload(ep.streamUrl)) stringResource(R.string.multi_add) to { menuFor = null; onMulti(vm.tile(item, episodeTitle(ep), ep.streamUrl, ep.remoteId)) } else null,
                 )
                 ContextMenu(stringResource(R.string.vod_season_episode, ep.season, ep.number), items) { menuFor = null }
             }

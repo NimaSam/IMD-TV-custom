@@ -498,6 +498,8 @@ data class AppSettings(
     val playerDescription: Boolean = false,
     /** The list of changes shown once after an update. */
     val whatsNewOn: Boolean = true,
+    /** Glass themes' Live TV: big channel tiles beside the category list instead of the guide (Discord, 21 Dec: grid style channel selection). */
+    val channelTiles: Boolean = false,
     /** Simple Mode (Discord, 23 Dec: elder friendly): the menus keep to watching, and no update or What's New messages. Nothing it hides is changed, so off brings it all back. */
     val simpleMode: Boolean = false,
     /** Skip Intro in playlists' series too, from IntroDB's community list (Discord, 24 Dec); it is told which episode, so off until switched on. */

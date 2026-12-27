@@ -98,4 +98,8 @@
     <string name="addons_introdb_expl">Pour les séries des playlists, d\'après la liste communautaire gratuite IntroDB. IntroDB saura quel épisode vous lisez.</string>
     <string name="set_b_simple">Mode simple</string>
     <string name="set_b_simple_expl">Seulement l\'essentiel pour regarder : masque SportsHub, Enregistrements, Multi-Watch et la plupart des réglages et menus, sans message de mise à jour. Désactivé, tout revient.</string>
+    <string name="set_a_tiles">Tuiles de chaînes</string>
+    <string name="set_a_tiles_expl">La TV en direct affiche de grandes tuiles à côté des catégories au lieu du guide. OK lit en plein écran.</string>
+    <string name="sports_choose_channels">Choisir les chaînes</string>
+    <string name="sports_channels_done">Terminé</string>
 </resources>

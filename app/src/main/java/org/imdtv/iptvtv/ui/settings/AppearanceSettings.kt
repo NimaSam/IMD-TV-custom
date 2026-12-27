@@ -118,6 +118,7 @@ fun AppearanceLiveRows(vm: SettingsViewModel, first: FocusRequester) {
             SwitchRow(stringResource(R.string.set_a_preview_fade), stringResource(R.string.set_a_preview_fade_expl), s.previewFade) { on -> vm.update { it.copy(previewFade = on) } }
         }
         SwitchRow(stringResource(R.string.set_a_rail_docked), stringResource(R.string.set_a_rail_docked_expl), s.railDocked) { on -> vm.update { it.copy(railDocked = on) } }
+        SwitchRow(stringResource(R.string.set_a_tiles), stringResource(R.string.set_a_tiles_expl), s.channelTiles) { on -> vm.update { it.copy(channelTiles = on) } }
     }
     if (s.theme == ThemeId.TV_FRIEND) SwitchRow(stringResource(R.string.set_a_rail_docked), stringResource(R.string.set_a_rail_docked_expl), s.railDocked, f) { on -> vm.update { it.copy(railDocked = on) } }
     SwitchRow(stringResource(R.string.set_a_multi_line), stringResource(R.string.set_a_multi_line_expl), s.multiLineGuide, if (s.glass() || s.theme == ThemeId.TV_FRIEND) Modifier else f) { on -> vm.update { it.copy(multiLineGuide = on) } }

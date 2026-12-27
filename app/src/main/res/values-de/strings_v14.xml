@@ -98,4 +98,8 @@
     <string name="addons_introdb_expl">Bei Serien aus Playlists, aus der freien Community-Liste IntroDB. IntroDB erfährt, welche Folge du abspielst.</string>
     <string name="set_b_simple">Einfacher Modus</string>
     <string name="set_b_simple_expl">Nur was man zum Ansehen braucht: blendet SportsHub, Aufnahmen, Multi-Watch und die meisten Einstellungen und Menüs aus und zeigt keine Update-Meldungen. Aus bringt alles zurück.</string>
+    <string name="set_a_tiles">Sender-Kacheln</string>
+    <string name="set_a_tiles_expl">Live-TV zeigt große Kacheln neben der Kategorieliste statt des Programms. OK spielt im Vollbild.</string>
+    <string name="sports_choose_channels">Sender auswählen</string>
+    <string name="sports_channels_done">Fertig</string>
 </resources>

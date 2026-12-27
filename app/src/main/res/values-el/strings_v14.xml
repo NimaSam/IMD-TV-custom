@@ -98,4 +98,8 @@
     <string name="addons_introdb_expl">Σε σειρές από λίστες, από τη δωρεάν λίστα κοινότητας IntroDB. Το IntroDB μαθαίνει ποιο επεισόδιο παίζεις.</string>
     <string name="set_b_simple">Απλή λειτουργία</string>
     <string name="set_b_simple_expl">Μόνο ό,τι χρειάζεται για προβολή: κρύβει SportsHub, Εγγραφές, Multi-Watch και τις περισσότερες ρυθμίσεις και μενού, χωρίς μηνύματα ενημέρωσης. Αν το κλείσεις, επανέρχονται όλα.</string>
+    <string name="set_a_tiles">Πλακίδια καναλιών</string>
+    <string name="set_a_tiles_expl">Η ζωντανή TV δείχνει μεγάλα πλακίδια δίπλα στις κατηγορίες αντί για τον οδηγό. Το OK παίζει σε πλήρη οθόνη.</string>
+    <string name="sports_choose_channels">Επιλογή καναλιών</string>
+    <string name="sports_channels_done">Τέλος</string>
 </resources>

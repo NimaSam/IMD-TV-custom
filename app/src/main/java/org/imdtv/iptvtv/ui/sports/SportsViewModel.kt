@@ -222,7 +222,24 @@ class SportsViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Every channel showing [g], best first (the match page's Where to watch row). Callers asking for the same game at once
      *  (auto-play and the focused card) share one lookup, run in the ViewModel so one caller leaving doesn't cancel it. */
-    suspend fun whereToWatch(g: Game, strip: List<String>): List<OnTv> = if (over(g)) emptyList() else
+    suspend fun whereToWatch(g: Game, strip: List<String>): List<OnTv> = if (over(g)) emptyList() else edited(g, found(g, strip))
+
+    private val edits by lazy { GameEdits(getApplication<Application>().getSharedPreferences("game_channels", android.content.Context.MODE_PRIVATE)) }
+    /** [found] as the user changed it: their own channels first. */
+    private suspend fun edited(g: Game, found: List<OnTv>): List<OnTv> {
+        val e = edits.of(g.id)
+        if (e.added.isEmpty() && e.removed.isEmpty()) return found
+        val own = if (e.added.isEmpty()) emptyMap() else c.db.channelDao().byIds(e.added).associateBy { it.id }
+        val p = GuideProgramme("${g.home.name} v ${g.away.name}", null, null, g.start, g.start + 3 * 3_600_000L)
+        return e.added.mapNotNull { own[it] }.map { OnTv(it, p) } + found.filter { it.ch.id !in e.added && it.ch.id !in e.removed }
+    }
+    /** Hold OK on a game › Choose Channels: [ch] on or off for [g]. */
+    suspend fun toggleChannel(g: Game, ch: ChannelEntity, strip: List<String>) {
+        val found = found(g, strip)
+        edits.save(g.id, g.start, edits.of(g.id).toggled(ch.id, shown = edited(g, found).any { it.ch.id == ch.id }, found = found.any { it.ch.id == ch.id }))
+    }
+
+    private suspend fun found(g: Game, strip: List<String>): List<OnTv> =
         // LAZY: Main.immediate would run a cached lookup to the end (and its remove) before getOrPut stores it.
         inFlight.getOrPut(g.id) { viewModelScope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) { try { lookup(g, strip) } finally { inFlight.remove(g.id) } } }.await()
 

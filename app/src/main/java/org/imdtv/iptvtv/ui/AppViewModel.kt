@@ -35,6 +35,7 @@ import org.imdtv.iptvtv.data.settings.AppSettings
 import org.imdtv.iptvtv.data.db.ProviderType
 import org.imdtv.iptvtv.data.model.StreamFormat
 import org.imdtv.iptvtv.data.source.XtreamAuthException
+import org.imdtv.iptvtv.ui.live.vodOf
 import org.imdtv.iptvtv.ui.vod.VodItem
 import org.imdtv.iptvtv.ui.vod.item
 import org.imdtv.iptvtv.data.model.Kind
@@ -260,6 +261,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         multi.value = multi.value.filter { it.id != ch.id }
         dropTiles(multi.value.mapTo(HashSet()) { it.id })
         if (multi.value.isEmpty() && stack.value.last() == Screen.MultiWatch && !multiPickerOpen) back() // the panel open: still choosing
+    }
+
+    /** Watch full screen on a film's or episode's tile: its page, whose Play carries on; false = a channel. */
+    fun openTile(ch: org.imdtv.iptvtv.data.db.ChannelEntity): Boolean {
+        val (kind, id) = with(ch.vodOf() ?: return false) { first to second }
+        viewModelScope.launch { (if (kind == Kind.MOVIE) c.db.movieDao().byIds(listOf(id)).firstOrNull()?.item() else c.db.seriesDao().byIds(listOf(id)).firstOrNull()?.item())?.let(::open) }
+        return true
     }
 
     /** #81: [ch] takes the main picture. */

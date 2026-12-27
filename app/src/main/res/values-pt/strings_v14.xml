@@ -98,4 +98,8 @@
     <string name="addons_introdb_expl">Nas séries das listas, a partir da lista comunitária gratuita IntroDB. O IntroDB fica a saber que episódio reproduz.</string>
     <string name="set_b_simple">Modo simples</string>
     <string name="set_b_simple_expl">Só o necessário para ver: oculta SportsHub, Gravações, Multi-Watch e a maioria das definições e menus, sem avisos de atualização. Ao desligar, tudo volta.</string>
+    <string name="set_a_tiles">Mosaico de canais</string>
+    <string name="set_a_tiles_expl">A TV em direto mostra mosaicos grandes ao lado das categorias em vez do guia. OK reproduz em ecrã inteiro.</string>
+    <string name="sports_choose_channels">Escolher canais</string>
+    <string name="sports_channels_done">Concluído</string>
 </resources>

@@ -98,4 +98,8 @@
     <string name="addons_introdb_expl">I spellistornas serier, från IntroDB:s fria communitylista. IntroDB får veta vilket avsnitt du spelar.</string>
     <string name="set_b_simple">Enkelt läge</string>
     <string name="set_b_simple_expl">Bara det som behövs för att titta: döljer SportsHub, Inspelningar, Multi-Watch och de flesta inställningar och menyer, utan uppdateringsmeddelanden. Av tar tillbaka allt.</string>
+    <string name="set_a_tiles">Kanalrutor</string>
+    <string name="set_a_tiles_expl">Live-tv visar stora rutor bredvid kategorierna i stället för guiden. OK spelar i helskärm.</string>
+    <string name="sports_choose_channels">Välj kanaler</string>
+    <string name="sports_channels_done">Klar</string>
 </resources>

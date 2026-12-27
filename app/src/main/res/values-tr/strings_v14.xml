@@ -98,4 +98,8 @@
     <string name="addons_introdb_expl">Listelerdeki dizilerde, IntroDB\'nin ücretsiz topluluk listesinden. IntroDB hangi bölümü oynattığını öğrenir.</string>
     <string name="set_b_simple">Basit mod</string>
     <string name="set_b_simple_expl">Yalnızca izlemek için gerekenler: SportsHub, Kayıtlar, Multi-Watch ile çoğu ayar ve menüyü gizler, güncelleme mesajı göstermez. Kapatınca hepsi geri gelir.</string>
+    <string name="set_a_tiles">Kanal kutucukları</string>
+    <string name="set_a_tiles_expl">Canlı TV, rehber yerine kategori listesinin yanında büyük kutucuklar gösterir. OK tam ekran oynatır.</string>
+    <string name="sports_choose_channels">Kanalları seç</string>
+    <string name="sports_channels_done">Bitti</string>
 </resources>

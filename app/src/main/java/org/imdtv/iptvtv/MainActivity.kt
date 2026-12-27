@@ -408,7 +408,7 @@ class MainActivity : ComponentActivity() {
                     // #65: a tile's channel full screen, as from search: Back lands on it in its own category. The paused stream isn't played again.
                     val MultiWatchHost = @androidx.compose.runtime.Composable {
                         val multi by app.multi.collectAsState()
-                        org.imdtv.iptvtv.ui.MultiWatchScreen(multi, live, settings.multiPip, onPip = app::setMultiPip, frame = settings.multiFrame, onFrame = app::setMultiFrame, addTile = settings.multiAddTile, onAddTile = app::setMultiAddTile, onMain = app::makeMultiMain, onFull = { ch -> app.leaveMulti(); searchChannel(ch) }, onRemove = app::removeFromMulti, onAdd = { app.multiPickerOpen = true }, tilePlayer = { id -> app.tilePlayer(id, live::tilePlayer) },
+                        org.imdtv.iptvtv.ui.MultiWatchScreen(multi, live, settings.multiPip, onPip = app::setMultiPip, frame = settings.multiFrame, onFrame = app::setMultiFrame, addTile = settings.multiAddTile, onAddTile = app::setMultiAddTile, onMain = app::makeMultiMain, onFull = { ch -> app.leaveMulti(); if (!app.openTile(ch)) searchChannel(ch) }, onRemove = app::removeFromMulti, onAdd = { app.multiPickerOpen = true }, tilePlayer = { id -> app.tilePlayer(id, live::tilePlayer) },
                             pickerOpen = app.multiPickerOpen, onPicker = { open -> app.multiPickerOpen = open; if (!open && multi.isEmpty()) app.back() },
                             onToggle = { ch -> if (multi.any { it.id == ch.id }) app.removeFromMulti(ch) else app.addToMulti(ch) },
                             onLeave = { close -> if (close) app.multi.value = emptyList(); app.back() })
@@ -430,7 +430,7 @@ class MainActivity : ComponentActivity() {
                             }, full, menuFocus, pingMs, menuHidden = settings.autoHideMenu && !menuFocused)
                             ThemeId.CELESTIAL_Q -> org.imdtv.iptvtv.ui.celestialq.QLiveScreen(live, vod, qNav, full, app::open)
                             ThemeId.CELESTIAL_RETRO -> if (live.retroGuideOpen) RetroGuideScreen(live, full, pingMs) else retroMenu(Tab.LIVE)
-                            else -> if (card != null) XcubeLive(live, card, full) else LiveGuideScreen(live, nav, full, menuFocus, pingMs)
+                            else -> if (card != null) XcubeLive(live, card, full) else if (settings.channelTiles) org.imdtv.iptvtv.ui.live.TileGuideScreen(live, nav, full, menuFocus, pingMs) else LiveGuideScreen(live, nav, full, menuFocus, pingMs)
                         }
                         else when {
                             card != null -> XcubeVod(vod, card, app::open, onUsePlaylist = { live.usePlaylistAt(it.providerId, null) })
@@ -451,7 +451,7 @@ class MainActivity : ComponentActivity() {
                         // SportsHub (#26): one Glass layout for every theme for now; full size where the theme has no top nav.
                         Screen.Sports -> org.imdtv.iptvtv.ui.sports.SportsScreen(sportsVm, live, nav, { ch -> sportsVm.returning = true; full(ch) }, { g -> sportsVm.returning = true; app.openMatch(g) }, colPreview = qSide)
                         is Screen.SportsMatch -> org.imdtv.iptvtv.ui.sports.MatchScreen(sportsVm, live, top.game, full, onFind = { searchVm.query.value = ""; app.openSearch() })
-                        is Screen.Detail -> VodDetailScreen(vod, top.item, onPlay = { url, title, episode, startMs ->
+                        is Screen.Detail -> VodDetailScreen(vod, top.item, onMulti = app::addToMulti, onPlay = { url, title, episode, startMs ->
                             // Network shares (smb://) need the app's own player.
                             if (settings.externalPlayer && !url.startsWith("smb://")) vod.play(url, top.item, episode, startMs, external = title)
                             // The live preview's last picture showed until the movie loaded (Celestial Q keeps the preview playing).

@@ -98,4 +98,8 @@
     <string name="addons_introdb_expl">În serialele din playlisturi, din lista gratuită a comunității IntroDB. IntroDB află ce episod redai.</string>
     <string name="set_b_simple">Mod simplu</string>
     <string name="set_b_simple_expl">Doar ce trebuie pentru vizionare: ascunde SportsHub, Înregistrări, Multi-Watch și majoritatea setărilor și meniurilor, fără mesaje de actualizare. Oprit, totul revine.</string>
+    <string name="set_a_tiles">Dale de canale</string>
+    <string name="set_a_tiles_expl">TV live arată dale mari lângă categorii în locul ghidului. OK redă pe tot ecranul.</string>
+    <string name="sports_choose_channels">Alege canalele</string>
+    <string name="sports_channels_done">Gata</string>
 </resources>

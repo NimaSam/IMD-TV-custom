@@ -348,6 +348,13 @@ private fun androidx.compose.foundation.layout.BoxScope.GamesPage(vm: SportsView
     LaunchedEffect(dwell) { dwell?.takeIf { s.sportsFocusPreview }?.let { kotlinx.coroutines.delay(250); vm.focusPreview(it, strip) } } // long enough to scroll past a card
 
     // Hold OK on a card: Preview, Stats, and each team in or out of the favourites.
+    var choosing by remember { mutableStateOf<Game?>(null) }
+    choosing?.let { g -> androidx.compose.ui.window.Dialog({ choosing = null; vm.preview(g, strip) }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        var tick by remember { mutableStateOf(0) }
+        val on by produceState(emptyList<OnTv>(), tick) { value = vm.whereToWatch(g, strip) }
+        org.imdtv.iptvtv.ui.MultiPicker(on.map { it.ch }, live, on.associate { it.ch.id to listOf(it.p) }, onToggle = { ch -> scope.launch { vm.toggleChannel(g, ch, strip); tick++ } },
+            title = stringResource(R.string.sports_choose_channels), sub = if (g.race != null) raceTitle(g) else "${g.home.short} v ${g.away.short}", max = Int.MAX_VALUE, done = stringResource(R.string.sports_channels_done)) { choosing = null; vm.preview(g, strip) }
+    } }
     var menuGame by remember { mutableStateOf<Game?>(null) }
     menuGame?.let { g ->
         val close = { menuGame = null }
@@ -356,6 +363,7 @@ private fun androidx.compose.foundation.layout.BoxScope.GamesPage(vm: SportsView
             add(stringResource(R.string.sports_stats) to { close(); onMatch(g) })
             // #65: the channel showing it now joins Multi-Watch (not on now: says so in the preview).
             add(stringResource(R.string.multi_add) to { close(); scope.launch { vm.onTv(g, strip)?.takeIf { it.liveAt(System.currentTimeMillis()) }?.let { live.multiWatch.tryEmit(it.ch) } ?: vm.preview(g, strip) } })
+            if (!org.imdtv.iptvtv.ui.simpleMode) add(stringResource(R.string.sports_choose_channels) to { close(); choosing = g })
             // F1: both "sides" are the Grand Prix; teams are followed on Favourite teams.
             if (g.race == null) for (side in listOf(g.home, g.away)) {
                 val key = teamKey(g.league.sport, side.id)

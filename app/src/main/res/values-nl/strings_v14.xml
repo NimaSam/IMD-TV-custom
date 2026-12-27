@@ -98,4 +98,8 @@
     <string name="addons_introdb_expl">In series uit afspeellijsten, uit de gratis communitylijst IntroDB. IntroDB krijgt te weten welke aflevering je speelt.</string>
     <string name="set_b_simple">Eenvoudige modus</string>
     <string name="set_b_simple_expl">Alleen wat nodig is om te kijken: verbergt SportsHub, Opnames, Multi-Watch en de meeste instellingen en menu\'s, en toont geen updatemeldingen. Uit brengt alles terug.</string>
+    <string name="set_a_tiles">Zendertegels</string>
+    <string name="set_a_tiles_expl">Live-tv toont grote tegels naast de categorieën in plaats van de gids. OK speelt schermvullend.</string>
+    <string name="sports_choose_channels">Zenders kiezen</string>
+    <string name="sports_channels_done">Klaar</string>
 </resources>

@@ -98,4 +98,8 @@
     <string name="addons_introdb_expl">プレイリストのシリーズで、無料のコミュニティリスト IntroDB を使います。再生する回が IntroDB に送られます。</string>
     <string name="set_b_simple">かんたんモード</string>
     <string name="set_b_simple_expl">視聴に必要なものだけ：SportsHub、録画、Multi-Watch、ほとんどの設定とメニューを隠し、更新のお知らせも出しません。オフにすると元に戻ります。</string>
+    <string name="set_a_tiles">チャンネルタイル</string>
+    <string name="set_a_tiles_expl">ライブTVで番組表の代わりに、カテゴリ一覧の横に大きなタイルを表示します。OKで全画面再生します。</string>
+    <string name="sports_choose_channels">チャンネルを選ぶ</string>
+    <string name="sports_channels_done">完了</string>
 </resources>

@@ -582,6 +582,12 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Plays [ch] in a tile as [preview] would (parental PIN, merged channels' best source); false = locked. */
     suspend fun playInTile(pm: org.imdtv.iptvtv.player.PlayerManager, ch: ChannelEntity): Boolean {
+        ch.vodOf()?.let { (kind, id, episode) ->
+            val p = c.db.providerDao().get(ch.providerId) ?: return false
+            val at = org.imdtv.iptvtv.player.resumeAt(c.db.progressDao().all(p.id).find { it.kind == kind && it.itemId == id && it.episode == episode })
+            pm.play(ch.streamUrl, p.userAgent, p.login(), vod = true, startMs = at)
+            return true
+        }
         val on = if (c.settings.settings.first().parentalOn) onNow(ch) else null
         if (!c.parental.allow(lockedNow(ch, on), "c${ch.id}", on?.stop ?: (System.currentTimeMillis() + 3_600_000L), ask = true)) return false
         val p = c.db.providerDao().get(ch.providerId) ?: return false
@@ -1160,3 +1166,11 @@ fun catchUpTarget(progs: List<org.imdtv.iptvtv.data.repo.GuideProgramme>, at: Lo
 /** #263: the categories of [cats] Home's sport row uses: the [chosen] names, or with none of them here those named like "Sport". */
 internal fun homeSportCategories(cats: List<CategoryEntity>, chosen: Set<String>): List<CategoryEntity> =
     cats.filter { it.name in chosen }.ifEmpty { cats.filter { "sport" in it.name.lowercase() } }
+
+private const val VOD_TILE = "vod-tile:"
+/** A film or episode in Multi-Watch, whose tiles are channels: a stand-in with an id no channel has. Never saved to the database. */
+fun vodTile(item: org.imdtv.iptvtv.ui.vod.VodItem, title: String, url: String, episode: String) = ChannelEntity(id = -(1 + (url.hashCode().toLong() and 0xffffffffL)), providerId = item.providerId, categoryId = null,
+    remoteId = "$VOD_TILE${item.kind}:${item.id}:$episode", name = title, logo = item.poster, number = null, tvgId = null, streamUrl = url)
+/** (kind, item id, episode) of a [vodTile]; null = a channel. */
+internal fun ChannelEntity.vodOf(): Triple<org.imdtv.iptvtv.data.model.Kind, Long, String>? = remoteId.takeIf { id < 0 && it.startsWith(VOD_TILE) }?.removePrefix(VOD_TILE)?.split(':', limit = 3)
+    ?.let { (k, i, e) -> Triple(org.imdtv.iptvtv.data.model.Kind.valueOf(k), i.toLong(), e) }

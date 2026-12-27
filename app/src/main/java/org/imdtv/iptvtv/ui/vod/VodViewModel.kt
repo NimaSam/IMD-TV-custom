@@ -490,6 +490,8 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     /** #257: whether [url] can be saved: not a share's own files, nor an add-on's links (looked up at each play). */
+    /** Add to Multi-Watch: a film or episode ([url]) as a tile, from where it was left. */
+    fun tile(item: VodItem, title: String, url: String, episode: String = "") = org.imdtv.iptvtv.ui.live.vodTile(item, title, url, episode)
     fun canDownload(url: String) = url.startsWith("http") || org.imdtv.iptvtv.data.source.isStalkerLink(url)
     fun download(item: VodItem, title: String, url: String, plot: String?) { viewModelScope.launch {
         val p = providerOf(item) ?: return@launch

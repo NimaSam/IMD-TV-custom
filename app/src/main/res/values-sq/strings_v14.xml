@@ -98,4 +98,8 @@
     <string name="addons_introdb_expl">Në serialet e listave, nga lista falas e komunitetit IntroDB. IntroDB mëson cilin episod po luan.</string>
     <string name="set_b_simple">Mënyra e thjeshtë</string>
     <string name="set_b_simple_expl">Vetëm ç\'duhet për të parë: fsheh SportsHub, Regjistrimet, Multi-Watch dhe shumicën e cilësimeve e menuve, pa mesazhe përditësimi. Kur çaktivizohet, kthehet gjithçka.</string>
+    <string name="set_a_tiles">Pllaka kanalesh</string>
+    <string name="set_a_tiles_expl">TV live shfaq pllaka të mëdha pranë kategorive në vend të guidës. OK luan në ekran të plotë.</string>
+    <string name="sports_choose_channels">Zgjidh kanalet</string>
+    <string name="sports_channels_done">U krye</string>
 </resources>

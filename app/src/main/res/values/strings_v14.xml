@@ -98,4 +98,8 @@
     <string name="addons_introdb_expl">In playlists’ series, from IntroDB’s free community list. IntroDB is told which episode you play.</string>
     <string name="set_b_simple">Simple Mode</string>
     <string name="set_b_simple_expl">Only what’s needed to watch: hides SportsHub, Recordings, Multi-Watch and most settings and menus, and shows no update messages. Off brings everything back.</string>
+    <string name="set_a_tiles">Channel Tiles</string>
+    <string name="set_a_tiles_expl">Live TV shows big tiles beside the category list instead of the guide. OK plays full screen.</string>
+    <string name="sports_choose_channels">Choose Channels</string>
+    <string name="sports_channels_done">Done</string>
 </resources>

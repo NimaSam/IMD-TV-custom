@@ -98,4 +98,8 @@
     <string name="addons_introdb_expl">Nelle serie delle playlist, dalla lista gratuita della comunità IntroDB. IntroDB saprà quale episodio guardi.</string>
     <string name="set_b_simple">Modalità semplice</string>
     <string name="set_b_simple_expl">Solo ciò che serve per guardare: nasconde SportsHub, Registrazioni, Multi-Watch e gran parte di impostazioni e menu, senza avvisi di aggiornamento. Disattivandola torna tutto.</string>
+    <string name="set_a_tiles">Riquadri dei canali</string>
+    <string name="set_a_tiles_expl">La TV in diretta mostra grandi riquadri accanto alle categorie al posto della guida. OK riproduce a schermo intero.</string>
+    <string name="sports_choose_channels">Scegli i canali</string>
+    <string name="sports_channels_done">Fatto</string>
 </resources>
