@@ -69,4 +69,10 @@
     <string name="live_return_press">Prima %1$s para voltar ao ecrã inteiro</string>
     <string name="live_return_hold">Mantenha %1$s premido para voltar ao ecrã inteiro</string>
     <string name="live_return_ok">Prima %1$s neste canal para ecrã inteiro</string>
+    <string name="set_a_update_playlists_on_start_expl">Transferir todas as listas sempre que a aplicação abre</string>
+    <string name="set_b_vod_audio">Idioma do áudio de filmes e séries</string>
+    <string name="set_b_vod_audio_expl">Reproduz este idioma quando o filme ou episódio o tem</string>
+    <string name="set_b_vod_audio_own">O do ficheiro</string>
+    <string name="multi_add_hide">Ocultar o mosaico de adicionar</string>
+    <string name="multi_add_show">Mostrar o mosaico de adicionar</string>
 </resources>

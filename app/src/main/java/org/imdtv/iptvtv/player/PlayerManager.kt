@@ -170,11 +170,16 @@ class PlayerManager(private val context: Context) {
         applySubtitles(player)
     }
 
+    /** Movies & Series Audio Language; null = the file's own choice. */
+    fun setVodAudioLanguage(language: String?) { vodAudioLanguage = language; applySubtitles(player) }
+    private var vodAudioLanguage: String? = null
+
     /** Movies and series follow the Subtitles setting, live channels "Subtitles › Live TV". */
     private fun applySubtitles(p: ExoPlayer) {
         p.trackSelectionParameters = if (vod) subtitleParams(p.trackSelectionParameters, subtitlesOn, subtitleLanguage)
             else if (liveSubtitlesOn) liveSubtitleParams(p.trackSelectionParameters, subtitleLanguage)
             else liveOffParams(p.trackSelectionParameters)
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setPreferredAudioLanguage(vodAudioLanguage.takeIf { vod }).build()
     }
     /** The stream loaded now is a movie/episode (else live). */
     private var vod = false

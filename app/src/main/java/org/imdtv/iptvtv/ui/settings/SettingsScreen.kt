@@ -359,6 +359,9 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         ChoiceRow(stringResource(R.string.set_b_audio_sync), stringResource(R.string.set_b_audio_sync_expl), (-1000..1000 step 50).toList(), s.audioDelayMs,
                             { if (it == 0) stringResource(R.string.set_b_audio_sync_off) else stringResource(R.string.set_b_audio_sync_ms, (if (it > 0) "+" else "") + it) },
                             default = AppSettings().audioDelayMs) { v -> vm.update { it.copy(audioDelayMs = v) } }
+                        ChoiceRow(stringResource(R.string.set_b_vod_audio), stringResource(R.string.set_b_vod_audio_expl),
+                            listOf<String?>(null) + org.imdtv.iptvtv.data.settings.SUBTITLE_LANGUAGES.sortedBy { java.util.Locale(it).displayLanguage }, s.vodAudioLanguage,
+                            { c -> c?.let { java.util.Locale(it).displayLanguage } ?: stringResource(R.string.set_b_vod_audio_own) }, default = AppSettings().vodAudioLanguage) { l -> vm.update { it.copy(vodAudioLanguage = l) } }
                         SettingsHeading(R.string.set_h_playback)
                         ChoiceRow(stringResource(R.string.set_b_buffer), stringResource(R.string.set_b_buffer_expl), listOf(0, 5, 10, 15, 30), s.bufferSeconds,
                             { if (it == 0) stringResource(R.string.set_b_buffer_default) else stringResource(R.string.set_b_buffer_s, it) },

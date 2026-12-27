@@ -69,4 +69,10 @@
     <string name="live_return_press">Shtypni %1$s për t’u kthyer në ekran të plotë</string>
     <string name="live_return_hold">Mbani %1$s për t’u kthyer në ekran të plotë</string>
     <string name="live_return_ok">Shtypni %1$s te ky kanal për ekran të plotë</string>
+    <string name="set_a_update_playlists_on_start_expl">Shkarko të gjitha listat sa herë hapet aplikacioni</string>
+    <string name="set_b_vod_audio">Gjuha e audios për filma dhe seriale</string>
+    <string name="set_b_vod_audio_expl">Luan këtë gjuhë kur filmi ose episodi e ka</string>
+    <string name="set_b_vod_audio_own">E vetë skedarit</string>
+    <string name="multi_add_hide">Fshih kutinë e shtimit</string>
+    <string name="multi_add_show">Shfaq kutinë e shtimit</string>
 </resources>

@@ -69,4 +69,10 @@
     <string name="live_return_press">Premi %1$s per tornare a schermo intero</string>
     <string name="live_return_hold">Tieni premuto %1$s per tornare a schermo intero</string>
     <string name="live_return_ok">Premi %1$s su questo canale per lo schermo intero</string>
+    <string name="set_a_update_playlists_on_start_expl">Scarica tutte le playlist a ogni apertura dell’applicazione</string>
+    <string name="set_b_vod_audio">Lingua audio di film e serie</string>
+    <string name="set_b_vod_audio_expl">Riproduce questa lingua se il film o l’episodio la include</string>
+    <string name="set_b_vod_audio_own">Quella del file</string>
+    <string name="multi_add_hide">Nascondi il riquadro Aggiungi</string>
+    <string name="multi_add_show">Mostra il riquadro Aggiungi</string>
 </resources>

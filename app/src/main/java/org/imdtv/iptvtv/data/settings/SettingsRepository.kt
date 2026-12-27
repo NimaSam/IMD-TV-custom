@@ -179,6 +179,9 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val channelWidth = stringPreferencesKey("channel_width")
     private val multiPip = booleanPreferencesKey("multi_pip")
     private val multiFrame = booleanPreferencesKey("multi_frame")
+    private val multiAddTile = booleanPreferencesKey("multi_add_tile")
+    private val playlistOnStart = booleanPreferencesKey("playlist_update_on_start")
+    private val vodAudioLanguage = stringPreferencesKey("vod_audio_language")
     private val timeshiftMinutes = intPreferencesKey("timeshift_minutes")
     private val markPlaying = booleanPreferencesKey("mark_playing")
     private val playlistInPlayer = booleanPreferencesKey("playlist_in_player")
@@ -353,7 +356,8 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             categoriesAz = this[categoriesAz] ?: d.categoriesAz,
             channelWidth = ChannelWidth.entries.find { it.name == this[channelWidth] } ?: if (this[wideGuideNames] == true) ChannelWidth.XLARGE else d.channelWidth,
             multiPip = this[multiPip] ?: d.multiPip,
-            multiFrame = this[multiFrame] ?: d.multiFrame,
+            multiFrame = this[multiFrame] ?: d.multiFrame, multiAddTile = this[multiAddTile] ?: d.multiAddTile,
+            playlistUpdateOnStart = this[playlistOnStart] ?: d.playlistUpdateOnStart, vodAudioLanguage = this[vodAudioLanguage],
             timeshiftMinutes = this[timeshiftMinutes] ?: d.timeshiftMinutes,
             markPlaying = this[markPlaying] ?: d.markPlaying,
             playlistInPlayer = this[playlistInPlayer] ?: d.playlistInPlayer, playlistInGuide = this[playlistInGuide] ?: d.playlistInGuide, railDocked = this[railDocked] ?: d.railDocked, autoHideMenu = this[autoHideMenu] ?: d.autoHideMenu, railOpenOnFocus = this[railOpenOnFocus] ?: d.railOpenOnFocus,
@@ -515,6 +519,9 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[timeshiftMinutes] = s.timeshiftMinutes
         this[multiPip] = s.multiPip
         this[multiFrame] = s.multiFrame
+        this[multiAddTile] = s.multiAddTile
+        this[playlistOnStart] = s.playlistUpdateOnStart
+        s.vodAudioLanguage?.let { this[vodAudioLanguage] = it } ?: remove(vodAudioLanguage)
         this[autoplayNext] = s.autoplayNext; this[externalPlayer] = s.externalPlayer
         this[subtitlesOn] = s.subtitlesOn
         this[guideRows] = s.guideRows

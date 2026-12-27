@@ -42,7 +42,7 @@ class CatalogueSyncWorker(context: Context, params: WorkerParameters) : Coroutin
         val s = c.settings.settings.first()
         // #182: a switched-off playlist keeps its settings but isn't updated until it's switched back on.
         for (p in c.db.providerDao().all().filter { it.enabled }) {
-            val maxAge = if (p.type.mediaServer && s.serverUpdateOnStart && inputData.getBoolean(LAUNCH, false)) kotlin.time.Duration.ZERO
+            val maxAge = if ((if (p.type.mediaServer) s.serverUpdateOnStart else s.playlistUpdateOnStart) && inputData.getBoolean(LAUNCH, false)) kotlin.time.Duration.ZERO
                 else (if (p.type.mediaServer) s.serverUpdateHours else s.playlistUpdateHours).hours - 30.minutes
             runCatching { c.providerRepository.syncIfStale(p.id, maxAge) }
                 .onSuccess { if (it != null) { synced = true; if (it.channelsChanged && !s.epgUpdateOnPlaylistChange) c.epgMatcher.rematch(p.id) } } // else the guide refresh below matches

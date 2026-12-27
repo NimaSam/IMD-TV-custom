@@ -293,12 +293,16 @@ data class AppSettings(
     val multiPip: Boolean = false,
     /** #210: Multi-Watch tiles framed thinly around the picture; off = the bold frame round the whole tile. */
     val multiFrame: Boolean = false,
+    /** Multi-Watch's "Add a channel" tile; off, two channels fill the screen side by side. */
+    val multiAddTile: Boolean = true,
     /** Movies and series open in another video player app (#77). */
     val externalPlayer: Boolean = false,
     /** Movies and series start with subtitles in [subtitleLanguage] when the file has that language. */
     val subtitlesOn: Boolean = false,
     /** ISO 639-1 code; null = the TV's language. */
     val subtitleLanguage: String? = null,
+    /** Movies and series play this language's audio when they have it (ISO 639-1); null = the file's own choice. */
+    val vodAudioLanguage: String? = null,
     /** Folder backups are saved to (absolute path; needs all files access). Null = Downloads. Not backed up: per box. */
     val backupFolder: String? = null,
     val recordingOn: Boolean = false,
@@ -395,6 +399,8 @@ data class AppSettings(
     val serverUpdateHours: Int = 24,
     /** Media servers › Update on App Start: each launch syncs every media server (new titles, watched status), not only once it's due. */
     val serverUpdateOnStart: Boolean = false,
+    /** #284 Playlists › Update on App Start: the same for the playlists. */
+    val playlistUpdateOnStart: Boolean = false,
     /** Remote buttons the user assigned (RemoteButtons.kt): "keycode:ACTION,…". */
     val remoteButtons: String = "",
     /** Number buttons type a channel number (off: they can be given actions like any other button). */

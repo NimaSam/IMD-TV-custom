@@ -69,4 +69,10 @@
     <string name="live_return_press">Press %1$s to return to full screen</string>
     <string name="live_return_hold">Hold %1$s to return to full screen</string>
     <string name="live_return_ok">Press %1$s on this channel for full screen</string>
+    <string name="set_a_update_playlists_on_start_expl">Download every playlist each time the app opens</string>
+    <string name="set_b_vod_audio">Movies &amp; Series Audio Language</string>
+    <string name="set_b_vod_audio_expl">Plays this language when the film or episode has it</string>
+    <string name="set_b_vod_audio_own">The File’s Own</string>
+    <string name="multi_add_hide">Hide the Add Tile</string>
+    <string name="multi_add_show">Show the Add Tile</string>
 </resources>

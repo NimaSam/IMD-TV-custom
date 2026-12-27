@@ -69,4 +69,10 @@
     <string name="live_return_press">Tryck på %1$s för att återgå till helskärm</string>
     <string name="live_return_hold">Håll in %1$s för att återgå till helskärm</string>
     <string name="live_return_ok">Tryck på %1$s på kanalen för helskärm</string>
+    <string name="set_a_update_playlists_on_start_expl">Ladda ner alla spellistor varje gång appen öppnas</string>
+    <string name="set_b_vod_audio">Ljudspråk för filmer och serier</string>
+    <string name="set_b_vod_audio_expl">Spelar det här språket när filmen eller avsnittet har det</string>
+    <string name="set_b_vod_audio_own">Filens eget</string>
+    <string name="multi_add_hide">Dölj rutan Lägg till</string>
+    <string name="multi_add_show">Visa rutan Lägg till</string>
 </resources>

@@ -69,4 +69,10 @@
     <string name="live_return_press">%1$sを押すと全画面に戻ります</string>
     <string name="live_return_hold">%1$sを長押しすると全画面に戻ります</string>
     <string name="live_return_ok">このチャンネルで%1$sを押すと全画面になります</string>
+    <string name="set_a_update_playlists_on_start_expl">アプリを開くたびにすべてのプレイリストをダウンロードします</string>
+    <string name="set_b_vod_audio">映画とシリーズの音声言語</string>
+    <string name="set_b_vod_audio_expl">映画やエピソードにこの言語があれば再生します</string>
+    <string name="set_b_vod_audio_own">ファイルの既定</string>
+    <string name="multi_add_hide">追加タイルを隠す</string>
+    <string name="multi_add_show">追加タイルを表示</string>
 </resources>

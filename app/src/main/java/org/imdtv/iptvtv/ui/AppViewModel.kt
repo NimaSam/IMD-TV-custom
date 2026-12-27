@@ -262,6 +262,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** #81: [ch] takes the main picture. */
     fun makeMultiMain(ch: org.imdtv.iptvtv.data.db.ChannelEntity) { multi.value = listOf(ch) + multi.value.filter { it.id != ch.id } }
 
+    fun setMultiAddTile(on: Boolean) { viewModelScope.launch { c.settings.update { it.copy(multiAddTile = on) } } }
     fun setMultiFrame(on: Boolean) { viewModelScope.launch { c.settings.update { it.copy(multiFrame = on) } } }
     fun setMultiPip(on: Boolean) { viewModelScope.launch { c.settings.update { it.copy(multiPip = on) } } }
 

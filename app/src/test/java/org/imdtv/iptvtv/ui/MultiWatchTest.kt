@@ -42,6 +42,7 @@ class MultiWatchTest {
     @Test fun addTileTakesTheNextGridSpace() {
         assertEquals(listOf(1), addTileSlots(1, pip = false)); assertEquals(listOf(3), addTileSlots(3, pip = false))
         assertEquals(emptyList<Int>(), addTileSlots(4, pip = false)); assertEquals(emptyList<Int>(), addTileSlots(2, pip = true))
+        assertEquals(emptyList<Int>(), addTileSlots(2, pip = false, shown = false)); assertEquals(listOf(1), addTileSlots(1, pip = false, shown = false)) // hidden: two halves
         assertEquals(emptyList<Int>(), addTileSlots(0, pip = false)) // nothing chosen yet: the panel is open instead
     }
 }

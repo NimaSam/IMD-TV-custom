@@ -69,4 +69,10 @@
     <string name="live_return_press">Apasă %1$s pentru a reveni la ecran complet</string>
     <string name="live_return_hold">Ține apăsat %1$s pentru a reveni la ecran complet</string>
     <string name="live_return_ok">Apasă %1$s pe acest canal pentru ecran complet</string>
+    <string name="set_a_update_playlists_on_start_expl">Descarcă toate listele de fiecare dată când se deschide aplicația</string>
+    <string name="set_b_vod_audio">Limba audio pentru filme și seriale</string>
+    <string name="set_b_vod_audio_expl">Redă această limbă când filmul sau episodul o are</string>
+    <string name="set_b_vod_audio_own">Cea a fișierului</string>
+    <string name="multi_add_hide">Ascunde caseta de adăugare</string>
+    <string name="multi_add_show">Arată caseta de adăugare</string>
 </resources>

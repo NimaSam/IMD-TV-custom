@@ -69,4 +69,10 @@
     <string name="live_return_press">%1$s drücken für Vollbild</string>
     <string name="live_return_hold">%1$s gedrückt halten für Vollbild</string>
     <string name="live_return_ok">%1$s auf diesem Sender für Vollbild</string>
+    <string name="set_a_update_playlists_on_start_expl">Alle Playlists bei jedem Öffnen der App herunterladen</string>
+    <string name="set_b_vod_audio">Tonsprache für Filme und Serien</string>
+    <string name="set_b_vod_audio_expl">Spielt diese Sprache, wenn der Film oder die Folge sie hat</string>
+    <string name="set_b_vod_audio_own">Wie in der Datei</string>
+    <string name="multi_add_hide">Kachel „Hinzufügen“ ausblenden</string>
+    <string name="multi_add_show">Kachel „Hinzufügen“ anzeigen</string>
 </resources>

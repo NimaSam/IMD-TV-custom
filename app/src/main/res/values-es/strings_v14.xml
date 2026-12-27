@@ -69,4 +69,10 @@
     <string name="live_return_press">Pulsa %1$s para volver a pantalla completa</string>
     <string name="live_return_hold">Mantén pulsado %1$s para volver a pantalla completa</string>
     <string name="live_return_ok">Pulsa %1$s en este canal para pantalla completa</string>
+    <string name="set_a_update_playlists_on_start_expl">Descargar todas las listas cada vez que se abre la aplicación</string>
+    <string name="set_b_vod_audio">Idioma del audio de películas y series</string>
+    <string name="set_b_vod_audio_expl">Reproduce este idioma si la película o el episodio lo tiene</string>
+    <string name="set_b_vod_audio_own">El del archivo</string>
+    <string name="multi_add_hide">Ocultar el recuadro de añadir</string>
+    <string name="multi_add_show">Mostrar el recuadro de añadir</string>
 </resources>

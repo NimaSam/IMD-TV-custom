@@ -69,4 +69,10 @@
     <string name="live_return_press">Tam ekrana dönmek için %1$s tuşuna basın</string>
     <string name="live_return_hold">Tam ekrana dönmek için %1$s tuşunu basılı tutun</string>
     <string name="live_return_ok">Tam ekran için bu kanalda %1$s tuşuna basın</string>
+    <string name="set_a_update_playlists_on_start_expl">Uygulama her açıldığında tüm oynatma listelerini indir</string>
+    <string name="set_b_vod_audio">Film ve dizi ses dili</string>
+    <string name="set_b_vod_audio_expl">Film veya bölümde varsa bu dili oynatır</string>
+    <string name="set_b_vod_audio_own">Dosyanın kendi dili</string>
+    <string name="multi_add_hide">Ekleme kutusunu gizle</string>
+    <string name="multi_add_show">Ekleme kutusunu göster</string>
 </resources>

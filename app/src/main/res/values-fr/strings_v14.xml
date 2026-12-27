@@ -69,4 +69,10 @@
     <string name="live_return_press">Appuyez sur %1$s pour revenir en plein écran</string>
     <string name="live_return_hold">Maintenez %1$s pour revenir en plein écran</string>
     <string name="live_return_ok">Appuyez sur %1$s sur cette chaîne pour le plein écran</string>
+    <string name="set_a_update_playlists_on_start_expl">Télécharger toutes les playlists à chaque ouverture de l’application</string>
+    <string name="set_b_vod_audio">Langue audio des films et séries</string>
+    <string name="set_b_vod_audio_expl">Lit cette langue si le film ou l’épisode la propose</string>
+    <string name="set_b_vod_audio_own">Celle du fichier</string>
+    <string name="multi_add_hide">Masquer la case d’ajout</string>
+    <string name="multi_add_show">Afficher la case d’ajout</string>
 </resources>

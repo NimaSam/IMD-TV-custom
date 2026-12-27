@@ -69,6 +69,9 @@ fun PlaylistUpdateRow(vm: SettingsViewModel) {
         s.playlistUpdateHours, { androidx.compose.ui.res.pluralStringResource(R.plurals.set_a_hours, it, it) }, default = org.imdtv.iptvtv.data.settings.AppSettings().playlistUpdateHours) { h ->
         vm.update { it.copy(playlistUpdateHours = h) }
     }
+    SwitchRow(stringResource(R.string.set_a_update_on_start), stringResource(R.string.set_a_update_playlists_on_start_expl), s.playlistUpdateOnStart) { on ->
+        vm.update { it.copy(playlistUpdateOnStart = on) }
+    }
 }
 
 /** One playlist: edit, use, update, delete (its EPG sources are under TV guide › EPG sources). Back closes it. */

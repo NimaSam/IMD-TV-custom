@@ -69,4 +69,10 @@
     <string name="live_return_press">Naciśnij %1$s, aby wrócić do pełnego ekranu</string>
     <string name="live_return_hold">Przytrzymaj %1$s, aby wrócić do pełnego ekranu</string>
     <string name="live_return_ok">Naciśnij %1$s na tym kanale, aby włączyć pełny ekran</string>
+    <string name="set_a_update_playlists_on_start_expl">Pobieraj wszystkie playlisty przy każdym otwarciu aplikacji</string>
+    <string name="set_b_vod_audio">Język dźwięku filmów i seriali</string>
+    <string name="set_b_vod_audio_expl">Odtwarza ten język, jeśli film lub odcinek go zawiera</string>
+    <string name="set_b_vod_audio_own">Domyślny pliku</string>
+    <string name="multi_add_hide">Ukryj kafelek dodawania</string>
+    <string name="multi_add_show">Pokaż kafelek dodawania</string>
 </resources>

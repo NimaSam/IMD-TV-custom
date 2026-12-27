@@ -69,4 +69,10 @@
     <string name="live_return_press">Druk op %1$s voor volledig scherm</string>
     <string name="live_return_hold">Houd %1$s ingedrukt voor volledig scherm</string>
     <string name="live_return_ok">Druk op %1$s op deze zender voor volledig scherm</string>
+    <string name="set_a_update_playlists_on_start_expl">Download alle afspeellijsten telkens als de app opent</string>
+    <string name="set_b_vod_audio">Audiotaal voor films en series</string>
+    <string name="set_b_vod_audio_expl">Speelt deze taal als de film of aflevering die heeft</string>
+    <string name="set_b_vod_audio_own">Die van het bestand</string>
+    <string name="multi_add_hide">Tegel Toevoegen verbergen</string>
+    <string name="multi_add_show">Tegel Toevoegen tonen</string>
 </resources>

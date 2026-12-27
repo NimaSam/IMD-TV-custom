@@ -47,6 +47,7 @@ import org.imdtv.iptvtv.ui.live.LiveViewModel
 @Composable
 fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, /** #81: the first channel fills the screen, the others sit small in its corner. */ pip: Boolean, onPip: (Boolean) -> Unit,
                      /** #210: thin frame round the picture. */ frame: Boolean, onFrame: (Boolean) -> Unit,
+                     /** The "Add a channel" tile once two or more play; off, they fill the screen. */ addTile: Boolean, onAddTile: (Boolean) -> Unit,
                      onMain: (ChannelEntity) -> Unit, onFull: (ChannelEntity) -> Unit, onRemove: (ChannelEntity) -> Unit, onAdd: () -> Unit,
                      /** #138: a channel's tile player, kept by the app while the guide is open to add one. */ tilePlayer: (Long) -> org.imdtv.iptvtv.player.PlayerManager,
                      /** 1.3: the channel panel ("Create your own Multi-Watch"), and what its ✓/⊕ does. */ pickerOpen: Boolean = false, onPicker: (Boolean) -> Unit = {},
@@ -66,7 +67,7 @@ fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, /** #81
         // One box whatever the layout, so a tile keeps its player (and stream) when the layout changes.
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
             val of = remember { HashMap<Long, FocusRequester>().let { all -> { ch: ChannelEntity? -> ch?.let { all.getOrPut(it.id) { FocusRequester() } } ?: FocusRequester.Default } } }
-            val adds = addTileSlots(channels.size, pip)
+            val adds = addTileSlots(channels.size, pip, addTile)
             val slots = channels.size + adds.size
             channels.forEachIndexed { i, ch ->
                 key(ch.id) {
@@ -115,7 +116,8 @@ fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, /** #81
         ContextMenu(ch.displayName(strip), listOf(stringResource(R.string.sports_watch_full) to { menuFor = null; onFull(ch) }) +
             (if (pip && ch.id != channels.firstOrNull()?.id) listOf(stringResource(R.string.multi_make_main) to { menuFor = null; onMain(ch) }) else emptyList()) + listOf(
             stringResource(if (pip) R.string.multi_layout_grid else R.string.multi_layout_pip) to { menuFor = null; onPip(!pip) },
-        ) + (if (!pip) listOf(stringResource(if (frame) R.string.multi_frame_tile else R.string.multi_frame_picture) to { menuFor = null; onFrame(!frame) }) else emptyList()) + listOf(
+        ) + (if (!pip) listOf(stringResource(if (frame) R.string.multi_frame_tile else R.string.multi_frame_picture) to { menuFor = null; onFrame(!frame) }) else emptyList()) +
+            (if (!pip && channels.size in 2 until org.imdtv.iptvtv.ui.MULTI_MAX) listOf(stringResource(if (addTile) R.string.multi_add_hide else R.string.multi_add_show) to { menuFor = null; onAddTile(!addTile) }) else emptyList()) + listOf(
             stringResource(R.string.multi_remove) to { menuFor = null; onRemove(ch) },
         ) + (if (channels.size < org.imdtv.iptvtv.ui.MULTI_MAX) listOf(stringResource(R.string.multi_add_channel) to { menuFor = null; onAdd() }) else emptyList())) { menuFor = null }
     }
@@ -134,7 +136,7 @@ private fun cornerKeys(i: Int, channels: List<ChannelEntity>, of: (ChannelEntity
 internal fun cycle(i: Int, dir: Int, n: Int) = if (n == 0) 0 else ((i + dir) % n + n) % n
 
 /** Where the grid's "+ Add a channel" tile goes: the next space, while there's room (none in the corner layout, none with nothing chosen yet). */
-internal fun addTileSlots(n: Int, pip: Boolean): List<Int> = if (pip || n == 0 || n >= MULTI_MAX) emptyList() else listOf(n)
+internal fun addTileSlots(n: Int, pip: Boolean, shown: Boolean = true): List<Int> = if (pip || !shown && n > 1 || n == 0 || n >= MULTI_MAX) emptyList() else listOf(n)
 
 internal class MultiRect(val x: Float, val y: Float, val w: Float, val h: Float)
 
