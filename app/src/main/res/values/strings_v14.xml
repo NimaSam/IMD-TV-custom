@@ -88,4 +88,7 @@
     <string name="set_a_home_channels">Channels</string>
     <string name="set_a_home_channels_expl">Where these two rows look for programmes</string>
     <string name="set_a_home_channels_both">Favourites and Recent Channels</string>
+    <string name="home_row_catchup">Continue Watching · Catch-Up</string>
+    <string name="set_a_playlist_colours">Playlist Colours</string>
+    <string name="set_a_playlist_colours_expl">A coloured dot on each channel’s logo and by the playlist’s name, to tell playlists apart</string>
 </resources>

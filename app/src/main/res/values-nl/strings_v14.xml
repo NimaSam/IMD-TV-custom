@@ -88,4 +88,7 @@
     <string name="set_a_home_channels">Zenders</string>
     <string name="set_a_home_channels_expl">Waar deze twee rijen programma\'s zoeken</string>
     <string name="set_a_home_channels_both">Favorieten en recente zenders</string>
+    <string name="home_row_catchup">Verder kijken · Catch-up</string>
+    <string name="set_a_playlist_colours">Kleuren van afspeellijsten</string>
+    <string name="set_a_playlist_colours_expl">Een gekleurde stip op elk zenderlogo en bij de naam van de afspeellijst, om ze uit elkaar te houden</string>
 </resources>

@@ -88,4 +88,7 @@
     <string name="set_a_home_channels">Kanalet</string>
     <string name="set_a_home_channels_expl">Ku kërkojnë programe këto dy rreshta</string>
     <string name="set_a_home_channels_both">Të preferuarat dhe kanalet e fundit</string>
+    <string name="home_row_catchup">Vazhdo shikimin · Catch-up</string>
+    <string name="set_a_playlist_colours">Ngjyrat e listave</string>
+    <string name="set_a_playlist_colours_expl">Një pikë me ngjyrë te logoja e çdo kanali dhe pranë emrit të listës, për t\'i dalluar</string>
 </resources>

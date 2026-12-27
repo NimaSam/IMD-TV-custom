@@ -247,7 +247,7 @@ fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui
     if (picking) org.imdtv.iptvtv.ui.ContextMenu(stringResource(R.string.live_rail_pick_playlist), others.map { o ->
         o.provider.railTitle() to { picking = false; vm.usePlaylistAt(o.provider.id, null); state.railOpen = false }
     }) { picking = false }
-    Box(modifier) {
+    Box(modifier) { androidx.compose.runtime.CompositionLocalProvider(LocalHeaderPlaylist provides vm.playlistId.collectAsState().value) {
         Rail(rail.orEmpty(), entry?.key, state.railFocus, state.railMove,
             keepKey = when (val m = state.menu) { is GuideMenu.Category -> "c${m.cat.id}"; is GuideMenu.CopyTo -> "c${m.cat.id}"; is GuideMenu.CopyToNew -> "c${m.cat.id}"; is GuideMenu.RenameCategory -> "c${m.cat.id}"; is GuideMenu.Group -> "g${m.g.id}"; else -> null },
             focusKey = state.railFocusKey,
@@ -271,7 +271,7 @@ fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui
             onFocusPick = if (vm.settings.collectAsState().value.railOpenOnFocus) { { e -> if (e.key != entry?.key) vm.select(e) } } else null,
             // #172: docked under the top menu (not TV Friend's side menu), Up from the top goes to it, as Back does.
             onUpOut = if (docked && onLeft == null) { { state.heldFocus = menu; state.railOpen = false } } else null)
-    }
+    } }
 }
 
 /** Back in TV guide › Go to the categories (#31); also with nothing playing (#181). */
@@ -289,6 +289,9 @@ internal fun Modifier.backOpensRail(vm: LiveViewModel, state: GuideState): Modif
     return onFocusChanged { focused = it.hasFocus; if (focused) state.heldFocus = null }
 }
 
+/** The playlist a rail's header row is for ([SectionRowBox] shows its colour). */
+internal val LocalHeaderPlaylist = androidx.compose.runtime.compositionLocalOf<Long?> { null }
+
 /** A playlist header or nested category row in a rail's playlist sections; Right acts like OK, as on the other rows. */
 @Composable
 internal fun SectionRowBox(title: String, trailing: String, header: Boolean, nested: Boolean, onClick: () -> Unit, focusBg: Color, focusFg: Color) {
@@ -301,6 +304,7 @@ internal fun SectionRowBox(title: String, trailing: String, header: Boolean, nes
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val fg = if (f) focusFg else Color.White
+            if (header) org.imdtv.iptvtv.ui.LocalPlaylistColours.current[LocalHeaderPlaylist.current]?.let { org.imdtv.iptvtv.ui.PlaylistDot(it, Modifier.padding(end = 7.dp)) }
             Text(title, fontSize = 14.sp, fontWeight = if (header) FontWeight.SemiBold else FontWeight.Normal, color = fg, maxLines = 1,
                 overflow = if (f) TextOverflow.Clip else TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).then(if (f) Modifier.marquee(RAIL_MARQUEE_TIMES) else Modifier))

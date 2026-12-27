@@ -124,13 +124,13 @@ enum class LogoSize(@StringRes val labelRes: Int, val scale: Float) { MEDIUM(R.s
 /** Glass themes' top menu (1.3): how each tab is drawn, and how much the picture behind the bar is dimmed. */
 enum class TopMenuStyle(@StringRes val labelRes: Int) { ICON_NAME(R.string.set_a_top_style_icon_name), NAME(R.string.set_a_top_style_name), ICON(R.string.set_a_top_style_icon) }
 /** Home's rows, in their order on the page: key and title. */
-val HOME_ROWS = listOf("movies" to R.string.home_row_movies, "series" to R.string.home_row_series, "favourites" to R.string.home_row_favourites,
+val HOME_ROWS = listOf("movies" to R.string.home_row_movies, "series" to R.string.home_row_series, "catchup" to R.string.home_row_catchup, "favourites" to R.string.home_row_favourites,
     "soon" to R.string.home_row_soon, "tonight" to R.string.home_row_tonight,
     "sport" to R.string.home_row_sport, "recent" to R.string.home_row_recent, "multiview" to R.string.home_row_multiview)
 
 /** Home's content rows top to bottom: the saved order ([AppSettings.homeOrder]), unknown keys dropped and any missing row added at the end. */
 fun homeRowOrder(saved: List<String>): List<String> {
-    val all = listOf("sport", "favourites", "soon", "tonight", "recent", "movies", "series") // the default: sport first, then favourites and recently watched
+    val all = listOf("sport", "favourites", "soon", "tonight", "recent", "movies", "series", "catchup") // the default: sport first, then favourites and recently watched
     return saved.filter { it in all }.distinct() + all.filter { it !in saved }
 }
 
@@ -498,6 +498,8 @@ data class AppSettings(
     val playerDescription: Boolean = false,
     /** The list of changes shown once after an update. */
     val whatsNewOn: Boolean = true,
+    /** Each playlist has its own colour, a dot on its channels' logos and beside its name (Discord, 24 Dec). */
+    val playlistColours: Boolean = false,
     /** Home's Starting Soon and Tonight: "" = Favourites and recent channels, "fav" = Favourites, else one of your categories by name (Discord, 22 Dec). */
     val homeChannels: String = "",
     /** Appearance › Font: "" = the theme's own, or "DOSIS" (Discord, 23 Dec). */

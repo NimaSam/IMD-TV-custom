@@ -60,6 +60,7 @@ import org.imdtv.iptvtv.data.repo.CategoryRepository
 import org.imdtv.iptvtv.data.repo.GuideRepository
 import org.imdtv.iptvtv.data.repo.eventTitle
 import org.imdtv.iptvtv.data.repo.nameGuideTitle
+import org.imdtv.iptvtv.data.repo.playable
 import org.imdtv.iptvtv.data.repo.RailEntry
 import org.imdtv.iptvtv.data.repo.RailItem
 import org.imdtv.iptvtv.data.repo.RailRepository
@@ -97,6 +98,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     val playlistNames: StateFlow<Map<Long, String>> = c.db.providerDao().observeAll().map { l -> l.associate { it.id to it.name } }
         .distinctUntilChanged().stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
     /** The guide's playlist (#106). */
+    val playlistId: StateFlow<Long?> = provider.map { it?.id }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val playlistName: StateFlow<String?> = provider.map { it?.name }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     // Keyed on the id only: the provider row also changes on every sync (lastSync) and name-strip edit.
@@ -457,9 +459,18 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
             // vod: seekable, and not the live .ts reconnect path or the live stall watchdog.
             player.play(urls[0], prov.userAgent, prov.login(), vod = true, startMs = startMs, fallbackUrl = urls.getOrNull(1), lengthMs = p.stop - p.start,
                 channelAudioDelayMs = channelAudioDelay(ch))
+            c.watchProgress.startCatchUp(urls, p.stop - p.start) { pos, done -> c.background.launch {
+                c.catchUpHistory.save(org.imdtv.iptvtv.data.repo.CatchUpLeft(ch.id, p.title, p.desc, p.start, p.stop, p.icon, pos, System.currentTimeMillis()), done)
+            } }
             openCatchUp.tryEmit("${ch.displayName(strip.value)} · ${p.title}")
         }
     }
+
+    /** Home's Continue Watching · Catch-Up: programmes left part-way that the provider still has, the last one watched first. */
+    val catchUpLeft: StateFlow<List<Pair<ChannelEntity, org.imdtv.iptvtv.data.repo.CatchUpLeft>>> = combine(c.catchUpHistory.left, c.settings.settings.map { it.catchUpOn }.distinctUntilChanged(), ::Pair)
+        .map { (l, on) -> if (!on || l.isEmpty()) emptyList() else l.playable(c.db.channelDao().byIds(l.map { it.channelId }.distinct()), System.currentTimeMillis()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    fun forgetCatchUp(e: org.imdtv.iptvtv.data.repo.CatchUpLeft) { c.background.launch { c.catchUpHistory.save(e, done = true) } }
 
     /** Full screen, Left held on a catch-up channel: catch-up of the programme on now, 30 s behind live; [fromStart]: from its start (#140). */
     fun jumpBack(ch: ChannelEntity, fromStart: Boolean = false) {

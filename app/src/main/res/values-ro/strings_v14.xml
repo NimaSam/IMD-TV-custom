@@ -88,4 +88,7 @@
     <string name="set_a_home_channels">Canale</string>
     <string name="set_a_home_channels_expl">Unde caută programe aceste două rânduri</string>
     <string name="set_a_home_channels_both">Favorite și canale recente</string>
+    <string name="home_row_catchup">Continuă vizionarea · Catch-up</string>
+    <string name="set_a_playlist_colours">Culorile playlisturilor</string>
+    <string name="set_a_playlist_colours_expl">Un punct colorat pe sigla fiecărui canal și lângă numele playlistului, ca să le deosebești</string>
 </resources>

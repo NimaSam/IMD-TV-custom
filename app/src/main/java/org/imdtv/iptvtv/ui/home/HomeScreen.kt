@@ -157,6 +157,7 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
     val recents by live.recents.collectAsState()
     val progs by live.homeProgrammes.collectAsState()
     val upcoming by live.homeUpcoming.collectAsState()
+    val catchUp by live.catchUpLeft.collectAsState()
     val now by live.now.collectAsState()
     val strip by live.strip.collectAsState()
     val logoSource by live.logoSource.collectAsState()
@@ -179,6 +180,7 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
     val rows = listOfNotNull(
         movies?.takeIf { it.isNotEmpty() && "movies" !in hidden }?.let { HomeRow("movies", R.string.home_row_movies, posters = it) },
         series?.takeIf { it.isNotEmpty() && "series" !in hidden }?.let { HomeRow("series", R.string.home_row_series, posters = it) },
+        catchUp.takeIf { it.isNotEmpty() && "catchup" !in hidden }?.let { l -> HomeRow("catchup", R.string.home_row_catchup, l.map { (ch, e) -> ch to e.programme }) },
         favourites.takeIf { it.isNotEmpty() && "favourites" !in hidden }?.let { l -> HomeRow("favourites", R.string.home_row_favourites, l.map { it to onNow(progs, it, now) }) },
         sport.takeIf { it.isNotEmpty() }?.let { l -> HomeRow("sport", R.string.home_row_sport, l) },
         // From the guide already loaded for these two rows' channels.
@@ -194,6 +196,9 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
 
     var drop by remember { mutableStateOf<VodItem?>(null) }
     drop?.let { org.imdtv.iptvtv.ui.vod.ContinueMenu(vod, it) { drop = null } }
+
+    var forget by remember { mutableStateOf<org.imdtv.iptvtv.data.repo.CatchUpLeft?>(null) }
+    forget?.let { e -> org.imdtv.iptvtv.ui.ContextMenu(e.title, listOf(stringResource(R.string.vod_remove_continue) to { live.forgetCatchUp(e); forget = null })) { forget = null } }
 
     // #279: the Sport On Now card highlighted, and the UHD channels showing its event once it has rested there.
     var sportCard by remember { mutableStateOf<Pair<ChannelEntity, GuideProgramme>?>(null) }
@@ -211,7 +216,7 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
     (hero as? ChannelEntity)?.let { ch -> if (settings.autoplayOnScroll) LaunchedEffect(ch.id) { delay(1_000); if (previewingId != ch.id) live.preview(ch) } }
 
     // Back from a details page or full screen lands on the card opened; a fresh Home on the first card.
-    val keyOf = { r: HomeRow, i: Int -> r.key + ":" + (r.channels.getOrNull(i)?.first?.id ?: r.posters.getOrNull(i)?.id) }
+    val keyOf = { r: HomeRow, i: Int -> r.key + ":" + (r.channels.getOrNull(i)?.first?.id ?: r.posters.getOrNull(i)?.id) + if (r.key == "catchup") "@" + r.channels.getOrNull(i)?.second?.start else "" } // a channel can have several
     val back = remember { live.homeKey }
     val first = remember { FocusRequester() }
     val target = back?.takeIf { k -> rows.any { r -> (0 until maxOf(r.channels.size, r.posters.size)).any { keyOf(r, it) == k } } || (k == "multiview" && multi) }
@@ -264,6 +269,12 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
                             val item = r.posters[i]
                             Poster(item, (if (keyOf(r, i) == target) Modifier.focusRequester(first) else Modifier).onLongOk { drop = item }, progress = progressFraction(item, progress), height = 150.dp,
                                 onFocused = { hero = item }, onClick = { live.homeKey = keyOf(r, i); onOpen(item) })
+                        } else if (r.key == "catchup") items(r.channels.size, key = { it }) { i -> // by place, as the posters
+                            val (ch, p) = r.channels[i]
+                            val e = catchUp.getOrNull(i)?.second
+                            ChannelCard(ch, p, now, (p?.let { org.imdtv.iptvtv.ui.dayDate(it.start) + " " + clockTime(it.start) + " · " }).orEmpty() + ch.displayName(strip), logoSource,
+                                (if (keyOf(r, i) == target) Modifier.focusRequester(first) else Modifier).onLongOk { forget = e }, progress = e?.let { (it.positionMs.toFloat() / (it.stop - it.start).coerceAtLeast(1)).coerceIn(0f, 1f) },
+                                onFocused = { hero = p?.let { GuideHit(ch, it) }; sportCard = null }) { live.homeKey = keyOf(r, i); e?.let { live.playCatchUp(ch, it.programme, it.positionMs) } }
                         } else items(r.channels.size, key = { r.channels[it].first.id }) { i ->
                             val (ch, p) = r.channels[i]
                             ChannelCard(ch, p, now, (if (r.later && p != null) clockTime(p.start) + " · " else "") + ch.displayName(strip), logoSource, (if (keyOf(r, i) == target) Modifier.focusRequester(first) else Modifier)
@@ -336,7 +347,7 @@ private fun HomeHero(hero: Any?, ch: ChannelEntity?, progs: Map<Long, List<Guide
 /** A channel on Home: its logo on a glass tile, then its name, the programme on now and how far through it is. */
 @Composable
 private fun ChannelCard(ch: ChannelEntity, p: GuideProgramme?, now: Long, name: String, logoSource: List<org.imdtv.iptvtv.data.settings.LogoKind>, modifier: Modifier,
-                        onFocused: () -> Unit, onClick: () -> Unit) {
+                        /** Catch-up: how much was watched; null = how far through it is now. */ progress: Float? = null, onFocused: () -> Unit, onClick: () -> Unit) {
     FocusBox(onClick = onClick, onFocused = onFocused, modifier = modifier) { f ->
         Column(Modifier.width(196.dp)) {
             Box(Modifier.fillMaxWidth().height(110.dp).clip(RoundedCornerShape(10.dp)).glass(RoundedCornerShape(10.dp)).background(Color(0x26FFFFFF))
@@ -354,7 +365,7 @@ private fun ChannelCard(ch: ChannelEntity, p: GuideProgramme?, now: Long, name: 
             Text(name, fontSize = 11.sp, color = LocalTheme.current.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             p?.takeIf { it.start <= now }?.let {
                 Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x33FFFFFF))) {
-                    Box(Modifier.fillMaxWidth(progressOf(it, now)).fillMaxHeight().background(Color.White))
+                    Box(Modifier.fillMaxWidth(progress ?: progressOf(it, now)).fillMaxHeight().background(Color.White))
                 }
             }
         }

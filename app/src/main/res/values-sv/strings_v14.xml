@@ -88,4 +88,7 @@
     <string name="set_a_home_channels">Kanaler</string>
     <string name="set_a_home_channels_expl">Var de här två raderna letar efter program</string>
     <string name="set_a_home_channels_both">Favoriter och senaste kanaler</string>
+    <string name="home_row_catchup">Fortsätt titta · Catch-up</string>
+    <string name="set_a_playlist_colours">Spellisternas färger</string>
+    <string name="set_a_playlist_colours_expl">En färgad prick på varje kanals logotyp och vid spellistans namn, för att skilja dem åt</string>
 </resources>

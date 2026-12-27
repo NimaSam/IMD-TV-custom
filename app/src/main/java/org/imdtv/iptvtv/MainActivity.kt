@@ -168,7 +168,9 @@ class MainActivity : ComponentActivity() {
             // The same goes for density: layouts are designed on a 960x540 dp canvas (1080p at 320 dpi); a box reporting a lower
             // dpi (ugoos SK4, issue #3) drew everything smaller and the guide stopped short of the right edge.
             val fit = minOf(conf.screenWidthDp / 960f, conf.screenHeightDp / 540f) * density.density
-            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(fit, 1f),
+            val playlistColours by remember { (application as IptvApp).container.let { c -> kotlinx.coroutines.flow.combine(c.settings.settings.map { it.playlistColours }.distinctUntilChanged(), c.db.providerDao().observeAll()) { on, l ->
+                if (on) org.imdtv.iptvtv.ui.playlistColours(l.map { it.id }) else emptyMap() }.distinctUntilChanged() } }.collectAsState(emptyMap())
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(fit, 1f), org.imdtv.iptvtv.ui.LocalPlaylistColours provides playlistColours,
                 LocalTheme provides theme, LocalGlassBackdrop provides backdrop,
                 org.imdtv.iptvtv.ui.LocalShowNumbers provides app.settings.collectAsState().value.showChannelNumbers,
                 org.imdtv.iptvtv.ui.LocalRailHoldJump provides app.settings.collectAsState().value.railHoldJump,

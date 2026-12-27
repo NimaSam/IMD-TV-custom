@@ -88,4 +88,7 @@
     <string name="set_a_home_channels">Kanały</string>
     <string name="set_a_home_channels_expl">Gdzie te dwa rzędy szukają programów</string>
     <string name="set_a_home_channels_both">Ulubione i ostatnie kanały</string>
+    <string name="home_row_catchup">Kontynuuj oglądanie · Catch-up</string>
+    <string name="set_a_playlist_colours">Kolory playlist</string>
+    <string name="set_a_playlist_colours_expl">Kolorowa kropka na logo kanału i przy nazwie playlisty, aby je odróżnić</string>
 </resources>

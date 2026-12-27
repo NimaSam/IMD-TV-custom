@@ -129,6 +129,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val playerTags = booleanPreferencesKey("player_tags")
     private val playerDescription = booleanPreferencesKey("player_description")
     private val whatsNewOn = booleanPreferencesKey("whats_new_on")
+    private val playlistColours = booleanPreferencesKey("playlist_colours")
     private val homeChannels = stringPreferencesKey("home_channels")
     private val appFont = stringPreferencesKey("app_font")
     private val askFromStart = booleanPreferencesKey("ask_from_start")
@@ -318,6 +319,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             playerTags = this[playerTags] ?: d.playerTags,
             playerDescription = this[playerDescription] ?: d.playerDescription,
             whatsNewOn = this[whatsNewOn] ?: d.whatsNewOn,
+            playlistColours = this[playlistColours] ?: d.playlistColours,
             homeChannels = this[homeChannels] ?: d.homeChannels,
             appFont = this[appFont] ?: d.appFont,
             askFromStart = this[askFromStart] ?: d.askFromStart,
@@ -486,6 +488,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[playerTags] = s.playerTags
         this[playerDescription] = s.playerDescription
         this[whatsNewOn] = s.whatsNewOn
+        this[playlistColours] = s.playlistColours
         this[homeChannels] = s.homeChannels
         this[appFont] = s.appFont
         this[askFromStart] = s.askFromStart

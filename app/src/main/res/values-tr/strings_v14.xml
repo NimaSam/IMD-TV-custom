@@ -88,4 +88,7 @@
     <string name="set_a_home_channels">Kanallar</string>
     <string name="set_a_home_channels_expl">Bu iki satırın program aradığı yer</string>
     <string name="set_a_home_channels_both">Favoriler ve son kanallar</string>
+    <string name="home_row_catchup">İzlemeye devam et · Catch-up</string>
+    <string name="set_a_playlist_colours">Liste renkleri</string>
+    <string name="set_a_playlist_colours_expl">Listeleri ayırt etmek için her kanalın logosunda ve liste adının yanında renkli bir nokta</string>
 </resources>

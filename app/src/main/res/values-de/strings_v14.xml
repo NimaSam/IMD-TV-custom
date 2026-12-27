@@ -88,4 +88,7 @@
     <string name="set_a_home_channels">Sender</string>
     <string name="set_a_home_channels_expl">Wo diese beiden Reihen nach Sendungen suchen</string>
     <string name="set_a_home_channels_both">Favoriten und zuletzt gesehene Sender</string>
+    <string name="home_row_catchup">Weiterschauen · Catch-up</string>
+    <string name="set_a_playlist_colours">Playlist-Farben</string>
+    <string name="set_a_playlist_colours_expl">Ein farbiger Punkt am Senderlogo und beim Playlist-Namen, um Playlists zu unterscheiden</string>
 </resources>

@@ -88,4 +88,7 @@
     <string name="set_a_home_channels">Canais</string>
     <string name="set_a_home_channels_expl">Onde estas duas linhas procuram programas</string>
     <string name="set_a_home_channels_both">Favoritos e canais recentes</string>
+    <string name="home_row_catchup">Continuar a ver · Catch-up</string>
+    <string name="set_a_playlist_colours">Cores das listas</string>
+    <string name="set_a_playlist_colours_expl">Um ponto colorido no logótipo de cada canal e junto ao nome da lista, para as distinguir</string>
 </resources>

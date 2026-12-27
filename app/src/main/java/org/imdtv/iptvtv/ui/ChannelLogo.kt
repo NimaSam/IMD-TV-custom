@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.R
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.tv.material3.Text
@@ -90,6 +91,13 @@ fun ChannelLogo(ch: ChannelEntity, source: List<LogoKind>, modifier: Modifier = 
             Text((ch.customNumber ?: ch.number)?.toString()?.takeIf { LocalShowNumbers.current } ?: stringResource(R.string.live_logo_tv), fontSize = fontSize, fontWeight = FontWeight.Bold, color = Color.White)
         }
     }
+    LocalPlaylistColours.current[ch.providerId]?.let { dot ->
+        Box(modifier) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalPlaylistColours provides emptyMap()) { ChannelLogo(ch, source, Modifier.fillMaxSize(), fontSize, fallback) }
+            PlaylistDot(dot, Modifier.align(Alignment.BottomEnd))
+        }
+        return
+    }
     val urls = shownLogos(ch, source)
     var tried by remember(urls) { mutableIntStateOf(0) } // failed loads so far: e.g. tv-logos unreachable → playlist logo
     val url = urls.getOrNull(tried)
@@ -98,3 +106,14 @@ fun ChannelLogo(ch: ChannelEntity, source: List<LogoKind>, modifier: Modifier = 
         contentScale = if (LocalLogoEven.current) EvenLogos else ContentScale.Fit, loading = { tile() }, error = { tile() },
         onError = { if (tried < urls.size) tried++ })
 }
+
+/** Playlist Colours: each playlist's own colour by its id; empty with the setting off. */
+val LocalPlaylistColours = androidx.compose.runtime.staticCompositionLocalOf<Map<Long, androidx.compose.ui.graphics.Color>> { emptyMap() }
+private val PLAYLIST_COLOURS = listOf(0xFF4FC3F7, 0xFFFFB300, 0xFF66BB6A, 0xFFF06292, 0xFFBA68C8, 0xFFFF7043, 0xFF26A69A, 0xFFD4E157).map { androidx.compose.ui.graphics.Color(it) }
+/** In the order they were added, so moving one in Settings doesn't recolour the rest. shortcut: a ninth playlist shares the first's colour, add colours if anyone has that many. */
+fun playlistColours(ids: List<Long>) = ids.sorted().withIndex().associate { (i, id) -> id to PLAYLIST_COLOURS[i % PLAYLIST_COLOURS.size] }
+
+/** Dark edged, so it shows on a logo of its own colour. */
+@Composable
+fun PlaylistDot(colour: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier) =
+    Box(modifier.size(9.dp).background(androidx.compose.ui.graphics.Color(0xCC000000), androidx.compose.foundation.shape.CircleShape).padding(1.5.dp).background(colour, androidx.compose.foundation.shape.CircleShape))

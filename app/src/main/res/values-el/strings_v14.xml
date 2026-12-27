@@ -88,4 +88,7 @@
     <string name="set_a_home_channels">Κανάλια</string>
     <string name="set_a_home_channels_expl">Πού ψάχνουν προγράμματα αυτές οι δύο σειρές</string>
     <string name="set_a_home_channels_both">Αγαπημένα και πρόσφατα κανάλια</string>
+    <string name="home_row_catchup">Συνέχεια παρακολούθησης · Catch-up</string>
+    <string name="set_a_playlist_colours">Χρώματα λιστών</string>
+    <string name="set_a_playlist_colours_expl">Μια χρωματιστή κουκκίδα στο λογότυπο κάθε καναλιού και δίπλα στο όνομα της λίστας, για να τις ξεχωρίζεις</string>
 </resources>

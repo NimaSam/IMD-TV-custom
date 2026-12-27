@@ -125,6 +125,7 @@ fun AppearanceLiveRows(vm: SettingsViewModel, first: FocusRequester) {
     ChoiceRow(stringResource(R.string.set_a_wide_names), stringResource(R.string.set_a_wide_names_expl), org.imdtv.iptvtv.data.settings.ChannelWidth.entries, s.channelWidth, { stringResource(it.labelRes) }, default = AppSettings().channelWidth) { v -> vm.update { it.copy(channelWidth = v) } }
     SwitchRow(stringResource(R.string.set_a_mark_playing), stringResource(R.string.set_a_mark_playing_expl), s.markPlaying) { on -> vm.update { it.copy(markPlaying = on) } }
     SettingsHeading(R.string.set_h_playlist_name)
+    SwitchRow(stringResource(R.string.set_a_playlist_colours), stringResource(R.string.set_a_playlist_colours_expl), s.playlistColours) { on -> vm.update { it.copy(playlistColours = on) } }
     SwitchRow(stringResource(R.string.set_a_playlist_guide), stringResource(R.string.set_a_playlist_guide_expl), s.playlistInGuide) { on -> vm.update { it.copy(playlistInGuide = on) } }
     SwitchRow(stringResource(R.string.set_a_playlist_player), stringResource(R.string.set_a_playlist_player_expl), s.playlistInPlayer) { on -> vm.update { it.copy(playlistInPlayer = on) } }
     SettingsHeading(R.string.set_h_player_info)

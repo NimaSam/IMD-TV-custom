@@ -173,6 +173,7 @@ class AppContainer(context: Context) {
     }
     /** First access must be on the main thread. */
     val playerManager: PlayerManager by player
+    val catchUpHistory by lazy { org.imdtv.iptvtv.data.repo.CatchUpHistory(java.io.File(context.filesDir, "catchup_left.json")) }
     /** First access on the main thread, like the player (first played movie or episode). */
     val watchProgress by lazy { org.imdtv.iptvtv.player.WatchProgress(playerManager, db.progressDao(), background) { providerRepository.reportProgress(it) } }
 

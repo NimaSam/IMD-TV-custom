@@ -283,15 +283,16 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
             onSave = { vm.renameCategory(cat, it); renaming = null }) { renaming = null } }
         val expanded by vm.expandedPlaylists.collectAsState()
         val activeTitle = vm.activeProvider.collectAsState().value?.railTitle()
+        val activeId = vm.activeProvider.collectAsState().value?.id
         val rail = @Composable { inColumn: Boolean ->
-            VodRail(cats, gridCat?.id, railFocus, onLongPress = { c -> catMenu = c },
+            androidx.compose.runtime.CompositionLocalProvider(org.imdtv.iptvtv.ui.live.LocalHeaderPlaylist provides activeId) { VodRail(cats, gridCat?.id, railFocus, onLongPress = { c -> catMenu = c },
                 onPick = { vm.gridCategory.value = it; railOpen = false },
                 // Celestial Q: Left/Back fold the list back into the menu, as in its guide.
                 onClose = { if (inColumn) toMenu = true; railOpen = false; refocus++ },
                 others = others, expanded = expanded,
                 onToggle = { id -> vm.expandedPlaylists.value = vm.expandedPlaylists.value.toggled(id) },
                 onPickOther = { cat -> if (vm.openOther(cat)) onUsePlaylist(cat); railOpen = false },
-                activeTitle = activeTitle, inColumn = inColumn)
+                activeTitle = activeTitle, inColumn = inColumn) }
         }
         if (qCats != null) {
             val heading = stringResource(if (kind == org.imdtv.iptvtv.data.model.Kind.SERIES) R.string.live_tab_series else R.string.live_tab_movies)

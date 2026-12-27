@@ -88,4 +88,7 @@
     <string name="set_a_home_channels">Chaînes</string>
     <string name="set_a_home_channels_expl">Où ces deux rangées cherchent des programmes</string>
     <string name="set_a_home_channels_both">Favoris et chaînes récentes</string>
+    <string name="home_row_catchup">Reprendre · Catch-up</string>
+    <string name="set_a_playlist_colours">Couleurs des playlists</string>
+    <string name="set_a_playlist_colours_expl">Un point de couleur sur le logo de chaque chaîne et près du nom de la playlist, pour les distinguer</string>
 </resources>

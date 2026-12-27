@@ -88,4 +88,7 @@
     <string name="set_a_home_channels">チャンネル</string>
     <string name="set_a_home_channels_expl">この2つの列が番組を探す場所</string>
     <string name="set_a_home_channels_both">お気に入りと最近のチャンネル</string>
+    <string name="home_row_catchup">続きを見る · 見逃し視聴</string>
+    <string name="set_a_playlist_colours">プレイリストの色</string>
+    <string name="set_a_playlist_colours_expl">チャンネルのロゴとプレイリスト名に色の点を付けて、見分けやすくします</string>
 </resources>
