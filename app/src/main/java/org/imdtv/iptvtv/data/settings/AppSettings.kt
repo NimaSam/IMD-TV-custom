@@ -146,6 +146,9 @@ enum class TopMenuDim(@StringRes val labelRes: Int) { LIGHT(R.string.set_a_top_d
 /** Settings › Channels › Channel display: what the TV guide's channel column shows. */
 enum class GuideChannelDisplay(@StringRes val labelRes: Int) { NAME(R.string.set_a_guide_display_name), LOGO(R.string.set_a_guide_display_logo), BOTH(R.string.set_a_guide_display_both) }
 
+/** [folder]: the backup folder, or the network share when that's on. */
+enum class BackupTo(val folder: Boolean, val drive: Boolean) { FOLDER(true, false), DRIVE(false, true), BOTH(true, true) }
+
 /** An arrow key while live TV plays full screen (#21). */
 enum class Dpad { UP, DOWN, LEFT, RIGHT }
 
@@ -486,6 +489,8 @@ data class AppSettings(
     val tmdbDetails: Boolean = false,
     /** Backups go to the network share recordings use (Discord, 21 Dec). */
     val backupNas: Boolean = false,
+    /** Where Back Up Now saves once Google Drive is connected (user, 28 Dec). */
+    val backupTo: BackupTo = BackupTo.BOTH,
     /** #185: Up on the guide's top channel goes to the preview; OK there opens it full screen. */
     val upToPreview: Boolean = false,
     /** Live full screen: Back flips to the last channel, held it leaves (Discord, 23 Dec). */

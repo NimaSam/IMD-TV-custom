@@ -460,9 +460,12 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
                 catch (e: Exception) { str(R.string.set_b_backup_save_failed, restoreMessage(e)) }
             backupStatus.value = tried {
                 val json = kotlinx.coroutines.withContext(Dispatchers.Default) { encodeBackup(c.backup.create(withLogins)) }
-                // The share or else this box, and Google Drive as well when it's connected (user, 27 Dec); one failing doesn't stop the other.
-                val usual = tried { backupSmb()?.let { org.imdtv.iptvtv.data.backup.writeBackupToShare(getApplication(), json, it) } ?: writeBackup(getApplication(), json, settings.value.backupFolder) }
-                val drive = c.drive?.takeIf { it.account.value != null }?.let { d -> tried { str(R.string.set_b_saved_to, d.save(json), org.imdtv.iptvtv.data.backup.GoogleDrive.NAME) } }
+                // Save Backups To, or the usual place (the share or else this box) without Google Drive; one failing doesn't stop the other.
+                val to = settings.value.backupTo
+                val d = c.drive?.takeIf { it.account.value != null }
+                val usual = if (d != null && !to.folder) null
+                    else tried { backupSmb()?.let { org.imdtv.iptvtv.data.backup.writeBackupToShare(getApplication(), json, it) } ?: writeBackup(getApplication(), json, settings.value.backupFolder) }
+                val drive = d?.takeIf { to.drive }?.let { tried { str(R.string.set_b_saved_to, it.save(json), org.imdtv.iptvtv.data.backup.GoogleDrive.NAME) } }
                 listOfNotNull(usual, drive).joinToString("\n")
             }
         }

@@ -123,6 +123,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val vodUnwatchedFavs = booleanPreferencesKey("vod_unwatched_favs")
     private val tmdbDetails = booleanPreferencesKey("tmdb_details")
     private val backupNas = booleanPreferencesKey("backup_nas")
+    private val backupTo = stringPreferencesKey("backup_to")
     private val upToPreview = booleanPreferencesKey("up_to_preview")
     private val backLastChannel = booleanPreferencesKey("back_last_channel")
     private val arrowsSkip = booleanPreferencesKey("arrows_skip")
@@ -316,6 +317,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             vodUnwatchedFavs = this[vodUnwatchedFavs] ?: d.vodUnwatchedFavs,
             tmdbDetails = this[tmdbDetails] ?: d.tmdbDetails,
             backupNas = this[backupNas] ?: d.backupNas,
+            backupTo = BackupTo.entries.find { it.name == this[backupTo] } ?: d.backupTo,
             upToPreview = this[upToPreview] ?: d.upToPreview,
             backLastChannel = this[backLastChannel] ?: d.backLastChannel,
             arrowsSkip = this[arrowsSkip] ?: d.arrowsSkip,
@@ -488,6 +490,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[vodUnwatchedFavs] = s.vodUnwatchedFavs
         this[tmdbDetails] = s.tmdbDetails
         this[backupNas] = s.backupNas
+        this[backupTo] = s.backupTo.name
         this[upToPreview] = s.upToPreview
         this[backLastChannel] = s.backLastChannel
         this[arrowsSkip] = s.arrowsSkip

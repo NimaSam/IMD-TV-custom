@@ -114,7 +114,10 @@
     <string name="trakt_notice">IMD TV përdor Trakt, por nuk është miratuar apo certifikuar nga Trakt.</string>
     <string name="vod_trakt_watchlist">Lista e Trakt për të parë</string>
     <string name="drive_connect">Lidh Google Drive</string>
-    <string name="drive_also">Çdo kopje rezervë ruhet edhe këtu, përveç dosjes së kopjeve ose ndarjes në rrjet</string>
+    <string name="drive_also">Mbaj kopjet në Google Drive-in tënd</string>
+    <string name="backup_to">Ruaj kopjet në</string>
+    <string name="backup_to_expl">Ku ruhet skedari i kopjes</string>
+    <string name="backup_to_both">Të dyja</string>
     <string name="drive_expl">Kopjet rezervë shkojnë në Google Drive-in tënd, në dosjen IMD TV Backups. IMD TV sheh vetëm skedarët që ka krijuar vetë</string>
     <string name="drive_connected">Lidhur si %1$s. Kopjet shkojnë në dosjen IMD TV Backups dhe mbeten aty pas shkëputjes</string>
     <string name="drive_disconnect">Shkëput Google Drive</string>

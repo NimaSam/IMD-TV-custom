@@ -114,7 +114,10 @@
     <string name="trakt_notice">IMD TVはTraktを使用していますが、Traktによる推奨や認定を受けたものではありません。</string>
     <string name="vod_trakt_watchlist">Traktウォッチリスト</string>
     <string name="drive_connect">Google ドライブに接続</string>
-    <string name="drive_also">バックアップすると、バックアップフォルダまたはネットワーク共有に加えて、ここにもコピーが保存されます</string>
+    <string name="drive_also">自分の Google ドライブにバックアップを保存します</string>
+    <string name="backup_to">バックアップの保存先</string>
+    <string name="backup_to_expl">バックアップファイルを保存する場所</string>
+    <string name="backup_to_both">両方</string>
     <string name="drive_expl">バックアップは自分の Google ドライブの「IMD TV Backups」フォルダに保存されます。IMD TV が見られるのは自分で作成したファイルだけです</string>
     <string name="drive_connected">%1$s として接続中。バックアップは「IMD TV Backups」フォルダに保存され、接続を解除しても残ります</string>
     <string name="drive_disconnect">Google ドライブの接続を解除</string>

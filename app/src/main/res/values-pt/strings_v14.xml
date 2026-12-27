@@ -114,7 +114,10 @@
     <string name="trakt_notice">A IMD TV utiliza o Trakt, mas não é apoiada nem certificada pelo Trakt.</string>
     <string name="vod_trakt_watchlist">Lista para ver do Trakt</string>
     <string name="drive_connect">Ligar o Google Drive</string>
-    <string name="drive_also">Cada cópia é guardada também aqui, além da sua pasta de cópias ou partilha de rede</string>
+    <string name="drive_also">Guarde cópias no seu próprio Google Drive</string>
+    <string name="backup_to">Guardar cópias em</string>
+    <string name="backup_to_expl">Onde é guardado o ficheiro da cópia</string>
+    <string name="backup_to_both">Ambos</string>
     <string name="drive_expl">As cópias de segurança ficam no seu próprio Google Drive, na pasta IMD TV Backups. A IMD TV só vê os ficheiros que criou</string>
     <string name="drive_connected">Ligado como %1$s. As cópias ficam na pasta IMD TV Backups e continuam lá se desligar</string>
     <string name="drive_disconnect">Desligar o Google Drive</string>

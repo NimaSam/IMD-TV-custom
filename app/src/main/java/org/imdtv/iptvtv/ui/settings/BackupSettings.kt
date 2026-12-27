@@ -27,6 +27,7 @@ import androidx.tv.material3.Text
 import kotlinx.coroutines.launch
 import org.imdtv.iptvtv.data.backup.Backup
 import org.imdtv.iptvtv.data.backup.needsLogin
+import org.imdtv.iptvtv.data.settings.BackupTo
 import org.imdtv.iptvtv.data.settings.themeIdOf
 import org.imdtv.iptvtv.ui.theme.LocalTheme
 
@@ -65,21 +66,15 @@ fun BackupRows(vm: SettingsViewModel, first: Modifier, driveRow: FocusRequester,
         SettingRow(stringResource(R.string.set_b_save), "", null) { closeAsking(); vm.backUpNow(logins) }
         SettingRow(stringResource(R.string.set_b_cancel), stringResource(R.string.set_b_change_nothing), null) { closeAsking() }
     }
-    SettingRow(stringResource(R.string.set_b_backup_folder), stringResource(R.string.set_b_backup_folder_expl), settings.backupFolder?.substringAfterLast('/') ?: stringResource(R.string.set_b_downloads),
-        Modifier.focusRequester(folderRow)) { listing = false; browsing = BrowseMode.SAVE }
-    if (browsing == null) (androidx.compose.ui.platform.LocalContext.current.applicationContext as org.imdtv.iptvtv.IptvApp).container.drive?.let { d ->
-        SettingRow(org.imdtv.iptvtv.data.backup.GoogleDrive.NAME, stringResource(R.string.drive_also),
-            stringResource(if (d.account.collectAsState().value != null) R.string.addons_tmdb_works else R.string.set_b_off) + " ›", Modifier.focusRequester(driveRow)) { onDrive() }
-    }
-    SwitchRow(stringResource(R.string.set_b_backup_nas), stringResource(R.string.set_b_backup_nas_expl), settings.backupNas) { on -> listing = false; vm.update { it.copy(backupNas = on) } }
-    if (settings.backupNas && browsing == null) org.imdtv.iptvtv.recording.SmbRows(vm)
-    browsing?.let { mode ->
-        FolderBrowser(mode, park = ::park, onClose = { park(); browsing = null; if (mode == BrowseMode.RESTORE) refocusRestore = true },
-            onFolder = { vm.setBackupFolder(it) }, onFile = { vm.openBackup(it); listing = false })
-        return
-    }
-    // The share's rows push Restore a page down, away from the message at the top.
-    if (settings.backupNas) status?.let { Text(it, fontSize = 15.sp, color = Color.White, modifier = Modifier.padding(top = 8.dp)) }
+    val drive = (androidx.compose.ui.platform.LocalContext.current.applicationContext as org.imdtv.iptvtv.IptvApp).container.drive
+    val account = drive?.account?.collectAsState()?.value
+    if (account != null) ChoiceRow(stringResource(R.string.backup_to), stringResource(R.string.backup_to_expl), BackupTo.entries, settings.backupTo, {
+        when (it) {
+            BackupTo.FOLDER -> stringResource(if (settings.backupNas) R.string.vod_rec_store_smb_title else R.string.set_b_backup_folder)
+            BackupTo.DRIVE -> org.imdtv.iptvtv.data.backup.GoogleDrive.NAME
+            BackupTo.BOTH -> stringResource(R.string.backup_to_both)
+        }
+    }) { v -> vm.update { it.copy(backupTo = v) } }
     SettingRow(stringResource(R.string.set_b_restore), stringResource(R.string.set_b_restore_expl), if (listing || pending != null) "▾" else "›",
         Modifier.focusRequester(restoreRow), busy = running) {
         if (running) return@SettingRow
@@ -87,7 +82,7 @@ fun BackupRows(vm: SettingsViewModel, first: Modifier, driveRow: FocusRequester,
     }
     val b = pending
     when {
-        running -> Unit
+        running || browsing != null -> Unit
         b != null -> RestoreForm(b, vm, park = { backToRestore() }, onRestore = { vm.restore(b, it) }) { backToRestore(); vm.cancelRestore() }
         listing -> {
             files.forEach { f -> SettingRow(f.name, f.volume, null) { backToRestore(); listing = false; vm.openBackup(f) } }
@@ -95,6 +90,20 @@ fun BackupRows(vm: SettingsViewModel, first: Modifier, driveRow: FocusRequester,
             SettingRow(stringResource(R.string.set_b_browse_backup), stringResource(R.string.set_b_browse_backup_expl), "›") { park(); browsing = BrowseMode.RESTORE }
         }
     }
+
+    // The places last: the share's rows are a page long.
+    SettingsHeading(R.string.set_h_storage)
+    SettingRow(stringResource(R.string.set_b_backup_folder), stringResource(R.string.set_b_backup_folder_expl), settings.backupFolder?.substringAfterLast('/') ?: stringResource(R.string.set_b_downloads),
+        Modifier.focusRequester(folderRow)) { listing = false; browsing = BrowseMode.SAVE }
+    browsing?.let { mode ->
+        FolderBrowser(mode, park = ::park, onClose = { park(); browsing = null; if (mode == BrowseMode.RESTORE) refocusRestore = true },
+            onFolder = { vm.setBackupFolder(it) }, onFile = { vm.openBackup(it); listing = false })
+        return
+    }
+    if (drive != null) SettingRow(org.imdtv.iptvtv.data.backup.GoogleDrive.NAME, stringResource(R.string.drive_also),
+        stringResource(if (account != null) R.string.addons_tmdb_works else R.string.set_b_off) + " ›", Modifier.focusRequester(driveRow)) { onDrive() }
+    SwitchRow(stringResource(R.string.set_b_backup_nas), stringResource(R.string.set_b_backup_nas_expl), settings.backupNas) { on -> listing = false; vm.update { it.copy(backupNas = on) } }
+    if (settings.backupNas) org.imdtv.iptvtv.recording.SmbRows(vm)
 }
 
 /** Google Drive: one row that goes from signing in to its code to signed in, so the focus stays on it. */
