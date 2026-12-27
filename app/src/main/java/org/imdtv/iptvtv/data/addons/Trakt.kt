@@ -42,7 +42,7 @@ import java.time.Instant
 import kotlin.math.abs
 
 /** What the TV shows to sign in: [code], entered at [url]. */
-data class TraktCode(val device: String, val code: String, val url: String, val expiresIn: Int, val interval: Int)
+data class DeviceCode(val device: String, val code: String, val url: String, val expiresIn: Int, val interval: Int)
 data class TraktToken(val access: String, val refresh: String, val expiresIn: Long)
 /** A film, or an episode of the series [name], watched [at]. */
 @Serializable data class TraktPlay(val series: Boolean, val name: String, val year: Int?, val season: Int?, val number: Int?, val at: Long)
@@ -58,8 +58,8 @@ class TraktClient(private val http: OkHttpClient, private val clientId: String =
     private val json = Json { ignoreUnknownKeys = true }
     private class Answer(val body: String, val pages: Int)
 
-    suspend fun code(): TraktCode = obj(auth, "oauth/device/code") { put("client_id", clientId) }.let { o ->
-        TraktCode(o.text("device_code")!!, o.text("user_code")!!, o.text("verification_url")!!, o["expires_in"]!!.jsonPrimitive.intOrNull ?: 600, o["interval"]?.jsonPrimitive?.intOrNull ?: 5) }
+    suspend fun code(): DeviceCode = obj(auth, "oauth/device/code") { put("client_id", clientId) }.let { o ->
+        DeviceCode(o.text("device_code")!!, o.text("user_code")!!, o.text("verification_url")!!, o["expires_in"]!!.jsonPrimitive.intOrNull ?: 600, o["interval"]?.jsonPrimitive?.intOrNull ?: 5) }
     /** The sign-in once [device]'s code was entered; throws 400 while it hasn't been. */
     suspend fun token(device: String): TraktToken = tokenOf(obj(auth, "oauth/device/token") { put("client_id", clientId); put("code", device) })
     /** [refresh] works once: the answer holds the next one. */
@@ -191,7 +191,7 @@ class Trakt(
     private fun show(s: TraktState) { _watchlist.value = s.watchlist.map { TmdbRef(it.startsWith("SERIES|"), it) }; _syncedAt.value = s.syncedAt }
 
     /** Signs in: [show] gets the code, then this waits until it's entered. False = refused or run out. */
-    suspend fun connect(show: (TraktCode) -> Unit): Boolean {
+    suspend fun connect(show: (DeviceCode) -> Unit): Boolean {
         val c = client.code()
         show(c)
         var wait = c.interval

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import kotlinx.coroutines.launch
 import org.imdtv.iptvtv.data.backup.Backup
 import org.imdtv.iptvtv.data.backup.needsLogin
 import org.imdtv.iptvtv.data.settings.themeIdOf
@@ -66,6 +67,7 @@ fun BackupRows(vm: SettingsViewModel, first: Modifier) {
     }
     SettingRow(stringResource(R.string.set_b_backup_folder), stringResource(R.string.set_b_backup_folder_expl), settings.backupFolder?.substringAfterLast('/') ?: stringResource(R.string.set_b_downloads),
         Modifier.focusRequester(folderRow)) { listing = false; browsing = BrowseMode.SAVE }
+    if (browsing == null) (androidx.compose.ui.platform.LocalContext.current.applicationContext as org.imdtv.iptvtv.IptvApp).container.drive?.let { DriveRow(it) }
     SwitchRow(stringResource(R.string.set_b_backup_nas), stringResource(R.string.set_b_backup_nas_expl), settings.backupNas) { on -> listing = false; vm.update { it.copy(backupNas = on) } }
     if (settings.backupNas && browsing == null) org.imdtv.iptvtv.recording.SmbRows(vm)
     browsing?.let { mode ->
@@ -90,6 +92,41 @@ fun BackupRows(vm: SettingsViewModel, first: Modifier) {
             SettingRow(stringResource(R.string.set_b_browse_backup), stringResource(R.string.set_b_browse_backup_expl), "›") { park(); browsing = BrowseMode.RESTORE }
         }
     }
+}
+
+/** Google Drive: one row that goes from signing in to its code to signed in, so the focus stays on it. */
+@Composable
+private fun DriveRow(drive: org.imdtv.iptvtv.data.backup.GoogleDrive) {
+    val c = (androidx.compose.ui.platform.LocalContext.current.applicationContext as org.imdtv.iptvtv.IptvApp).container
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val account by drive.account.collectAsState()
+    var code by remember { mutableStateOf<org.imdtv.iptvtv.data.addons.DeviceCode?>(null) }
+    var job by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    var sure by remember { mutableStateOf(false) }
+    val a = account
+    val shown = code
+    SettingRow(
+        when { a != null -> stringResource(R.string.drive_disconnect); shown != null -> stringResource(R.string.set_b_plex_code, shown.code); else -> stringResource(R.string.drive_connect) },
+        when {
+            a != null -> if (sure) stringResource(R.string.trakt_disconnect_sure) else stringResource(R.string.drive_connected, a)
+            shown != null -> stringResource(R.string.trakt_code_expl, shown.url.removePrefix("https://"))
+            else -> stringResource(if (failed) R.string.drive_failed else R.string.drive_expl)
+        },
+        if (a == null && shown != null) stringResource(R.string.live_cancel) else null, busy = job != null && shown == null,
+    ) {
+        when {
+            a != null -> if (!sure) sure = true else { sure = false; c.background.launch { drive.disconnect() } }
+            job != null -> job?.cancel()
+            else -> { failed = false; sure = false; job = scope.launch {
+                try { failed = !drive.connect { code = it } }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (e: Exception) { android.util.Log.w("GoogleDrive", "sign-in failed", e); failed = true }
+                finally { code = null; job = null }
+            } }
+        }
+    }
+    if (a == null && shown != null) SignInQr(shown.url)
 }
 
 /** Settings › Backup & sync › Backup & restore. */

@@ -69,7 +69,7 @@ class TraktTest {
     @Test fun signsInByCode() = runTest {
         val t = trakt()
         assertNull(t.account.value)
-        var code: TraktCode? = null
+        var code: DeviceCode? = null
         assertTrue(t.connect { code = it })
         assertEquals("ABCD1234", code!!.code)
         assertEquals("sam", t.account.value)

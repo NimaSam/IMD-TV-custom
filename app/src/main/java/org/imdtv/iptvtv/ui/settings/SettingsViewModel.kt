@@ -455,25 +455,31 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         if (restoreRunning.value) return
         backupStatus.value = str(R.string.set_b_saving)
         viewModelScope.launch {
-            backupStatus.value = try {
+            suspend fun tried(save: suspend () -> String) = try { save() }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (e: Exception) { str(R.string.set_b_backup_save_failed, restoreMessage(e)) }
+            backupStatus.value = tried {
                 val json = kotlinx.coroutines.withContext(Dispatchers.Default) { encodeBackup(c.backup.create(withLogins)) }
-                backupSmb()?.let { org.imdtv.iptvtv.data.backup.writeBackupToShare(getApplication(), json, it) } ?: writeBackup(getApplication(), json, settings.value.backupFolder)
+                // Each place that's switched on, one failing doesn't stop the other; this box when there is none.
+                val drive = c.drive?.takeIf { it.account.value != null }?.let { d -> tried { str(R.string.set_b_saved_to, d.save(json), org.imdtv.iptvtv.data.backup.GoogleDrive.NAME) } }
+                val share = backupSmb()?.let { tried { org.imdtv.iptvtv.data.backup.writeBackupToShare(getApplication(), json, it) } }
+                listOfNotNull(drive, share).ifEmpty { listOf(writeBackup(getApplication(), json, settings.value.backupFolder)) }.joinToString("\n")
             }
-            catch (e: Exception) { str(R.string.set_b_backup_save_failed, e.message ?: e::class.simpleName ?: "") }
         }
     }
 
     /** The share backups go to; null = this box (or the share isn't filled in yet). */
     private fun backupSmb() = c.smbSettings(settings.value).takeIf { settings.value.backupNas && it.complete }
 
-    /** The share's first, then this box's own. */
+    /** Google Drive's first, then the share's, then this box's own. */
     fun refreshBackups() { viewModelScope.launch {
         val here = listBackups(getApplication(), settings.value.backupFolder)
         backupFiles.value = here
-        val smb = backupSmb() ?: return@launch
-        try { backupFiles.value = org.imdtv.iptvtv.data.backup.listShareBackups(smb) + here }
-        catch (e: kotlinx.coroutines.CancellationException) { throw e }
-        catch (e: Exception) { backupStatus.value = str(R.string.vod_rec_test_failed, e.message ?: e::class.simpleName.orEmpty()) }
+        suspend fun add(list: suspend () -> List<SharedFile>) = try { backupFiles.value = list() + backupFiles.value }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { backupStatus.value = str(R.string.vod_rec_test_failed, restoreMessage(e)) }
+        backupSmb()?.let { add { org.imdtv.iptvtv.data.backup.listShareBackups(it) } }
+        c.drive?.takeIf { it.account.value != null }?.let { add { it.list() } }
     } }
     fun setBackupFolder(path: String?) = update { it.copy(backupFolder = path) }
 
@@ -483,6 +489,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val text = if (f.uri.scheme == "smb") kotlinx.coroutines.withContext(Dispatchers.IO) {
                     org.imdtv.iptvtv.data.backup.backupShare(c.smbSettings(settings.value)).readText(android.net.Uri.decode(f.uri.toString())) }
+                else if (f.uri.scheme == org.imdtv.iptvtv.data.backup.GoogleDrive.SCHEME) c.drive!!.read(f.uri)
                 else readBackup(getApplication(), f.uri)
                 val backup = kotlinx.coroutines.withContext(Dispatchers.Default) { decodeBackup(text) }
                 restoreLogins.clear()

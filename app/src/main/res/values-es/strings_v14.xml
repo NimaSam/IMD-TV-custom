@@ -113,4 +113,10 @@
     <string name="trakt_disconnect_sure">Pulsa OK otra vez para desconectar</string>
     <string name="trakt_notice">IMD TV utiliza Trakt, pero no está respaldada ni certificada por Trakt.</string>
     <string name="vod_trakt_watchlist">Lista de seguimiento de Trakt</string>
+    <string name="drive_connect">Conectar Google Drive</string>
+    <string name="drive_expl">Las copias se guardan en tu propio Google Drive, en la carpeta IMD TV Backups. IMD TV solo ve los archivos que ha creado</string>
+    <string name="drive_connected">Conectado como %1$s. Las copias se guardan en la carpeta IMD TV Backups y siguen ahí si lo desconectas</string>
+    <string name="drive_disconnect">Desconectar Google Drive</string>
+    <string name="drive_failed">No se pudo conectar con Google Drive. Pulsa OK para reintentarlo.</string>
+    <string name="drive_expired">Google Drive ha cerrado la sesión en este televisor. Conéctalo de nuevo.</string>
 </resources>

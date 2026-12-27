@@ -113,4 +113,10 @@
     <string name="trakt_disconnect_sure">Bağlantıyı kesmek için yeniden OK’a basın</string>
     <string name="trakt_notice">IMD TV, Trakt’ı kullanır ancak Trakt tarafından desteklenmez veya onaylanmaz.</string>
     <string name="vod_trakt_watchlist">Trakt izleme listesi</string>
+    <string name="drive_connect">Google Drive’ı bağla</string>
+    <string name="drive_expl">Yedekler kendi Google Drive’ında, IMD TV Backups klasöründe saklanır. IMD TV yalnızca kendi oluşturduğu dosyaları görür</string>
+    <string name="drive_connected">%1$s olarak bağlandı. Yedekler IMD TV Backups klasöründe saklanır ve bağlantıyı kessen de orada kalır</string>
+    <string name="drive_disconnect">Google Drive bağlantısını kes</string>
+    <string name="drive_failed">Google Drive’a bağlanılamadı. Yeniden denemek için OK’a bas.</string>
+    <string name="drive_expired">Google Drive bu TV’nin oturumunu kapattı. Yeniden bağla.</string>
 </resources>

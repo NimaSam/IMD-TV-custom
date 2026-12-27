@@ -113,4 +113,10 @@
     <string name="trakt_disconnect_sure">もう一度OKを押すと接続を解除します</string>
     <string name="trakt_notice">IMD TVはTraktを使用していますが、Traktによる推奨や認定を受けたものではありません。</string>
     <string name="vod_trakt_watchlist">Traktウォッチリスト</string>
+    <string name="drive_connect">Google ドライブに接続</string>
+    <string name="drive_expl">バックアップは自分の Google ドライブの「IMD TV Backups」フォルダに保存されます。IMD TV が見られるのは自分で作成したファイルだけです</string>
+    <string name="drive_connected">%1$s として接続中。バックアップは「IMD TV Backups」フォルダに保存され、接続を解除しても残ります</string>
+    <string name="drive_disconnect">Google ドライブの接続を解除</string>
+    <string name="drive_failed">Google ドライブに接続できませんでした。OK を押して再試行してください。</string>
+    <string name="drive_expired">Google ドライブがこのテレビをログアウトしました。もう一度接続してください。</string>
 </resources>

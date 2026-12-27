@@ -58,6 +58,11 @@ class AppContainer(context: Context) {
             films = { providerRepository.activeProviderId.first()?.let { db.movieDao().titles(providerRepository.inUse(it, org.imdtv.iptvtv.data.model.Kind.MOVIE)) } ?: emptyList() },
             rows = { db.progressDao().everything() }, save = { db.progressDao().upsertAll(it) }, title = ::traktPlay)
     }
+    /** null = this build has no Google key ([BuildConfig.GOOGLE_CLIENT_ID]). */
+    val drive by lazy {
+        if (BuildConfig.GOOGLE_CLIENT_ID.isEmpty()) null
+        else org.imdtv.iptvtv.data.backup.GoogleDrive(http, appContext.getSharedPreferences("drive", Context.MODE_PRIVATE), BuildConfig.GOOGLE_CLIENT_ID, BuildConfig.GOOGLE_CLIENT_SECRET)
+    }
     /** What [row] is of, for Trakt: an episode's numbers come from its series' page, asked for again if it wasn't opened. */
     private suspend fun traktPlay(row: org.imdtv.iptvtv.data.db.ProgressEntity): org.imdtv.iptvtv.data.addons.TraktPlay? {
         if (row.kind == org.imdtv.iptvtv.data.model.Kind.MOVIE) return db.movieDao().byIds(listOf(row.itemId)).firstOrNull()?.let { org.imdtv.iptvtv.data.addons.TraktPlay(false, it.name, it.year, null, null, row.updatedAt) }

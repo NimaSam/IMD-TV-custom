@@ -22,6 +22,12 @@ android {
         targetSdk = 35
         versionCode = 28
         versionName = "1.3.1"
+        // Google Drive backup: the "TVs and Limited Input devices" client file from Google, kept outside the repo in
+        // ~/.config/imd-google-client. Without it the app builds as before and leaves Google Drive out.
+        val google = File(System.getProperty("user.home"), ".config/imd-google-client").takeIf { it.isFile }
+            ?.let { (groovy.json.JsonSlurper().parse(it) as Map<*, *>)["installed"] as Map<*, *> }
+        buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${google?.get("client_id") ?: ""}\"")
+        buildConfigField("String", "GOOGLE_CLIENT_SECRET", "\"${google?.get("client_secret") ?: ""}\"")
     }
 
     // Release key, kept outside the repo: ~/.config/iptv-tv/keystore.properties (storeFile, storePassword, keyAlias,
