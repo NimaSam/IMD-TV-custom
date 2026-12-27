@@ -164,7 +164,7 @@
     <string name="set_b_backup_folder_expl">Dove vengono salvati i backup; OK per scegliere</string>
     <string name="set_b_downloads">Download</string>
     <string name="set_b_restore">Ripristina</string>
-    <string name="set_b_restore_expl">Scegli un backup da Download o da una chiavetta USB</string>
+    <string name="set_b_restore_expl">Scegli uno dei backup salvati</string>
     <string name="set_b_no_backups">Nessun backup in Download, nella cartella dei backup o sulle chiavette USB</string>
     <string name="set_b_browse_backup">Cerca un backup…</string>
     <string name="set_b_browse_backup_expl">Trova un file di backup in qualsiasi cartella</string>

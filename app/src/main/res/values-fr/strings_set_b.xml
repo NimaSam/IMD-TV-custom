@@ -164,7 +164,7 @@
     <string name="set_b_backup_folder_expl">Où les sauvegardes sont enregistrées ; OK pour choisir</string>
     <string name="set_b_downloads">Téléchargements</string>
     <string name="set_b_restore">Restaurer</string>
-    <string name="set_b_restore_expl">Choisir une sauvegarde dans Téléchargements ou sur une clé USB</string>
+    <string name="set_b_restore_expl">Choisir une de vos sauvegardes</string>
     <string name="set_b_no_backups">Aucune sauvegarde dans Téléchargements, votre dossier de sauvegarde ou sur les clés USB</string>
     <string name="set_b_browse_backup">Rechercher une sauvegarde…</string>
     <string name="set_b_browse_backup_expl">Trouver un fichier de sauvegarde dans n\'importe quel dossier</string>

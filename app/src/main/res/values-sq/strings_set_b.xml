@@ -164,7 +164,7 @@
     <string name="set_b_backup_folder_expl">Ku ruhen kopjet rezervë; OK për të zgjedhur</string>
     <string name="set_b_downloads">Shkarkimet</string>
     <string name="set_b_restore">Rikthe</string>
-    <string name="set_b_restore_expl">Zgjidhni një kopje nga Shkarkimet ose një USB</string>
+    <string name="set_b_restore_expl">Zgjidhni një nga kopjet e ruajtura</string>
     <string name="set_b_no_backups">Nuk ka kopje rezervë te Shkarkimet, dosja juaj e kopjeve ose në USB</string>
     <string name="set_b_browse_backup">Shfleto për një kopje rezervë…</string>
     <string name="set_b_browse_backup_expl">Gjeni një skedar kopjeje në çdo dosje</string>

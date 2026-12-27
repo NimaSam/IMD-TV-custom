@@ -164,7 +164,7 @@
     <string name="set_b_backup_folder_expl">Wo Backups gespeichert werden; OK zum Wählen</string>
     <string name="set_b_downloads">Downloads</string>
     <string name="set_b_restore">Wiederherstellen</string>
-    <string name="set_b_restore_expl">Backup aus Downloads oder von einem USB-Stick wählen</string>
+    <string name="set_b_restore_expl">Eines deiner gespeicherten Backups wählen</string>
     <string name="set_b_no_backups">Keine Backups in Downloads, im Backup-Ordner oder auf USB-Sticks</string>
     <string name="set_b_browse_backup">Backup suchen…</string>
     <string name="set_b_browse_backup_expl">Eine Backup-Datei in einem beliebigen Ordner finden</string>

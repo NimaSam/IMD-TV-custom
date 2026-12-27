@@ -114,6 +114,7 @@
     <string name="trakt_notice">Το IMD TV χρησιμοποιεί το Trakt, αλλά δεν υποστηρίζεται ούτε είναι πιστοποιημένο από το Trakt.</string>
     <string name="vod_trakt_watchlist">Λίστα παρακολούθησης Trakt</string>
     <string name="drive_connect">Σύνδεση με το Google Drive</string>
+    <string name="drive_also">Η δημιουργία αντιγράφου αποθηκεύει ένα αντίγραφο και εδώ, εκτός από τον φάκελό σου ή τον κοινόχρηστο φάκελο δικτύου</string>
     <string name="drive_expl">Τα αντίγραφα ασφαλείας αποθηκεύονται στο δικό σου Google Drive, στον φάκελο IMD TV Backups. Το IMD TV βλέπει μόνο τα αρχεία που δημιούργησε</string>
     <string name="drive_connected">Συνδεδεμένο ως %1$s. Τα αντίγραφα αποθηκεύονται στον φάκελο IMD TV Backups και μένουν εκεί μετά την αποσύνδεση</string>
     <string name="drive_disconnect">Αποσύνδεση από το Google Drive</string>

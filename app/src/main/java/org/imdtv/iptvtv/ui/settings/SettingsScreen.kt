@@ -284,7 +284,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                 PlaylistGroupRows(vm, Modifier.focusRequester(rowsFocus), playlistOpeners, onAddPlaylist) { park(); playlist = it }
             }
             if (syncOpen) SyncPage(vm, pane, rowsFocus) { park(); reopenSync = true; syncOpen = false }
-            if (backupOpen) BackupPage(vm, pane, rowsFocus) { park(); reopenBackup = true; backupOpen = false }
+            if (backupOpen) BackupPage(vm, pane, rowsFocus, { park() }, { enterTarget.value = it }) { park(); reopenBackup = true; backupOpen = false }
             if (page == null && playlist == null && server == null && !sourcesOpen && !mediaOpen && !playlistsOpen && !syncOpen && !backupOpen) Column(pane.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val syncNow by vm.sync.state.collectAsState()
                 syncNow.master?.takeIf { syncNow.role == org.imdtv.iptvtv.data.sync.SyncRole.FOLLOWER }?.let {

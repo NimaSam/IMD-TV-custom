@@ -164,7 +164,7 @@
     <string name="set_b_backup_folder_expl">Πού αποθηκεύονται τα αντίγραφα· OK για επιλογή</string>
     <string name="set_b_downloads">Λήψεις</string>
     <string name="set_b_restore">Επαναφορά</string>
-    <string name="set_b_restore_expl">Επιλέξτε αντίγραφο από τις Λήψεις ή από USB</string>
+    <string name="set_b_restore_expl">Επιλέξτε ένα από τα αποθηκευμένα αντίγραφα</string>
     <string name="set_b_no_backups">Δεν υπάρχουν αντίγραφα στις Λήψεις, στον φάκελο αντιγράφων ή σε USB</string>
     <string name="set_b_browse_backup">Αναζήτηση αντιγράφου…</string>
     <string name="set_b_browse_backup_expl">Εύρεση αρχείου αντιγράφου σε οποιονδήποτε φάκελο</string>

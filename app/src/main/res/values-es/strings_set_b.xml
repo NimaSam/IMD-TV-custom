@@ -164,7 +164,7 @@
     <string name="set_b_backup_folder_expl">Dónde se guardan las copias; OK para elegir</string>
     <string name="set_b_downloads">Descargas</string>
     <string name="set_b_restore">Restaurar</string>
-    <string name="set_b_restore_expl">Elige una copia de Descargas o de una memoria USB</string>
+    <string name="set_b_restore_expl">Elige una de tus copias guardadas</string>
     <string name="set_b_no_backups">No hay copias en Descargas, en tu carpeta de copias ni en memorias USB</string>
     <string name="set_b_browse_backup">Buscar una copia…</string>
     <string name="set_b_browse_backup_expl">Busca un archivo de copia en cualquier carpeta</string>

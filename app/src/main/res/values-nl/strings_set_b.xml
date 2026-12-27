@@ -164,7 +164,7 @@
     <string name="set_b_backup_folder_expl">Waar back-ups worden opgeslagen; OK om te kiezen</string>
     <string name="set_b_downloads">Downloads</string>
     <string name="set_b_restore">Herstellen</string>
-    <string name="set_b_restore_expl">Kies een back-up uit Downloads of van een USB-stick</string>
+    <string name="set_b_restore_expl">Kies een van je opgeslagen back-ups</string>
     <string name="set_b_no_backups">Geen back-ups in Downloads, je back-upmap of op USB-sticks</string>
     <string name="set_b_browse_backup">Een back-up zoeken…</string>
     <string name="set_b_browse_backup_expl">Zoek een back-upbestand in een willekeurige map</string>

@@ -164,7 +164,7 @@
     <string name="set_b_backup_folder_expl">Unde se salvează copiile; OK pentru a alege</string>
     <string name="set_b_downloads">Descărcări</string>
     <string name="set_b_restore">Restaurează</string>
-    <string name="set_b_restore_expl">Alege o copie din Descărcări sau de pe un stick USB</string>
+    <string name="set_b_restore_expl">Alege una dintre copiile salvate</string>
     <string name="set_b_no_backups">Nicio copie în Descărcări, în folderul de backup sau pe stickurile USB</string>
     <string name="set_b_browse_backup">Caută o copie de rezervă…</string>
     <string name="set_b_browse_backup_expl">Găsește un fișier de backup în orice folder</string>

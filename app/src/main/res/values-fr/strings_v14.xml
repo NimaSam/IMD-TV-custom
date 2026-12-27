@@ -114,6 +114,7 @@
     <string name="trakt_notice">IMD TV utilise Trakt mais n’est ni approuvée ni certifiée par Trakt.</string>
     <string name="vod_trakt_watchlist">Liste de suivi Trakt</string>
     <string name="drive_connect">Connecter Google Drive</string>
+    <string name="drive_also">Chaque sauvegarde est aussi copiée ici, en plus de votre dossier de sauvegarde ou partage réseau</string>
     <string name="drive_expl">Les sauvegardes vont dans votre propre Google Drive, dans le dossier IMD TV Backups. IMD TV ne voit que les fichiers qu’il y a créés</string>
     <string name="drive_connected">Connecté en tant que %1$s. Les sauvegardes vont dans le dossier IMD TV Backups et y restent après la déconnexion</string>
     <string name="drive_disconnect">Déconnecter Google Drive</string>

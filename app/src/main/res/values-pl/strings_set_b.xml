@@ -164,7 +164,7 @@
     <string name="set_b_backup_folder_expl">Gdzie zapisywane są kopie; OK, aby wybrać</string>
     <string name="set_b_downloads">Pobrane</string>
     <string name="set_b_restore">Przywróć</string>
-    <string name="set_b_restore_expl">Wybierz kopię z Pobranych lub z pamięci USB</string>
+    <string name="set_b_restore_expl">Wybierz jedną z zapisanych kopii</string>
     <string name="set_b_no_backups">Brak kopii w Pobranych, folderze kopii ani na pamięciach USB</string>
     <string name="set_b_browse_backup">Znajdź kopię…</string>
     <string name="set_b_browse_backup_expl">Znajdź plik kopii w dowolnym folderze</string>

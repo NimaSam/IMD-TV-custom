@@ -164,7 +164,7 @@
     <string name="set_b_backup_folder_expl">バックアップの保存先です。OKで選択します</string>
     <string name="set_b_downloads">ダウンロード</string>
     <string name="set_b_restore">復元</string>
-    <string name="set_b_restore_expl">ダウンロードフォルダまたはUSBメモリからバックアップを選択します</string>
+    <string name="set_b_restore_expl">保存したバックアップを選択します</string>
     <string name="set_b_no_backups">ダウンロードフォルダ、バックアップフォルダ、USBメモリにバックアップがありません</string>
     <string name="set_b_browse_backup">バックアップを参照…</string>
     <string name="set_b_browse_backup_expl">任意のフォルダからバックアップファイルを探します</string>

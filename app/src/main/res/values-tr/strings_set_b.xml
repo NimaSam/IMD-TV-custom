@@ -164,7 +164,7 @@
     <string name="set_b_backup_folder_expl">Yedeklerin kaydedileceği yer; seçmek için OK</string>
     <string name="set_b_downloads">İndirilenler</string>
     <string name="set_b_restore">Geri yükle</string>
-    <string name="set_b_restore_expl">İndirilenler\'den veya bir USB bellekten yedek seçin</string>
+    <string name="set_b_restore_expl">Kayıtlı yedeklerinden birini seç</string>
     <string name="set_b_no_backups">İndirilenler\'de, yedek klasörünüzde veya USB belleklerde yedek yok</string>
     <string name="set_b_browse_backup">Yedek ara…</string>
     <string name="set_b_browse_backup_expl">Herhangi bir klasörde yedek dosyası bulun</string>

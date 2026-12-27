@@ -164,7 +164,7 @@
     <string name="set_b_backup_folder_expl">Onde as cópias são guardadas; OK para escolher</string>
     <string name="set_b_downloads">Transferências</string>
     <string name="set_b_restore">Restaurar</string>
-    <string name="set_b_restore_expl">Escolher uma cópia em Transferências ou numa pen USB</string>
+    <string name="set_b_restore_expl">Escolher uma das suas cópias guardadas</string>
     <string name="set_b_no_backups">Sem cópias em Transferências, na pasta das cópias nem em pens USB</string>
     <string name="set_b_browse_backup">Procurar uma cópia…</string>
     <string name="set_b_browse_backup_expl">Encontrar um ficheiro de cópia em qualquer pasta</string>

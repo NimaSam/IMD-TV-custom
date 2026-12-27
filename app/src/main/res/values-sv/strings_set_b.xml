@@ -164,7 +164,7 @@
     <string name="set_b_backup_folder_expl">Dit säkerhetskopior sparas; OK för att välja</string>
     <string name="set_b_downloads">Nedladdningar</string>
     <string name="set_b_restore">Återställ</string>
-    <string name="set_b_restore_expl">Välj en säkerhetskopia från Nedladdningar eller ett USB-minne</string>
+    <string name="set_b_restore_expl">Välj en av dina sparade säkerhetskopior</string>
     <string name="set_b_no_backups">Inga säkerhetskopior i Nedladdningar, din backupmapp eller på USB-minnen</string>
     <string name="set_b_browse_backup">Bläddra efter en säkerhetskopia…</string>
     <string name="set_b_browse_backup_expl">Hitta en säkerhetskopia i valfri mapp</string>
