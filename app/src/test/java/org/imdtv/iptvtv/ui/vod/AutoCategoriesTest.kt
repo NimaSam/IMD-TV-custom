@@ -35,4 +35,12 @@ class AutoCategoriesTest {
         val rows = listOf(TitleRow(10, 1, "A", 2025, 0), TitleRow(11, 1, "B", null, 0))
         assertEquals(listOf(11L, 10L), trendingIds(rows, listOf("MOVIE|b|2026", "MOVIE|x|2020", "MOVIE|a|2025"), false))
     }
+
+    @Test fun copyInTheTvsLanguageFirst() {
+        val rows = listOf("ES - Inception (2010)", "8K - Inception (2010)", "EN - Inception (2010)", "4K-DE-DV - Inception (2010)").mapIndexed { i, n -> TitleRow(i.toLong(), 1, n, null, 0) }
+        assertEquals(2L, titleIndex(rows, false, "English").values.single())
+        assertEquals(3L, titleIndex(rows, false, "German").values.single())
+        assertEquals(1L, titleIndex(rows, false, "French").values.single())
+        assertEquals(0L, titleIndex(rows.take(1), false, "English").values.single())
+    }
 }

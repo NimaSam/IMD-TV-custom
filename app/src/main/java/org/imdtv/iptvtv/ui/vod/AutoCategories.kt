@@ -2,6 +2,9 @@ package org.imdtv.iptvtv.ui.vod
 
 import org.imdtv.iptvtv.data.addons.TmdbTitleEntity
 import org.imdtv.iptvtv.data.addons.tmdbKey
+import org.imdtv.iptvtv.data.catalogue.detectCountry
+import org.imdtv.iptvtv.data.catalogue.languageOf
+import org.imdtv.iptvtv.data.catalogue.tvLanguage
 import org.imdtv.iptvtv.data.db.TitleRow
 
 /** The cached title for a library [key]; a key with no year ("MOVIE|alien|") takes the most popular of that name. */
@@ -28,7 +31,11 @@ fun genreIndex(titles: List<TitleRow>, cache: Map<String, TmdbTitleEntity>, seri
 fun trendingIds(titles: List<TitleRow>, trending: List<String>, series: Boolean): List<Long> =
     titleIndex(titles, series).let { byKey -> trending.mapNotNull(byKey::idOf).distinct() }
 
-/** The library's titles by [tmdbKey], the first of each. */
-internal fun titleIndex(titles: List<TitleRow>, series: Boolean): Map<String, Long> =
-    HashMap<String, Long>().also { m -> for (r in titles) tmdbKey(series, r.name, r.year)?.let { m.putIfAbsent(it, r.id) } }
+/** The library's titles by [tmdbKey]: of several copies the one tagged as in [language] ("EN - "), else with no tag, else the first. */
+internal fun titleIndex(titles: List<TitleRow>, series: Boolean, language: String = tvLanguage()): Map<String, Long> {
+    fun rank(r: TitleRow) = when (languageOf(detectCountry(r.name))) { language -> 0; "Other" -> 1; else -> 2 }
+    val best = HashMap<String, TitleRow>()
+    for (r in titles) { val k = tmdbKey(series, r.name, r.year) ?: continue; val had = best[k]; if (had == null || rank(r) < rank(had)) best[k] = r }
+    return best.mapValues { it.value.id }
+}
 internal fun Map<String, Long>.idOf(key: String): Long? = this[key] ?: this[key.substringBeforeLast('|') + "|"]
