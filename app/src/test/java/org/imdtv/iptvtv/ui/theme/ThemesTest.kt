@@ -18,6 +18,17 @@ class ThemesTest {
     /** The default colour keeps Celestial Glass exactly as it was signed off. */
     @Test fun defaultColourKeepsGlass() = assertEquals(colorsOf(ThemeId.CELESTIAL_GLASS), colorsOf(ThemeId.CELESTIAL_GLASS, ThemeColour.DEFAULT))
 
+    /** Reddit, 25 Dec: the pop-up menus stayed blue whatever the colours. White text is drawn on it, so it stays dark. */
+    @Test fun menusFollowTheChosenColours() {
+        val navy = androidx.compose.ui.graphics.Color(0xFF101A3A)
+        ThemeId.entries.forEach { assertEquals(it.name, navy, themeOf(it).menuColor()) }
+        val white = org.imdtv.iptvtv.data.settings.CustomColours(null, 0xFFFFFFFF, null, null)
+        for (id in listOf(ThemeId.CELESTIAL_GLASS, ThemeId.CELESTIAL_STREAM, ThemeId.LIQUID_GLASS, ThemeId.TV_FRIEND, ThemeId.GAMESTATION)) {
+            ThemeColour.entries.drop(1).filter { it != ThemeColour.CUSTOM }.forEach { c -> assertTrue("$id $c", themeOf(id, c).menuColor() != navy) }
+            assertTrue(id.name, themeOf(id, ThemeColour.CUSTOM, custom = white).menuColor().let { it.red < .45f })
+        }
+    }
+
     @Test fun colourChangesGlassAndLiquidBackgrounds() {
         // Custom with no colours typed is the theme's own (#92); Gamestation takes the colours since #86.
         ThemeColour.entries.drop(1).filter { it != ThemeColour.CUSTOM }.forEach { c ->

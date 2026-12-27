@@ -5,6 +5,7 @@ import androidx.compose.ui.res.stringResource
 import org.imdtv.iptvtv.R
 
 import org.imdtv.iptvtv.ui.theme.LocalTheme
+import org.imdtv.iptvtv.ui.theme.menuColor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -108,7 +109,7 @@ internal fun MenuFrame(title: String, onDismiss: () -> Unit, /** Beside the list
                 .then(if (anchor != null) Modifier.heightIn(max = 540.dp - with(androidx.compose.ui.platform.LocalDensity.current) { (-anchor.y).toDp() } - 24.dp)
                     // A dialog taller than the screen (Guide time offset) ran to its edges: kept inside, title fixed, only the items scroll.
                     else Modifier.heightIn(max = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp - 64).dp))
-                .clip(RoundedCornerShape(12.dp)).background(Color(0xF2101A3A)).padding(20.dp),
+                .clip(RoundedCornerShape(12.dp)).background(LocalTheme.current.menuColor().copy(alpha = .95f)).padding(20.dp),
         ) {
             Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.muted, maxLines = 2,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 10.dp))
@@ -150,7 +151,7 @@ private fun SidePanel(onDismiss: () -> Unit, side: (@Composable () -> Unit)?, ok
                 if (side != null) androidx.compose.foundation.layout.Box(Modifier.padding(end = 24.dp)) { side() }
             }
             Column(Modifier.layout { m, c -> val pl = m.measure(c); layout(pl.width, pl.height) { pl.place((pl.width * slide.value).toInt(), 0) } }
-                .onPreviewKeyEvent(okGuard).width(460.dp).fillMaxHeight().background(Color(0xF7101A3A))
+                .onPreviewKeyEvent(okGuard).width(460.dp).fillMaxHeight().background(LocalTheme.current.menuColor().copy(alpha = .97f))
                 .padding(horizontal = 28.dp, vertical = 36.dp), content = body)
         }
     }

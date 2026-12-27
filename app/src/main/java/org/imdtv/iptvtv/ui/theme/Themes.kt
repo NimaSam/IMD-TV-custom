@@ -6,6 +6,7 @@ import org.imdtv.iptvtv.data.settings.ThemeId
 import org.imdtv.iptvtv.data.settings.ThemeColour
 import org.imdtv.iptvtv.data.settings.CustomColours
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 
 /** One theme's colours (spec §6A.2). bg = background gradient stops; vod* = Movies/Series screens. */
 data class ThemeColors(
@@ -81,6 +82,9 @@ private fun withCustom(id: ThemeId, base: ThemeColors, c: CustomColours, dark: B
     c.text?.let { t = t.copy(text = Color(it), muted = Color(it).copy(alpha = .62f)) }
     return t
 }
+
+/** Behind the pop-up menus: navy, or the darkest of the page's own colours once those were changed (Reddit, 25 Dec: always blue). */
+fun Theme.menuColor(): Color = if (colors.bg == baseColors(id).bg) Color(0xFF101A3A) else lerp(colors.bg.minBy { it.luminance() }, Color.Black, .4f)
 
 /** TV Friend from a Celestial-style gradient (dark, mid, light): a flat page between dark and mid, rows lighter towards light. */
 private fun friend(t: ThemeColors, d: Color, m: Color, l: Color): ThemeColors {
