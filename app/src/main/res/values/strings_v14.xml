@@ -96,4 +96,6 @@
     <string name="vod_search_with">With %1$s</string>
     <string name="addons_introdb">Skip Intros and Recaps</string>
     <string name="addons_introdb_expl">In playlists’ series, from IntroDB’s free community list. IntroDB is told which episode you play.</string>
+    <string name="set_b_simple">Simple Mode</string>
+    <string name="set_b_simple_expl">Only what’s needed to watch: hides SportsHub, Recordings, Multi-Watch and most settings and menus, and shows no update messages. Off brings everything back.</string>
 </resources>

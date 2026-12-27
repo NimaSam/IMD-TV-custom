@@ -96,4 +96,6 @@
     <string name="vod_search_with">Con %1$s</string>
     <string name="addons_introdb">Saltar intros y resúmenes</string>
     <string name="addons_introdb_expl">En series de las listas, con la lista comunitaria gratuita IntroDB. IntroDB sabrá qué episodio reproduces.</string>
+    <string name="set_b_simple">Modo sencillo</string>
+    <string name="set_b_simple_expl">Solo lo necesario para ver: oculta SportsHub, Grabaciones, Multi-Watch y la mayoría de ajustes y menús, y no muestra avisos de actualización. Al desactivarlo vuelve todo.</string>
 </resources>

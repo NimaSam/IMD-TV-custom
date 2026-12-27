@@ -96,4 +96,6 @@
     <string name="vod_search_with">Me %1$s</string>
     <string name="addons_introdb">Kapërce hyrjet dhe përmbledhjet</string>
     <string name="addons_introdb_expl">Në serialet e listave, nga lista falas e komunitetit IntroDB. IntroDB mëson cilin episod po luan.</string>
+    <string name="set_b_simple">Mënyra e thjeshtë</string>
+    <string name="set_b_simple_expl">Vetëm ç\'duhet për të parë: fsheh SportsHub, Regjistrimet, Multi-Watch dhe shumicën e cilësimeve e menuve, pa mesazhe përditësimi. Kur çaktivizohet, kthehet gjithçka.</string>
 </resources>

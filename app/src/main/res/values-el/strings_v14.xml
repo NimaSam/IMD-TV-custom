@@ -96,4 +96,6 @@
     <string name="vod_search_with">Με %1$s</string>
     <string name="addons_introdb">Παράλειψη εισαγωγών και ανακεφαλαιώσεων</string>
     <string name="addons_introdb_expl">Σε σειρές από λίστες, από τη δωρεάν λίστα κοινότητας IntroDB. Το IntroDB μαθαίνει ποιο επεισόδιο παίζεις.</string>
+    <string name="set_b_simple">Απλή λειτουργία</string>
+    <string name="set_b_simple_expl">Μόνο ό,τι χρειάζεται για προβολή: κρύβει SportsHub, Εγγραφές, Multi-Watch και τις περισσότερες ρυθμίσεις και μενού, χωρίς μηνύματα ενημέρωσης. Αν το κλείσεις, επανέρχονται όλα.</string>
 </resources>

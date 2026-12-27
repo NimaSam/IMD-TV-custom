@@ -96,4 +96,6 @@
     <string name="vod_search_with">Avec %1$s</string>
     <string name="addons_introdb">Passer les génériques et récapitulatifs</string>
     <string name="addons_introdb_expl">Pour les séries des playlists, d\'après la liste communautaire gratuite IntroDB. IntroDB saura quel épisode vous lisez.</string>
+    <string name="set_b_simple">Mode simple</string>
+    <string name="set_b_simple_expl">Seulement l\'essentiel pour regarder : masque SportsHub, Enregistrements, Multi-Watch et la plupart des réglages et menus, sans message de mise à jour. Désactivé, tout revient.</string>
 </resources>

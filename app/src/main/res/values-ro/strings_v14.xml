@@ -96,4 +96,6 @@
     <string name="vod_search_with">Cu %1$s</string>
     <string name="addons_introdb">Omite introducerile și recapitulările</string>
     <string name="addons_introdb_expl">În serialele din playlisturi, din lista gratuită a comunității IntroDB. IntroDB află ce episod redai.</string>
+    <string name="set_b_simple">Mod simplu</string>
+    <string name="set_b_simple_expl">Doar ce trebuie pentru vizionare: ascunde SportsHub, Înregistrări, Multi-Watch și majoritatea setărilor și meniurilor, fără mesaje de actualizare. Oprit, totul revine.</string>
 </resources>

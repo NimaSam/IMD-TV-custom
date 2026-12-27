@@ -102,6 +102,11 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
     }
 }
 
+/** Simple Mode: only the rows called [keep]. */
+@Composable
+private fun List<Pair<String, () -> Unit>>.simple(on: Boolean, vararg keep: Int): List<Pair<String, () -> Unit>> =
+    if (!on) this else keep.map { stringResource(it) }.let { names -> filter { it.first in names } }
+
 @Composable
 private fun GuideMenusFor(vm: LiveViewModel, state: GuideState, m: GuideMenu) {
     val strip by vm.strip.collectAsState()
@@ -118,7 +123,7 @@ private fun GuideMenusFor(vm: LiveViewModel, state: GuideState, m: GuideMenu) {
             // Items opening another menu (a ›): Add to category, Recording, Catch-up, Guide options, Merge options, Change logo.
             val more = setOf(R.string.live_menu_add_to_category, R.string.live_menu_recording, R.string.live_menu_catchup, R.string.live_menu_guide_options,
                 R.string.live_menu_merge_options, R.string.live_menu_change_logo, R.string.live_menu_move_to).map { stringResource(it) }.toSet()
-            ContextMenu(m.ch.displayName(strip), buildList {
+            ContextMenu(m.ch.displayName(strip), buildList<Pair<String, () -> Unit>> {
             val fav = m.ch.id in favourites
             add((if (fav) stringResource(R.string.live_menu_fav_remove) else stringResource(R.string.live_menu_fav_add)) to {
                 if (fav && entry == RailEntry.Favourites) state.refocusOnChange = true
@@ -147,7 +152,7 @@ private fun GuideMenusFor(vm: LiveViewModel, state: GuideState, m: GuideMenu) {
             })
             add(stringResource(R.string.live_menu_rename) to { state.menu = GuideMenu.Rename(m.ch) })
             add(stringResource(R.string.live_menu_hide) to { state.refocusOnChange = true; vm.hide(m.ch); state.menu = null })
-            }, 0, more) { state.menu = null }
+            }.simple(vm.settings.value.simpleMode, R.string.live_menu_fav_remove, R.string.live_menu_fav_add, R.string.live_menu_from_start, R.string.live_menu_catchup), 0, more) { state.menu = null }
         }
         is GuideMenu.RecentCard -> ContextMenu(m.ch.displayName(strip), listOf(
             stringResource(R.string.live_menu_remove_from_group, stringResource(R.string.live_rail_recent)) to { state.refocusOnChange = true; vm.removeRecent(m.ch); state.menu = null },
@@ -167,7 +172,7 @@ private fun GuideMenusFor(vm: LiveViewModel, state: GuideState, m: GuideMenu) {
         is GuideMenu.Player -> {
             val subtitles = vm.settings.collectAsState().value.liveSubtitlesOn
             val uhd by androidx.compose.runtime.produceState(emptyList<ChannelEntity>(), m.ch.id) { value = vm.uhdVersions(m.ch) }
-            ContextMenu(m.ch.displayName(strip), buildList {
+            ContextMenu(m.ch.displayName(strip), buildList<Pair<String, () -> Unit>> {
                 // Stays open: the label shows the new state.
                 val stats = vm.player.showStats.collectAsState().value
                 add(stringResource(if (stats) R.string.live_menu_stats_on else R.string.live_menu_stats_off) to { vm.player.showStats.value = !stats }) // #139
@@ -196,7 +201,7 @@ private fun GuideMenusFor(vm: LiveViewModel, state: GuideState, m: GuideMenu) {
                 val fav = m.ch.id in favourites
                 add((if (fav) stringResource(R.string.live_menu_fav_remove) else stringResource(R.string.live_menu_fav_add)) to { vm.toggleFavourite(m.ch); state.menu = null })
                 add(stringResource(R.string.live_menu_add_to_category) to { state.menu = GuideMenu.AddTo(m.ch) })
-            }) { state.menu = null }
+            }.simple(vm.settings.value.simpleMode, R.string.live_menu_subtitles_on, R.string.live_menu_subtitles_off, R.string.live_menu_from_start, R.string.live_menu_catchup, R.string.live_menu_fav_remove, R.string.live_menu_fav_add)) { state.menu = null }
         }
         // Back from a sub-menu returns to the channel's menu.
         is GuideMenu.Series -> ContextMenu(stringResource(R.string.live_menu_series_title, m.title), listOf(

@@ -96,4 +96,6 @@
     <string name="vod_search_with">%1$s の出演作</string>
     <string name="addons_introdb">イントロとあらすじをスキップ</string>
     <string name="addons_introdb_expl">プレイリストのシリーズで、無料のコミュニティリスト IntroDB を使います。再生する回が IntroDB に送られます。</string>
+    <string name="set_b_simple">かんたんモード</string>
+    <string name="set_b_simple_expl">視聴に必要なものだけ：SportsHub、録画、Multi-Watch、ほとんどの設定とメニューを隠し、更新のお知らせも出しません。オフにすると元に戻ります。</string>
 </resources>

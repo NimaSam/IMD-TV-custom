@@ -96,4 +96,6 @@
     <string name="vod_search_with">Med %1$s</string>
     <string name="addons_introdb">Hoppa över intron och tillbakablickar</string>
     <string name="addons_introdb_expl">I spellistornas serier, från IntroDB:s fria communitylista. IntroDB får veta vilket avsnitt du spelar.</string>
+    <string name="set_b_simple">Enkelt läge</string>
+    <string name="set_b_simple_expl">Bara det som behövs för att titta: döljer SportsHub, Inspelningar, Multi-Watch och de flesta inställningar och menyer, utan uppdateringsmeddelanden. Av tar tillbaka allt.</string>
 </resources>

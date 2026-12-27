@@ -74,8 +74,11 @@ enum class Tab(val label: String, @androidx.annotation.DrawableRes val icon: Int
 /** Movies & Series › Show Movies & Series tabs (#95), kept in step with the setting by MainActivity. */
 var vodTabsOn by androidx.compose.runtime.mutableStateOf(true)
 
+/** Settings › App › Simple Mode, kept in step as the one above. */
+var simpleMode by androidx.compose.runtime.mutableStateOf(false)
+
 fun visibleTabs(recordingOn: Boolean, sportsOn: Boolean = false): List<Tab> =
-    Tab.entries.filter { it != Tab.HOME && (it != Tab.RECORDINGS || recordingOn) && (it != Tab.SPORTS || sportsOn) && (vodTabsOn || (it != Tab.MOVIES && it != Tab.SERIES)) }
+    Tab.entries.filter { it != Tab.HOME && !(simpleMode && (it == Tab.RECORDINGS || it == Tab.SPORTS)) && (it != Tab.RECORDINGS || recordingOn) && (it != Tab.SPORTS || sportsOn) && (vodTabsOn || (it != Tab.MOVIES && it != Tab.SERIES)) }
 
 /** A D-pad focusable, OK-clickable box that tells its content whether it has focus. */
 @Composable

@@ -224,7 +224,7 @@ internal fun endRailMove(vm: LiveViewModel, state: GuideState, rail: List<RailIt
 internal fun List<RailItem>.sameKindKeys(e: RailEntry) = filter { it.entry::class == e::class }.map { it.entry.key }
 
 /** Long-press on a rail entry: the menu for a provider category or one of your categories. */
-internal fun railMenu(e: RailEntry, horizontal: Boolean = false): GuideMenu? = when (e) {
+internal fun railMenu(e: RailEntry, horizontal: Boolean = false): GuideMenu? = if (org.imdtv.iptvtv.ui.simpleMode) null else when (e) {
     is RailEntry.Provider -> GuideMenu.Category(e.category, horizontal)
     is RailEntry.Custom -> GuideMenu.Group(e.group, horizontal)
     RailEntry.Favourites -> GuideMenu.Favourites

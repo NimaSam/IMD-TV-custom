@@ -96,4 +96,6 @@
     <string name="vod_search_with">Con %1$s</string>
     <string name="addons_introdb">Salta sigle e riepiloghi</string>
     <string name="addons_introdb_expl">Nelle serie delle playlist, dalla lista gratuita della comunità IntroDB. IntroDB saprà quale episodio guardi.</string>
+    <string name="set_b_simple">Modalità semplice</string>
+    <string name="set_b_simple_expl">Solo ciò che serve per guardare: nasconde SportsHub, Registrazioni, Multi-Watch e gran parte di impostazioni e menu, senza avvisi di aggiornamento. Disattivandola torna tutto.</string>
 </resources>

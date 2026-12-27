@@ -96,4 +96,6 @@
     <string name="vod_search_with">Z udziałem: %1$s</string>
     <string name="addons_introdb">Pomijaj czołówki i przypomnienia</string>
     <string name="addons_introdb_expl">W serialach z playlist, z darmowej listy społeczności IntroDB. IntroDB dowie się, który odcinek odtwarzasz.</string>
+    <string name="set_b_simple">Tryb prosty</string>
+    <string name="set_b_simple_expl">Tylko to, co potrzebne do oglądania: ukrywa SportsHub, Nagrania, Multi-Watch oraz większość ustawień i menu, bez komunikatów o aktualizacjach. Wyłączenie przywraca wszystko.</string>
 </resources>

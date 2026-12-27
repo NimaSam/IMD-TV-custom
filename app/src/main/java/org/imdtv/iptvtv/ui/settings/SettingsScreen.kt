@@ -78,7 +78,8 @@ enum class SettingsGroup(val title: String, @StringRes val labelRes: Int) {
 }
 
 /** The groups listed: Home only in the themes with a Home page. */
-fun settingsGroups(home: Boolean) = SettingsGroup.entries.filter { home || it != SettingsGroup.HOME }
+fun settingsGroups(home: Boolean) = SettingsGroup.entries.filter { if (org.imdtv.iptvtv.ui.simpleMode) it in SIMPLE_GROUPS else home || it != SettingsGroup.HOME }
+private val SIMPLE_GROUPS = setOf(SettingsGroup.PLAYLISTS, SettingsGroup.SYSTEM, SettingsGroup.ABOUT)
 
 @OptIn(ExperimentalComposeUiApi::class)
 /** Left: groups. Right: the focused group's rows. Back in the rows returns to the groups; Back there pops the screen. */
@@ -414,12 +415,17 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         }
                     }
                     SettingsGroup.SPORTS -> org.imdtv.iptvtv.ui.sports.SportsSettingsRows(s, vm::update, first)
-                    SettingsGroup.SYSTEM -> {
+                    SettingsGroup.SYSTEM -> if (s.simpleMode) {
+                        SettingsHeading(R.string.set_h_general, top = false)
+                        SimpleModeRow(s.simpleMode, first) { on -> vm.update { it.copy(simpleMode = on) } }
+                        LanguageChoiceRow()
+                    } else {
                         SettingsHeading(R.string.set_h_android_tv, top = false)
                         StartOnBootRow(s.startOnBoot, first) { on -> vm.update { it.copy(startOnBoot = on) } }
                         SwitchRow(stringResource(R.string.set_b_home_live), stringResource(R.string.set_b_home_live_expl), s.homeLive) { on -> vm.update { it.copy(homeLive = on) } }
                         SwitchRow(stringResource(R.string.set_b_home_vod), stringResource(R.string.set_b_home_vod_expl), s.homeVod) { on -> vm.update { it.copy(homeVod = on) } }
                         SettingsHeading(R.string.set_h_general)
+                        SimpleModeRow(s.simpleMode) { on -> vm.update { it.copy(simpleMode = on) } }
                         LanguageChoiceRow()
                         SwitchRow(stringResource(R.string.set_b_whats_new_on), stringResource(R.string.set_b_whats_new_on_expl), s.whatsNewOn) { on -> vm.update { it.copy(whatsNewOn = on) } }
                         SwitchRow(stringResource(R.string.set_b_update_check), stringResource(R.string.set_b_update_check_expl), s.updateCheck) { on -> vm.update { it.copy(updateCheck = on) } }
@@ -557,6 +563,10 @@ fun Toggle(on: Boolean, focused: Boolean) {
 }
 
 /** On without "Display over other apps", Android drops the boot start: the row says so and OK opens that setting. */
+@Composable
+private fun SimpleModeRow(on: Boolean, modifier: Modifier = Modifier, onToggle: (Boolean) -> Unit) =
+    SwitchRow(stringResource(R.string.set_b_simple), stringResource(R.string.set_b_simple_expl), on, modifier, onToggle = onToggle)
+
 @Composable
 private fun StartOnBootRow(on: Boolean, modifier: Modifier = Modifier, onToggle: (Boolean) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current

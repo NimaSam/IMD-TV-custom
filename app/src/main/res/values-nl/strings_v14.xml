@@ -96,4 +96,6 @@
     <string name="vod_search_with">Met %1$s</string>
     <string name="addons_introdb">Intro\'s en terugblikken overslaan</string>
     <string name="addons_introdb_expl">In series uit afspeellijsten, uit de gratis communitylijst IntroDB. IntroDB krijgt te weten welke aflevering je speelt.</string>
+    <string name="set_b_simple">Eenvoudige modus</string>
+    <string name="set_b_simple_expl">Alleen wat nodig is om te kijken: verbergt SportsHub, Opnames, Multi-Watch en de meeste instellingen en menu\'s, en toont geen updatemeldingen. Uit brengt alles terug.</string>
 </resources>

@@ -107,7 +107,7 @@ class MainActivity : ComponentActivity() {
             hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
         } }
         CatalogueSyncWorker.runOnLaunch(this)
-        lifecycleScope.launch { (application as IptvApp).container.run { if (settings.settings.first().whatsNewOn) updater.checkWhatsNew() } }
+        lifecycleScope.launch { (application as IptvApp).container.run { if (settings.settings.first().run { whatsNewOn && !simpleMode }) updater.checkWhatsNew() } }
         // Audio decoder (spec §4.4): the player rebuilds when idle, else from the next stream.
         lifecycleScope.launch {
             (application as IptvApp).container.settings.settings.map { it.audioDecoder }.distinctUntilChanged()
@@ -190,6 +190,8 @@ class MainActivity : ComponentActivity() {
             androidx.compose.runtime.SideEffect { org.imdtv.iptvtv.ui.catchUpOn = catchUp }
             val vodTabs = app.settings.collectAsState().value.vodTabs
             androidx.compose.runtime.SideEffect { org.imdtv.iptvtv.ui.vodTabsOn = vodTabs }
+            val simple = app.settings.collectAsState().value.simpleMode
+            androidx.compose.runtime.SideEffect { org.imdtv.iptvtv.ui.simpleMode = simple }
             MaterialTheme(colorScheme = darkColorScheme()) {
             // Celestial Glass and Liquid Glass: every TV Text in Inter (the website's font). Inside MaterialTheme, which
             // otherwise sets its own sans-serif text style over anything provided outside it.
@@ -668,7 +670,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         if (crashScreen) return
         // TV boxes keep the app alive for days: check on every return to it, at most once an hour.
-        lifecycleScope.launch { (application as IptvApp).container.run { if (settings.settings.first().updateCheck) updater.check() } }
+        lifecycleScope.launch { (application as IptvApp).container.run { if (settings.settings.first().run { updateCheck && !simpleMode }) updater.check() } }
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { org.imdtv.iptvtv.data.support.LogCollector.keepRunning(applicationContext) }
         (application as IptvApp).container.sync.onForeground()
         org.imdtv.iptvtv.work.EpgRefreshWorker.runOverdue(this)
