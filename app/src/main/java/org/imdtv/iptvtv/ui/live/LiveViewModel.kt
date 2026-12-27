@@ -467,8 +467,8 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Home's Continue Watching · Catch-Up: programmes left part-way that the provider still has, the last one watched first. */
-    val catchUpLeft: StateFlow<List<Pair<ChannelEntity, org.imdtv.iptvtv.data.repo.CatchUpLeft>>> = combine(c.catchUpHistory.left, c.settings.settings.map { it.catchUpOn }.distinctUntilChanged(), ::Pair)
-        .map { (l, on) -> if (!on || l.isEmpty()) emptyList() else l.playable(c.db.channelDao().byIds(l.map { it.channelId }.distinct()), System.currentTimeMillis()) }
+    val catchUpLeft: StateFlow<List<Pair<ChannelEntity, org.imdtv.iptvtv.data.repo.CatchUpLeft>>> = combine(c.catchUpHistory.left, c.settings.settings.map { it.catchUpOn }.distinctUntilChanged(), mergedArchive, ::Triple)
+        .map { (l, on, days) -> if (!on || l.isEmpty()) emptyList() else l.playable(c.db.channelDao().byIds(l.map { it.channelId }.distinct()).map { it.copy(archiveDays = it.archiveDays ?: days[it.id]) }, System.currentTimeMillis()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     fun forgetCatchUp(e: org.imdtv.iptvtv.data.repo.CatchUpLeft) { c.background.launch { c.catchUpHistory.save(e, done = true) } }
 
