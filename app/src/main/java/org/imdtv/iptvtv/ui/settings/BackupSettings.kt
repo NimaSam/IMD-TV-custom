@@ -29,6 +29,7 @@ import org.imdtv.iptvtv.data.backup.Backup
 import org.imdtv.iptvtv.data.backup.needsLogin
 import org.imdtv.iptvtv.data.settings.BackupTo
 import org.imdtv.iptvtv.data.settings.themeIdOf
+import org.imdtv.iptvtv.data.sync.SyncVia
 import org.imdtv.iptvtv.ui.theme.LocalTheme
 
 /**
@@ -36,7 +37,7 @@ import org.imdtv.iptvtv.ui.theme.LocalTheme
  * "Back up now" and "Restore" stay put while the list/form below them changes, so focus always has a row to return to.
  */
 @Composable
-fun BackupRows(vm: SettingsViewModel, first: Modifier, driveRow: FocusRequester, onDrive: () -> Unit) {
+fun BackupRows(vm: SettingsViewModel, first: Modifier) {
     val status by vm.backupStatus.collectAsState()
     val files by vm.backupFiles.collectAsState()
     val pending by vm.pendingRestore.collectAsState()
@@ -66,9 +67,7 @@ fun BackupRows(vm: SettingsViewModel, first: Modifier, driveRow: FocusRequester,
         SettingRow(stringResource(R.string.set_b_save), "", null) { closeAsking(); vm.backUpNow(logins) }
         SettingRow(stringResource(R.string.set_b_cancel), stringResource(R.string.set_b_change_nothing), null) { closeAsking() }
     }
-    val drive = (androidx.compose.ui.platform.LocalContext.current.applicationContext as org.imdtv.iptvtv.IptvApp).container.drive
-    val account = drive?.account?.collectAsState()?.value
-    if (account != null) ChoiceRow(stringResource(R.string.backup_to), stringResource(R.string.backup_to_expl), BackupTo.entries, settings.backupTo, {
+    if (driveAccount() != null) ChoiceRow(stringResource(R.string.backup_to), stringResource(R.string.backup_to_expl), BackupTo.entries, settings.backupTo, {
         when (it) {
             BackupTo.FOLDER -> stringResource(if (settings.backupNas) R.string.vod_rec_store_smb_title else R.string.set_b_backup_folder)
             BackupTo.DRIVE -> org.imdtv.iptvtv.data.backup.GoogleDrive.NAME
@@ -100,8 +99,6 @@ fun BackupRows(vm: SettingsViewModel, first: Modifier, driveRow: FocusRequester,
             onFolder = { vm.setBackupFolder(it) }, onFile = { vm.openBackup(it); listing = false })
         return
     }
-    if (drive != null) SettingRow(org.imdtv.iptvtv.data.backup.GoogleDrive.NAME, stringResource(R.string.drive_also),
-        stringResource(if (account != null) R.string.addons_tmdb_works else R.string.set_b_off) + " ›", Modifier.focusRequester(driveRow)) { onDrive() }
     SwitchRow(stringResource(R.string.set_b_backup_nas), stringResource(R.string.set_b_backup_nas_expl), settings.backupNas) { on -> listing = false; vm.update { it.copy(backupNas = on) } }
     if (settings.backupNas) org.imdtv.iptvtv.recording.SmbRows(vm)
 }
@@ -142,17 +139,38 @@ private fun DriveRow(first: Modifier) {
     if (a == null && shown != null) SignInQr(shown.url)
 }
 
-/** Settings › Backup & sync › Backup & restore, and its Google Drive page. [park] and [setEnter] as in [EpgSourcesPage]. */
+/** The Google account signed in here; null = none, or a build without a Google key. */
 @Composable
-fun BackupPage(vm: SettingsViewModel, modifier: Modifier, first: FocusRequester, park: () -> Unit, setEnter: (FocusRequester?) -> Unit, onClose: () -> Unit) {
-    var driveOpen by remember { mutableStateOf(false) }
-    var fromDrive by remember { mutableStateOf(false) }
-    val driveRow = remember { FocusRequester() }
-    BackHandler { if (driveOpen) { park(); fromDrive = true; driveOpen = false } else onClose() }
-    LaunchedEffect(driveOpen) { val t = if (fromDrive) driveRow else first; setEnter(t); withFrameNanos { }; runCatching { t.requestFocus() }; setEnter(null); fromDrive = false }
+internal fun driveAccount(): String? = (androidx.compose.ui.platform.LocalContext.current.applicationContext as org.imdtv.iptvtv.IptvApp).container.drive?.account?.collectAsState()?.value
+
+/** Settings › Backup & sync › Google Drive: sign in, then what it's used for. The switches are Save Backups To and Sync Through, on or off. */
+@Composable
+fun DrivePage(vm: SettingsViewModel, modifier: Modifier, first: FocusRequester, onClose: () -> Unit) {
+    BackHandler(onBack = onClose)
+    LaunchedEffect(Unit) { withFrameNanos { }; runCatching { first.requestFocus() } }
+    val settings by vm.settings.collectAsState()
+    val sync by vm.sync.state.collectAsState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(if (driveOpen) org.imdtv.iptvtv.data.backup.GoogleDrive.NAME else stringResource(R.string.set_b_backup_restore_title), fontSize = 20.sp, color = Color.White, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
-        if (driveOpen) DriveRow(Modifier.focusRequester(first)) else BackupRows(vm, Modifier.focusRequester(first), driveRow) { park(); driveOpen = true }
+        Text(org.imdtv.iptvtv.data.backup.GoogleDrive.NAME, fontSize = 20.sp, color = Color.White, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
+        DriveRow(Modifier.focusRequester(first))
+        if (driveAccount() != null) {
+            SwitchRow(stringResource(R.string.drive_backups), stringResource(R.string.drive_backups_expl), settings.backupTo.drive) { on ->
+                vm.update { it.copy(backupTo = if (on) BackupTo.BOTH else BackupTo.FOLDER) } }
+            SwitchRow(stringResource(R.string.set_b_sync), stringResource(R.string.drive_sync_expl) + "\n" + stringResource(R.string.sync_via_both_expl), sync.via.drive) { on ->
+                scope.launch { vm.sync.setVia(if (on) SyncVia.BOTH else SyncVia.LOCAL) } }
+        }
+    }
+}
+
+/** Settings › Backup & sync › Backup & restore. */
+@Composable
+fun BackupPage(vm: SettingsViewModel, modifier: Modifier, first: FocusRequester, onClose: () -> Unit) {
+    BackHandler(onBack = onClose)
+    LaunchedEffect(Unit) { withFrameNanos { }; runCatching { first.requestFocus() } }
+    Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.set_b_backup_restore_title), fontSize = 20.sp, color = Color.White, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
+        BackupRows(vm, Modifier.focusRequester(first))
     }
 }
 

@@ -169,7 +169,7 @@ class AppContainer(context: Context) {
             // New playlists get matched by the guide import; the rest only when the matcher's inputs changed.
             if (r.added.isNotEmpty()) org.imdtv.iptvtv.work.EpgRefreshWorker.runNow(appContext)
             else if (r.guideChanged) db.providerDao().ids().forEach { epgMatcher.rematch(it) }
-        }, background)
+        }, background, drive = { drive?.takeIf { it.account.value != null } })
     }
 
     val updater: org.imdtv.iptvtv.data.update.Updater by lazy { org.imdtv.iptvtv.data.update.Updater(appContext, http, json, prefs) {

@@ -48,7 +48,9 @@ class GoogleDriveTest {
                 val q = url.queryParameter("q").orEmpty()
                 return when {
                     url.encodedPath == "/drive/v3/about" -> body("""{"user":{"emailAddress":"sam@example.com"}}""")
-                    url.encodedPath.startsWith("/upload/") -> { files[Regex("iptv-backup[^\"]*").find(sent)!!.value] = sent.substringAfterLast("\r\n\r\n").substringBefore("\r\n--"); body("{}") }
+                    request.method == "PATCH" -> { files[files.keys.elementAt(url.pathSegments.last().removePrefix("id-").toInt())] = sent; body("{}") }
+                    request.method == "DELETE" -> { files.remove(files.keys.elementAt(url.pathSegments.last().removePrefix("id-").toInt())); body("", 204) }
+                    url.encodedPath.startsWith("/upload/") -> { files[Regex("(iptv-backup|imd-sync)[^\"]*").find(sent)!!.value] = sent.substringAfterLast("\r\n\r\n").substringBefore("\r\n--"); body("{}") }
                     url.queryParameter("alt") == "media" -> files.values.elementAtOrNull(url.pathSegments.last().removePrefix("id-").toInt())?.let { body(it) } ?: body("""{"error":{"message":"File not found"}}""", 404)
                     request.method == "POST" -> { folders++; body("""{"id":"folder"}""") }
                     q.startsWith("name = ") -> body(if (folders == 0) """{"files":[]}""" else """{"files":[{"id":"folder","name":"IMD TV Backups"}]}""")
@@ -61,6 +63,16 @@ class GoogleDriveTest {
 
     private val prefs get() = RuntimeEnvironment.getApplication().getSharedPreferences("drive", 0)
     private fun drive() = GoogleDrive(OkHttpClient(), prefs, "id", "secret", server.url("/"), server.url("/"), now = { now }, pause = { })
+
+    @Test fun aSyncFileIsMadeReplacedAndRemoved() = runTest {
+        val d = drive(); d.connect { }
+        d.writeSync("imd-sync-1-master", "one", null)
+        val f = d.syncFiles().single()
+        assertEquals("imd-sync-1-master", f.name); assertEquals("one", d.readSync(f.id))
+        d.writeSync(f.name, "two", f.id)
+        assertEquals("two", d.readSync(d.syncFiles().single().id))
+        d.deleteSync(f.id); assertEquals(0, d.syncFiles().size)
+    }
 
     @Test fun signsInByCodeAndStaysSignedIn() = runTest {
         val d = drive()

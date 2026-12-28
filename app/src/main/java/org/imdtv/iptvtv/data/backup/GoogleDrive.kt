@@ -48,7 +48,7 @@ class GoogleDrive(
     private val http: OkHttpClient, private val prefs: SharedPreferences, private val clientId: String, private val clientSecret: String,
     private val auth: HttpUrl = "https://oauth2.googleapis.com/".toHttpUrl(), private val api: HttpUrl = "https://www.googleapis.com/".toHttpUrl(),
     private val now: () -> Long = System::currentTimeMillis, private val pause: suspend (Long) -> Unit = { delay(it) },
-) {
+) : org.imdtv.iptvtv.data.sync.SyncStore {
     /** The Google account's address; null = not connected. */
     val account: StateFlow<String?> get() = _account
     private val _account = MutableStateFlow(prefs.getString("user", null))
@@ -96,12 +96,24 @@ class GoogleDrive(
         val taken = list().map { it.name }.toSet()
         val first = backupFileName(date)
         val name = generateSequence(0) { it + 1 }.map { n -> if (n == 0) first else first.replace(".json", " ($n).json") }.first { it !in taken }
-        val folder = folder()
-        val meta = buildJsonObject { put("name", name); putJsonArray("parents") { add(JsonPrimitive(folder)) } }
-        val body = MultipartBody.Builder().setType("multipart/related".toMediaType()).addPart(meta.toString().toRequestBody(JSON)).addPart(text.toRequestBody(JSON)).build()
-        signedIn(Request.Builder().url(url("upload/drive/v3/files", "uploadType" to "multipart")).post(body).build())
+        create(name, text, folder("IMD TV Backups"), JSON)
         return name
     }
+
+    private suspend fun create(name: String, text: String, folder: String, type: okhttp3.MediaType) {
+        val meta = buildJsonObject { put("name", name); putJsonArray("parents") { add(JsonPrimitive(folder)) } }
+        val body = MultipartBody.Builder().setType("multipart/related".toMediaType()).addPart(meta.toString().toRequestBody(JSON)).addPart(text.toRequestBody(type)).build()
+        signedIn(Request.Builder().url(url("upload/drive/v3/files", "uploadType" to "multipart")).post(body).build())
+    }
+
+    override suspend fun syncFiles() = files("name contains '${org.imdtv.iptvtv.data.sync.SYNC_FILE}' and trashed = false").map { f ->
+        org.imdtv.iptvtv.data.sync.SyncFile(f.text("name").orEmpty(), f.text("id")!!, f.text("modifiedTime").orEmpty()) }
+    override suspend fun readSync(id: String) = signedIn(get("drive/v3/files/$id", "alt" to "media"))
+    override suspend fun writeSync(name: String, text: String, id: String?) {
+        if (id == null) create(name, text, folder("IMD TV Sync"), TEXT)
+        else signedIn(Request.Builder().url(url("upload/drive/v3/files/$id", "uploadType" to "media")).patch(text.toRequestBody(TEXT)).build())
+    }
+    override suspend fun deleteSync(id: String) { signedIn(Request.Builder().url(url("drive/v3/files/$id")).delete().build()) }
 
     /** Newest first. */
     suspend fun list(): List<SharedFile> = files("name contains 'iptv-backup-' and mimeType != '$FOLDER' and trashed = false").map { f ->
@@ -110,8 +122,8 @@ class GoogleDrive(
 
     suspend fun read(uri: Uri): String = signedIn(get("drive/v3/files/${uri.schemeSpecificPart}", "alt" to "media"))
 
-    private suspend fun folder(): String = (files("name = 'IMD TV Backups' and mimeType = '$FOLDER' and trashed = false").firstOrNull()
-        ?: json(signedIn(Request.Builder().url(url("drive/v3/files")).post(buildJsonObject { put("name", "IMD TV Backups"); put("mimeType", FOLDER) }.toString().toRequestBody(JSON)).build())))
+    private suspend fun folder(name: String): String = (files("name = '$name' and mimeType = '$FOLDER' and trashed = false").firstOrNull()
+        ?: json(signedIn(Request.Builder().url(url("drive/v3/files")).post(buildJsonObject { put("name", name); put("mimeType", FOLDER) }.toString().toRequestBody(JSON)).build())))
         .text("id")!!
 
     // shortcut: the newest 100 backups, read more pages if anyone keeps more
@@ -159,6 +171,7 @@ class GoogleDrive(
         const val NAME = "Google Drive"
         private const val SCOPE = "https://www.googleapis.com/auth/drive.file"
         private const val FOLDER = "application/vnd.google-apps.folder"
+        private val TEXT = "text/plain".toMediaType()
         private val JSON = "application/json; charset=utf-8".toMediaType()
     }
 }

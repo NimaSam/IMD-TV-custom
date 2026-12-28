@@ -117,6 +117,9 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
     var backupOpen by remember { mutableStateOf(false) }
     var reopenBackup by remember { mutableStateOf(false) }
     val backupOpener = remember { FocusRequester() }
+    var driveOpen by remember { mutableStateOf(false) }
+    var reopenDrive by remember { mutableStateOf(false) }
+    val driveOpener = remember { FocusRequester() }
     var reopenSources by remember { mutableStateOf(false) }
     val sourcesOpener = remember { FocusRequester() }
     var reopenPlaylist by remember { mutableStateOf<Long?>(null) }
@@ -177,6 +180,14 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
         enterTarget.value = null
         reopenBackup = false
     }
+    LaunchedEffect(driveOpen) {
+        if (driveOpen || !reopenDrive) return@LaunchedEffect
+        enterTarget.value = driveOpener
+        withFrameNanos { }
+        runCatching { driveOpener.requestFocus() }
+        enterTarget.value = null
+        reopenDrive = false
+    }
     LaunchedEffect(server) {
         val back = reopenServer?.takeIf { server == null } ?: return@LaunchedEffect
         enterTarget.value = serverOpeners.getValue(back)
@@ -221,7 +232,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                     FocusBox(
                         onClick = { runCatching { rowsFocus.requestFocus() } },
                         modifier = if (g == group) Modifier.focusRequester(groupFocus) else Modifier,
-                        onFocused = { if (g != group) { page = null; playlist = null; sourcesOpen = false; mediaOpen = false; playlistsOpen = false; syncOpen = false; backupOpen = false; server = null }; group = g },
+                        onFocused = { if (g != group) { page = null; playlist = null; sourcesOpen = false; mediaOpen = false; playlistsOpen = false; syncOpen = false; backupOpen = false; driveOpen = false; server = null }; group = g },
                     ) { f ->
                         Text(
                             stringResource(g.labelRes), fontSize = 15.sp, color = if (f && !parked) Color.Black else if (g == group) Color.White else LocalTheme.current.colors.muted,
@@ -284,8 +295,9 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                 PlaylistGroupRows(vm, Modifier.focusRequester(rowsFocus), playlistOpeners, onAddPlaylist) { park(); playlist = it }
             }
             if (syncOpen) SyncPage(vm, pane, rowsFocus) { park(); reopenSync = true; syncOpen = false }
-            if (backupOpen) BackupPage(vm, pane, rowsFocus, { park() }, { enterTarget.value = it }) { park(); reopenBackup = true; backupOpen = false }
-            if (page == null && playlist == null && server == null && !sourcesOpen && !mediaOpen && !playlistsOpen && !syncOpen && !backupOpen) Column(pane.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (backupOpen) BackupPage(vm, pane, rowsFocus) { park(); reopenBackup = true; backupOpen = false }
+            if (driveOpen) DrivePage(vm, pane, rowsFocus) { park(); reopenDrive = true; driveOpen = false }
+            if (page == null && playlist == null && server == null && !sourcesOpen && !mediaOpen && !playlistsOpen && !syncOpen && !backupOpen && !driveOpen) Column(pane.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val syncNow by vm.sync.state.collectAsState()
                 syncNow.master?.takeIf { syncNow.role == org.imdtv.iptvtv.data.sync.SyncRole.FOLLOWER }?.let {
                     Text(stringResource(R.string.set_b_following, it.name), fontSize = 14.sp, color = LocalTheme.current.colors.muted)
@@ -442,6 +454,9 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                     SettingsGroup.BACKUP -> {
                         SettingRow(stringResource(R.string.set_b_backup_restore), stringResource(R.string.set_b_backup_restore_expl), "›",
                             first.focusRequester(backupOpener)) { park(); backupOpen = true }
+                        if ((androidx.compose.ui.platform.LocalContext.current.applicationContext as org.imdtv.iptvtv.IptvApp).container.drive != null)
+                            SettingRow(org.imdtv.iptvtv.data.backup.GoogleDrive.NAME, stringResource(R.string.drive_root_expl),
+                                stringResource(if (driveAccount() != null) R.string.addons_tmdb_works else R.string.set_b_off) + " ›", Modifier.focusRequester(driveOpener)) { park(); driveOpen = true }
                         SettingRow(stringResource(R.string.set_b_sync), stringResource(R.string.set_b_sync_expl),
                             syncRoleLabel(syncNow.role) + " ›", Modifier.focusRequester(syncOpener)) { park(); syncOpen = true }
                     }

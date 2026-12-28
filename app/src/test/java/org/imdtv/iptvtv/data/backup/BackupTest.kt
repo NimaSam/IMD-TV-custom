@@ -642,6 +642,90 @@ class BackupTest {
         } finally { scope.coroutineContext[kotlinx.coroutines.Job]!!.cancel() }
     }
 
+    private class PretendDrive : org.imdtv.iptvtv.data.sync.SyncStore {
+        val texts = java.util.concurrent.ConcurrentHashMap<String, String>()
+        private val changed = java.util.concurrent.ConcurrentHashMap<String, String>()
+        @Volatile var writes = 0
+        override suspend fun syncFiles() = texts.keys.map { org.imdtv.iptvtv.data.sync.SyncFile(it, it, changed[it]!!) }
+        override suspend fun readSync(id: String) = texts[id]!!
+        override suspend fun writeSync(name: String, text: String, id: String?) { writes++; changed[name] = "$writes"; texts[name] = text }
+        override suspend fun deleteSync(id: String) { texts.remove(id) }
+    }
+
+    /** Two boxes that only share a Google Drive, and one pair that uses the home network too. */
+    @Test fun boxesSyncThroughGoogleDrive() = kotlinx.coroutines.runBlocking {
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob())
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        suspend fun until(what: String, ok: suspend () -> Boolean) = try { kotlinx.coroutines.withTimeout(15_000) { while (!ok()) kotlinx.coroutines.delay(20) } }
+            catch (e: kotlinx.coroutines.TimeoutCancellationException) { throw AssertionError("never: $what") }
+        val drive = PretendDrive()
+        fun box(): Pair<Env, org.imdtv.iptvtv.data.sync.SyncManager> {
+            val db = inMemoryDb().also { dbs += it }
+            val prefs = PreferenceDataStoreFactory.create(scope = scope) { java.io.File(tmp.newFolder(), "s.preferences_pb") }
+            val providers = ProviderRepository(db, CatalogueSync(db), { catalogue }, prefs)
+            val settings = SettingsRepository(prefs)
+            val env = Env(db, providers, settings, BackupRepository(db, settings, providers))
+            return env to org.imdtv.iptvtv.data.sync.SyncManager(context, prefs, env.backup, {}, scope, lan = { java.net.InetAddress.getLoopbackAddress() }, drive = { drive })
+        }
+        suspend fun Env.theme() = settings.settings.first().themeDark
+        try {
+            val (master, m) = box(); val p = master.customise()
+            val (follower, f) = box()
+            m.setRole(org.imdtv.iptvtv.data.sync.SyncRole.MASTER); m.setVia(org.imdtv.iptvtv.data.sync.SyncVia.DRIVE); m.start()
+            f.setRole(org.imdtv.iptvtv.data.sync.SyncRole.FOLLOWER); f.setVia(org.imdtv.iptvtv.data.sync.SyncVia.DRIVE)
+            val code = m.addByCode()
+            until("the master's file") { drive.texts.size == 1 }; m.syncNow()
+            assertEquals("not on the home network", null, m.served)
+
+            assertEquals(null, f.pairByCode("AAAA-BBBB-CCCC-DDDD-EEEE", pullNow = false))
+            assertEquals(null, f.pairByCode("", pullNow = false)); f.pull()
+            assertTrue("a wrong code changes nothing", follower.db.providerDao().all().isEmpty())
+            assertEquals(m.boxName, f.pairByCode(code.lowercase().chunked(4).joinToString(" "), pullNow = false))
+            f.pull(); assertEquals(null, f.problem.value)
+            val there = follower.db.providerDao().all().single(); val q = there.id
+            assertEquals("the login came too", "s3cret-pw", there.password)
+            assertEquals(3, follower.db.progressDao().all(q).size)
+            assertTrue("nothing readable in Drive", drive.texts.values.none { "alice" in it || "s3cret" in it || "Main" in it })
+            assertTrue("the code isn't there either", drive.texts.none { (n, t) -> code in n || code in t })
+
+            // Watched on the follower: left in Drive as the app is left, and picked up by the master.
+            val now = System.currentTimeMillis()
+            val film = follower.db.progressDao().all(q).single { it.kind == Kind.MOVIE }
+            follower.db.progressDao().upsert(film.copy(positionMs = 1_234_000, updatedAt = now))
+            val before = drive.writes; f.onBackground(null); until("left in Drive") { drive.writes > before }
+            m.syncNow(); assertEquals(null, m.problem.value)
+            assertEquals(1_234_000L, master.db.progressDao().all(p).single { it.kind == Kind.MOVIE }.positionMs)
+            until("the follower shows as synced") { m.state.value.followers.single().lastSynced != null }
+            f.pull(); m.syncNow(); f.pull(); m.syncNow()
+            val settled = drive.writes; m.syncNow(); f.pull(); m.syncNow()
+            assertEquals("nothing new, nothing sent", settled, drive.writes)
+
+            // Removed on the master: the follower's whole history doesn't bring it back.
+            val old = master.db.progressDao().all(p).single { it.kind == Kind.MOVIE }
+            master.db.progressDao().delete(p, old.kind, old.itemId, old.episode)
+            follower.db.recentDao().record(q, follower.db.channelDao().byProvider(q).single { it.remoteId == "3" }.id, now); f.pull(); m.syncNow()
+            assertTrue(master.db.progressDao().all(p).none { it.kind == Kind.MOVIE })
+
+            // The home network brought something newer than Drive has: the old copy there doesn't go over it.
+            m.setVia(org.imdtv.iptvtv.data.sync.SyncVia.BOTH); until("serving") { m.served != null }
+            val (home, h) = box(); h.setRole(org.imdtv.iptvtv.data.sync.SyncRole.FOLLOWER); h.setVia(org.imdtv.iptvtv.data.sync.SyncVia.BOTH)
+            assertTrue(h.hello(m.served!!)); until("code") { m.pairing.value != null }
+            assertTrue(h.pair(m.served!!, m.pairing.value!!.code, pullNow = false))
+            m.syncNow(); h.pull(); val was = home.theme(); assertEquals(master.theme(), was)
+            master.settings.update { it.copy(themeDark = !was) }; h.pull(); assertEquals(!was, home.theme())
+            h.setVia(org.imdtv.iptvtv.data.sync.SyncVia.DRIVE); h.pull(force = true)
+            assertEquals(null, h.problem.value); assertEquals("the old copy in Drive was left alone", !was, home.theme())
+            master.settings.update { it.copy(themeDark = was) }; m.syncNow(); h.pull()
+            assertEquals("a newer one is taken", was, home.theme())
+
+            // Taken off the master: its files go, and the box keeps what it has.
+            val gone = f.state.first { it.master != null }.master!!.followerId
+            m.removeFollower(gone); until("its files gone") { drive.texts.keys.none { gone in it } }
+            f.pull(); assertTrue(f.problem.value != null); assertEquals(1, follower.db.providerDao().all().size)
+            m.setVia(org.imdtv.iptvtv.data.sync.SyncVia.LOCAL); until("Drive emptied") { drive.texts.isEmpty() }
+        } finally { scope.coroutineContext[kotlinx.coroutines.Job]!!.cancel() }
+    }
+
     @Test fun aRenamedCategoryKeepsItsNameThroughARefreshABackupAndASync() = runTest {
         val a = env(); val p = a.customise()
         val cat = a.db.categoryDao().allKinds(p).first { it.kind == Kind.LIVE && !it.hidden }
