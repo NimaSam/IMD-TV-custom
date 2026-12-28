@@ -589,7 +589,9 @@ class PlayerManager(private val context: Context) {
         lastFrame = null; loggedLag = null
         // Headers on the link (M3U #EXTVLCOPT or Kodi "url|User-Agent=…") win over the playlist's user agent.
         val req = org.imdtv.iptvtv.data.source.streamRequest(if (hlsForm == HlsForm.M3U8_LINK) m3u8Link(address) else address, userAgent, login)
-        val asHls = hlsForm != HlsForm.NONE
+        // What the playlist says the stream is, over what its link looks like.
+        val asDash = hlsForm == HlsForm.NONE && req.manifestType == "mpd"
+        val asHls = hlsForm != HlsForm.NONE || req.manifestType == "hls"
         // Some providers send live streams in bursts ~10 s apart: Media3's 8 s default dropped the connection in each gap.
         val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15_000).setReadTimeoutMs(READ_TIMEOUT_MS)
@@ -599,16 +601,16 @@ class PlayerManager(private val context: Context) {
             return fail((e.uiText(context) ?: e.message!!), e, PlaybackException.ERROR_CODE_DRM_SCHEME_UNSUPPORTED)
         }
         // A live .ts stream reconnects by itself when the provider ends or stalls the connection (LiveTsDataSource).
-        val liveTs = !asHls && !vod && spec == null && android.net.Uri.parse(req.url).lastPathSegment?.endsWith(".ts", ignoreCase = true) == true
+        val liveTs = !asHls && !asDash && !vod && spec == null && android.net.Uri.parse(req.url).lastPathSegment?.endsWith(".ts", ignoreCase = true) == true
         closeShift()
         closeLive()
         if (!vod) applyDecoder()
         val last = closing
         fun afterLast(f: androidx.media3.datasource.DataSource.Factory) = if (last == null) f else androidx.media3.datasource.DataSource.Factory { AfterClose(f.createDataSource(), last) }
         // Stalker portals' usual link (live.php?…&extension=ts) is one too, for live pause only.
-        val shiftTs = liveTs || !asHls && !vod && spec == null && android.net.Uri.parse(req.url).let { it.isHierarchical && it.getQueryParameter("extension").equals("ts", ignoreCase = true) }
+        val shiftTs = liveTs || !asHls && !asDash && !vod && spec == null && android.net.Uri.parse(req.url).let { it.isHierarchical && it.getQueryParameter("extension").equals("ts", ignoreCase = true) }
         // Live pause (#79) keeps HLS channels too, through a playlist of its own.
-        val liveHls = !vod && spec == null && (asHls || androidx.media3.common.util.Util.inferContentType(android.net.Uri.parse(req.url)) == C.CONTENT_TYPE_HLS)
+        val liveHls = !vod && !asDash && spec == null && (asHls || androidx.media3.common.util.Util.inferContentType(android.net.Uri.parse(req.url)) == C.CONTENT_TYPE_HLS)
         val keepBytes = if ((shiftTs || liveHls) && timeshiftMinutes > 0 && !shiftBroken) shiftRoom() else 0L
         if ((shiftTs || liveHls) && timeshiftMinutes > 0 && keepBytes == 0L && !shiftBroken) Log.i(TAG, "live pause: not enough free storage")
         val upstream = when {
@@ -648,7 +650,13 @@ class PlayerManager(private val context: Context) {
         })
         // A stream format with no module in the app (e.g. Smooth Streaming) throws here: report it, don't crash.
         val source = try {
-            factory.createMediaSource(mediaItem(if (shift is HlsShift) "${HlsShift.ROOT}/index.m3u8" else req.url, spec, asHls))
+            val item = mediaItem(if (shift is HlsShift) "${HlsShift.ROOT}/index.m3u8" else req.url, spec, asHls, asDash)
+            val dash = item.localConfiguration!!.let { androidx.media3.common.util.Util.inferContentTypeForUriAndMimeType(it.uri, it.mimeType) } == C.CONTENT_TYPE_DASH
+            if (dash && !vod && spec?.keysJson != null) androidx.media3.exoplayer.dash.DashMediaSource.Factory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter))
+                .setManifestParser(ClearKeyManifest(spec.keysJson)).setDrmSessionManagerProvider(drmSessions(spec, http))
+                .apply { @Suppress("DEPRECATION") experimentalParseSubtitlesDuringExtraction(true) } // as DefaultMediaSourceFactory does: without it subtitles fail
+                .createMediaSource(item)
+            else factory.createMediaSource(item)
         } catch (e: IllegalStateException) {
             Log.w(TAG, "unsupported stream format ${tail(url)}", e)
             return fail(context.getString(R.string.live_err_unsupported_format), e, PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED)
@@ -832,10 +840,10 @@ class PlayerManager(private val context: Context) {
         _errors.tryEmit(PlaybackException(message, StreamProblem(message, cause), code))
     }
 
-    private fun mediaItem(uri: String, spec: DrmSpec?, asHls: Boolean = false): MediaItem = MediaItem.Builder().setUri(uri).apply {
+    private fun mediaItem(uri: String, spec: DrmSpec?, asHls: Boolean = false, asDash: Boolean = false): MediaItem = MediaItem.Builder().setUri(uri).apply {
         if (asHls) setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
         // A protected live channel whose link doesn't end in .mpd or .m3u8 is DASH.
-        else if (spec != null && !vod && unnamedType(uri)) setMimeType(androidx.media3.common.MimeTypes.APPLICATION_MPD)
+        else if (asDash || spec != null && !vod && unnamedType(uri)) setMimeType(androidx.media3.common.MimeTypes.APPLICATION_MPD)
         if (vod && sideSubs.isNotEmpty()) setSubtitleConfigurations(sideSubs.map {
             MediaItem.SubtitleConfiguration.Builder(android.net.Uri.parse(withLogin(it.url, login))).setMimeType(it.mime)
                 .setLanguage(it.language).setLabel(it.label).build()
@@ -1006,7 +1014,7 @@ class PlayerManager(private val context: Context) {
         applyDecoder()
     }
 
-    private companion object {
+    internal companion object {
         const val MAX_RETRIES = 3
         private val GONE = setOf(404, 410)
         const val WAIT_MS = 5_000L
@@ -1027,7 +1035,7 @@ class PlayerManager(private val context: Context) {
         const val QUICK_STALL_MS = 4_000L
         const val TAG = "IptvPlayer"
         /** Last path segment only: Xtream URLs carry the username and password. */
-        fun tail(url: String?) = url?.substringBefore('|')?.substringAfterLast('/') // headers may hold tokens too
+        fun tail(url: String?) = url?.substringBefore('|')?.substringBefore('?')?.substringAfterLast('/') // headers and the query may hold logins
     }
 }
 
@@ -1117,7 +1125,7 @@ private class StreamAspectVideoRenderer(
     override fun codecNeedsSetOutputSurfaceWorkaround(name: String) = name.startsWith("c2.amlogic", ignoreCase = true) || super.codecNeedsSetOutputSurfaceWorkaround(name)
     private fun decoderSarIsSquare(m: android.media.MediaFormat) =
         m.containsKey(SAR_W) && m.containsKey(SAR_H) && m.getInteger(SAR_W) == m.getInteger(SAR_H)
-    private companion object { const val SAR_W = "sar-width"; const val SAR_H = "sar-height" }
+    internal companion object { const val SAR_W = "sar-width"; const val SAR_H = "sar-height" }
 }
 
 /** Live pause (#79): half the [free] space (250 MB always left: an 8 GB Chromecast has 500–640 MB), 0 when that is too little to be worth it. */
