@@ -270,7 +270,7 @@ fun GuideGrid(
                         marked = { p -> (ch.id to p.start) in marks || ch.id in recordingOnChannel && p.start <= now && now < p.stop },
                         modifier = (if (focusTarget) Modifier.focusRequester(state.rowFocus) else Modifier)
                             .onPreviewKeyEvent { e ->
-                                if (moving && move != null) return@onPreviewKeyEvent moveKey(e, move, i, state, vm)
+                                if (moving && move != null) return@onPreviewKeyEvent moveKey(e, move, i, state, vm) { scope.launch { state.list.scrollToItem(0); state.refocus() } }
                                 if (merging != null && e.key in OK_KEYS) return@onPreviewKeyEvent mergeKey(e, merging, ch, state, vm)
                                 if (state.railOpen) {
                                     // Rail taking focus: don't move the guide behind it. Still here after that, the rail never kept focus:
@@ -400,7 +400,7 @@ private fun leftKey(e: androidx.compose.ui.input.key.KeyEvent, hold: IntArray, c
 }
 
 /** A key on the picked-up row: Up/Down carry it, OK (on release, so the press isn't also a click) drops it; the rest is swallowed. */
-private fun moveKey(e: androidx.compose.ui.input.key.KeyEvent, m: RowMove, i: Int, state: GuideState, vm: LiveViewModel): Boolean {
+private fun moveKey(e: androidx.compose.ui.input.key.KeyEvent, m: RowMove, i: Int, state: GuideState, vm: LiveViewModel, onTop: () -> Unit): Boolean {
     val down = e.type == KeyEventType.KeyDown
     when (e.key) {
         Key.DirectionUp, Key.DirectionDown -> if (down) {
@@ -410,12 +410,20 @@ private fun moveKey(e: androidx.compose.ui.input.key.KeyEvent, m: RowMove, i: In
                 state.focusIndex = j
             }
         }
+        // Held: to the top, as holding Right in the guide goes to the top channel.
+        Key.DirectionRight -> if (down && e.nativeKeyEvent.repeatCount == 1 && i > 0) {
+            state.rowMove = m.copy(order = toTop(m.order, i))
+            state.focusIndex = 0
+            onTop() // from further down the row leaves the screen on its way, and the focus with it
+        }
         Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> if (!down) { vm.saveGuideOrder(m.ch, m.before, m.order); state.rowMove = m.copy(dropped = true) }
         Key.Back, Key.Escape -> return false // to the BackHandler, which cancels the move
         else -> {}
     }
     return true
 }
+
+internal fun <T> toTop(l: List<T>, i: Int): List<T> = l.toMutableList().apply { add(0, removeAt(i)) }
 
 /** Touch has no OK: a tap while a row is picked up drops it ([moveKey]), while merging merges into the tapped row ([mergeKey]). */
 private fun tapDuringPick(ch: ChannelEntity, state: GuideState, vm: LiveViewModel): Boolean {
@@ -469,6 +477,7 @@ private fun GuideRow(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val fg = if (moving) Color.Black else if (fill) colors.onFocus else Color.White
+                val guideLogo = org.imdtv.iptvtv.ui.LocalLogoScale.current.coerceAtMost(1f) // Small reaches the guide's logos; the bigger sizes have no room here
                 // The focused row scrolls a name too long for its box (issue #5); multi-line names wrap instead.
                 val marquee = f && style.lines == 1
                 val number = (ch.customNumber ?: ch.number)?.takeIf { org.imdtv.iptvtv.ui.LocalShowNumbers.current }
@@ -477,7 +486,7 @@ private fun GuideRow(
                     // Logo in a fixed box, then the name (marquee when focused, as the plain name).
                     if (style.numberFirst) number?.let { Text("$it  ", fontSize = style.sp(14f) * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = style.font, color = fg) }
                     Box(Modifier.fillMaxHeight().padding(vertical = 3.dp).aspectRatio(1.6f), contentAlignment = Alignment.Center) {
-                        org.imdtv.iptvtv.ui.ChannelLogo(ch, logo, Modifier.fillMaxSize(), fallback = {})
+                        org.imdtv.iptvtv.ui.ChannelLogo(ch, logo, Modifier.fillMaxSize(guideLogo), fallback = {})
                     }
                     Text(name, fontSize = style.sp(14f) * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = style.font, color = fg, maxLines = style.lines,
                         overflow = if (marquee) TextOverflow.Clip else TextOverflow.Ellipsis,
@@ -487,9 +496,10 @@ private fun GuideRow(
                 } else if (logo != null) {
                     if (style.numberFirst) number?.let { Text("$it  ", fontSize = style.sp(14f) * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = style.font, color = fg) }
                     Box(Modifier.weight(1f).fillMaxHeight().padding(vertical = 3.dp), contentAlignment = Alignment.CenterStart) {
-                        org.imdtv.iptvtv.ui.ChannelLogo(ch, logo, Modifier.fillMaxSize(), fallback = nameText)
+                        org.imdtv.iptvtv.ui.ChannelLogo(ch, logo, Modifier.fillMaxSize().padding(vertical = style.rowHeight * (1 - guideLogo) / 2), fallback = nameText)
                     }
                     if (ch.hasCatchUp) CatchUpClock(fg, Modifier.padding(start = 6.dp))
+                    else if (org.imdtv.iptvtv.ui.LocalLogoEven.current) Spacer(Modifier.width(17.dp)) // the clock's room, so wide logos match too
                     if (!style.numberFirst) number?.let { Text("  $it", fontSize = style.sp(12f), color = fg.copy(alpha = .85f)) }
                 } else if (style.numberFirst) {
                     Text(listOfNotNull(number, name).joinToString("  "), fontSize = style.sp(14f) * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = style.font, color = fg, maxLines = style.lines,

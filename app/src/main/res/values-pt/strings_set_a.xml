@@ -349,7 +349,7 @@
     <string name="set_a_time_offset_all">Desvio horário: todos os guias</string>
     <string name="set_a_time_offset_all_expl">Define o mesmo desvio para todos os guias desta lista. Um canal com desvio próprio mantém-no</string>
     <string name="set_a_logo_size">Tamanho do logótipo do canal</string>
-    <string name="set_a_logo_size_expl">Logótipo no cabeçalho do guia e nas informações em ecrã inteiro. Um cabeçalho médio mostra cada tamanho um pouco menor; um pequeno fica em Médio</string>
+    <string name="set_a_logo_size_expl">Logótipo no cabeçalho do guia e nas informações em ecrã inteiro. Um cabeçalho médio mostra cada tamanho um pouco menor; um pequeno fica em Médio. Pequeno também reduz os logótipos do guia</string>
     <string name="set_a_categories_az">Categorias A–Z</string>
     <string name="set_a_categories_az_expl">As categorias da lista no guia de TV por ordem alfabética. As suas categorias, Favoritos e Vistos recentemente ficam onde estão</string>
     <string name="set_a_clock_colon">Dois pontos nas horas</string>

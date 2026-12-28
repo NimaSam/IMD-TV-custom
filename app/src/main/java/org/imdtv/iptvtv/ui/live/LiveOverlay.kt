@@ -191,7 +191,7 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
                     // Always there while live pause is on (greyed at live), so the row doesn't shift under the focus.
                     val away = paused || shift.second >= org.imdtv.iptvtv.ui.SHIFT_LIVE
                     RoundButton(stringResource(R.string.live_shift_live), { label = it }, enabled = away, onClick = { vm.player.shiftToLive() }) { f ->
-                        Text(stringResource(R.string.live_badge_live), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = (if (f) Color.Black else Color.White).copy(alpha = if (away) 1f else .4f), maxLines = 1)
+                        Text(stringResource(R.string.live_badge_live).trim(), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = (if (f) Color.Black else Color.White).copy(alpha = if (away) 1f else .4f), maxLines = 1)
                     }
                 }
                 RoundButton(stringResource(R.string.live_overlay_settings), { label = it }, if (shift == null) Modifier.focusRequester(start) else Modifier,

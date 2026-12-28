@@ -342,7 +342,7 @@
     <string name="set_a_time_offset_all">時刻補正: すべての番組表</string>
     <string name="set_a_time_offset_all_expl">このプレイリストのすべての番組表に同じ補正値を設定します。個別に補正値を持つチャンネルはそのまま維持されます</string>
     <string name="set_a_logo_size">チャンネルロゴのサイズ</string>
-    <string name="set_a_logo_size_expl">番組表のヘッダーと全画面情報に表示するロゴです。ヘッダーが「中」の場合は各サイズが少し小さく表示され、「小」の場合は「中」のままになります</string>
+    <string name="set_a_logo_size_expl">番組表のヘッダーと全画面情報に表示するロゴです。ヘッダーが「中」の場合は各サイズが少し小さく表示され、「小」の場合は「中」のままになります。「小」は番組表のロゴも小さくします</string>
     <string name="set_a_categories_az">カテゴリをA–Z順にする</string>
     <string name="set_a_categories_az_expl">番組表のプレイリストのカテゴリを五十音・アルファベット順に並べます。独自カテゴリ、お気に入り、最近見たチャンネルは今の位置のままです</string>
     <string name="set_a_clock_colon">時刻のコロン</string>

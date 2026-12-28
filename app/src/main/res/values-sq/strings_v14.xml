@@ -63,6 +63,7 @@
     <string name="vod_rec_status_downloading">Po shkarkohet · %1$s</string>
     <string name="vod_rec_stop_download">Ndalo shkarkimin</string>
     <string name="home_uhd_hint">Mbani OK për ta parë në UHD</string>
+    <string name="home_uhd_none">Asnjë kanal UHD nuk po e shfaq këtë</string>
     <string name="set_a_theme_celestial_stream">Celestial Stream</string>
     <string name="pl_theme_desc_celestial_stream">Celestial Glass me figurën e programit lart dhe kanalin që po luhet në një dritare të vogël poshtë djathtas.</string>
     <string name="live_return_key_back">Prapa</string>

@@ -111,7 +111,7 @@
     <string name="live_genre_music">Toda la música</string>
     <string name="live_genre_religion">Todo religión</string>
     <string name="live_genre_shopping">Todo compras</string>
-    <string name="live_row_move_hint">Arriba/Abajo para mover · OK para soltar · Atrás para cancelar</string>
+    <string name="live_row_move_hint">Arriba/Abajo para mover · Mantén Derecha para ir arriba del todo · OK para soltar · Atrás para cancelar</string>
     <string name="live_save">Guardar</string>
     <string name="live_tab_live">Directo</string>
     <string name="live_tab_movies">Películas</string>

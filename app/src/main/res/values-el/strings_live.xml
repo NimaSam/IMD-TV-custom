@@ -111,7 +111,7 @@
     <string name="live_genre_music">Όλη η μουσική</string>
     <string name="live_genre_religion">Όλα τα θρησκευτικά</string>
     <string name="live_genre_shopping">Όλα τα αγορών</string>
-    <string name="live_row_move_hint">Πάνω/Κάτω για μετακίνηση · OK για απόθεση · Πίσω για ακύρωση</string>
+    <string name="live_row_move_hint">Πάνω/Κάτω για μετακίνηση · Κρατήστε Δεξιά για την κορυφή · OK για απόθεση · Πίσω για ακύρωση</string>
     <string name="live_save">Αποθήκευση</string>
     <string name="live_tab_live">Live</string>
     <string name="live_tab_movies">Ταινίες</string>

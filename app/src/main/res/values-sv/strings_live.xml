@@ -111,7 +111,7 @@
     <string name="live_genre_music">Alla musik</string>
     <string name="live_genre_religion">Alla religion</string>
     <string name="live_genre_shopping">Alla shopping</string>
-    <string name="live_row_move_hint">Upp/Ned för att flytta · OK för att släppa · Tillbaka för att avbryta</string>
+    <string name="live_row_move_hint">Upp/Ned för att flytta · Håll in Höger för att flytta överst · OK för att släppa · Tillbaka för att avbryta</string>
     <string name="live_save">Spara</string>
     <string name="live_tab_live">Live</string>
     <string name="live_tab_movies">Filmer</string>

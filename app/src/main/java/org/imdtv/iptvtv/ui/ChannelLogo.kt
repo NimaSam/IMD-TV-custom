@@ -57,14 +57,36 @@ val LocalLogoScale = androidx.compose.runtime.staticCompositionLocalOf { 1f }
 val LocalLogoEven = androidx.compose.runtime.staticCompositionLocalOf { false }
 val LocalLogoLeft = androidx.compose.runtime.staticCompositionLocalOf { false }
 
-/** Fits, but never over half the space's area: a square logo then looks no bigger than a wide one.
- *  shortcut: goes by the picture's own size, so one with a wide see-through border still looks small; trim borders if asked. */
+/** Fits, but never over half the space's area: a square logo then looks no bigger than a wide one. A space wider than 3:1 counts
+ *  as 3:1, so what else is in the row (a catch-up clock, a longer number) doesn't change the size. */
 internal object EvenLogos : ContentScale {
     override fun computeScaleFactor(srcSize: androidx.compose.ui.geometry.Size, dstSize: androidx.compose.ui.geometry.Size): androidx.compose.ui.layout.ScaleFactor {
         val fit = minOf(dstSize.width / srcSize.width, dstSize.height / srcSize.height)
-        val even = kotlin.math.sqrt(dstSize.width * dstSize.height / 2 / (srcSize.width * srcSize.height))
+        val even = kotlin.math.sqrt(minOf(dstSize.width, dstSize.height * 3) * dstSize.height / 2 / (srcSize.width * srcSize.height))
         return minOf(fit, even).let { androidx.compose.ui.layout.ScaleFactor(it, it) }
     }
+}
+
+/** Cuts a logo's see-through border off: with it, Even Logo Sizes measured the border too and the logo came out small (beta, 28 Dec). */
+internal object TrimBorder : coil.transform.Transformation {
+    override val cacheKey = "trim-border"
+    override suspend fun transform(input: android.graphics.Bitmap, size: coil.size.Size): android.graphics.Bitmap {
+        if (!input.hasAlpha()) return input
+        val px = IntArray(input.width * input.height).also { input.getPixels(it, 0, input.width, 0, 0, input.width, input.height) }
+        val b = visibleBounds(px, input.width) ?: return input
+        return android.graphics.Bitmap.createBitmap(input, b[0], b[1], b[2] - b[0], b[3] - b[1])
+    }
+}
+
+/** Left, top, right, bottom (the last two past the end) of what can be seen in ARGB [px], [w] wide; null = nothing. */
+internal fun visibleBounds(px: IntArray, w: Int): IntArray? {
+    var l = w; var t = -1; var r = 0; var b = 0
+    for (i in px.indices) if (px[i] ushr 24 > 16) { // fainter than that is a shadow's edge
+        val x = i % w; val y = i / w
+        if (t < 0) t = y
+        b = y + 1; if (x < l) l = x; if (x >= r) r = x + 1
+    }
+    return if (t < 0) null else intArrayOf(l, t, r, b)
 }
 
 /** Playback › Catch-up; off hides every catch-up control (clock icons, past programmes, Restart, held Left). */
@@ -80,7 +102,7 @@ fun HeaderLogo(ch: ChannelEntity, source: List<LogoKind>, width: androidx.compos
 
 /** [size] as far as [room] allows: a header with less room shrinks the steps, so Large is still between Medium and X-Large. */
 internal fun logoScale(size: Float, room: Float) =
-    1f + (size - 1f) * ((room - 1f) / (org.imdtv.iptvtv.data.settings.LogoSize.XLARGE.scale - 1f)).coerceIn(0f, 1f)
+    if (size <= 1f) size else 1f + (size - 1f) * ((room - 1f) / (org.imdtv.iptvtv.data.settings.LogoSize.XLARGE.scale - 1f)).coerceIn(0f, 1f)
 
 /** The channel's logo per the Channel logos setting; the number tile while loading, on error and when there is none. */
 @Composable
@@ -102,7 +124,7 @@ fun ChannelLogo(ch: ChannelEntity, source: List<LogoKind>, modifier: Modifier = 
     var tried by remember(urls) { mutableIntStateOf(0) } // failed loads so far: e.g. tv-logos unreachable → playlist logo
     val url = urls.getOrNull(tried)
     if (url == null) Box(modifier) { tile() }
-    else SubcomposeAsyncImage(url, null, modifier, alignment = if (LocalLogoLeft.current) Alignment.CenterStart else Alignment.Center,
+    else SubcomposeAsyncImage(if (LocalLogoEven.current) androidx.compose.ui.platform.LocalContext.current.let { c -> remember(url) { coil.request.ImageRequest.Builder(c).data(url).transformations(TrimBorder).build() } } else url, null, modifier, alignment = if (LocalLogoLeft.current) Alignment.CenterStart else Alignment.Center,
         contentScale = if (LocalLogoEven.current) EvenLogos else ContentScale.Fit, loading = { tile() }, error = { tile() },
         onError = { if (tried < urls.size) tried++ })
 }

@@ -119,7 +119,7 @@ enum class EpgTextSize(@StringRes val labelRes: Int, val scale: Float) {
 /** Channel logo in the guide header and the info overlay (Appearance › Live TV, #80). */
 /** The guide's channel column (#223): Medium is the theme's own width; X-Large is the old Wide Channel Names (#20). */
 enum class ChannelWidth(@StringRes val labelRes: Int, val scale: Float) { SMALL(R.string.set_a_size_small, .8f), MEDIUM(R.string.set_a_size_medium, 1f), LARGE(R.string.set_a_size_large, 1.5f), XLARGE(R.string.set_a_size_xlarge, 2f) }
-enum class LogoSize(@StringRes val labelRes: Int, val scale: Float) { MEDIUM(R.string.set_a_size_medium, 1f), LARGE(R.string.set_a_size_large, 1.35f), XLARGE(R.string.set_a_size_xlarge, 1.8f) }
+enum class LogoSize(@StringRes val labelRes: Int, val scale: Float) { SMALL(R.string.set_a_size_small, .7f), MEDIUM(R.string.set_a_size_medium, 1f), LARGE(R.string.set_a_size_large, 1.35f), XLARGE(R.string.set_a_size_xlarge, 1.8f) }
 
 /** Glass themes' top menu (1.3): how each tab is drawn, and how much the picture behind the bar is dimmed. */
 enum class TopMenuStyle(@StringRes val labelRes: Int) { ICON_NAME(R.string.set_a_top_style_icon_name), NAME(R.string.set_a_top_style_name), ICON(R.string.set_a_top_style_icon) }

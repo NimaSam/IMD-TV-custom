@@ -111,7 +111,7 @@
     <string name="live_genre_music">Gjithë muzika</string>
     <string name="live_genre_religion">Gjithë feja</string>
     <string name="live_genre_shopping">Gjithë blerjet</string>
-    <string name="live_row_move_hint">Lart/Poshtë për të zhvendosur · OK për të lëshuar · Prapa për të anuluar</string>
+    <string name="live_row_move_hint">Lart/Poshtë për të zhvendosur · Mbani Djathtas për në krye · OK për të lëshuar · Prapa për të anuluar</string>
     <string name="live_save">Ruaj</string>
     <string name="live_tab_live">Live</string>
     <string name="live_tab_movies">Filma</string>

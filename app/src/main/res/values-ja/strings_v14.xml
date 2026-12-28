@@ -63,6 +63,7 @@
     <string name="vod_rec_status_downloading">ダウンロード中 · %1$s</string>
     <string name="vod_rec_stop_download">ダウンロードを停止</string>
     <string name="home_uhd_hint">OK長押しでUHDで見る</string>
+    <string name="home_uhd_none">これを放送中のUHDチャンネルはありません</string>
     <string name="set_a_theme_celestial_stream">Celestial Stream</string>
     <string name="pl_theme_desc_celestial_stream">Celestial Glassに、上部の番組画像と、右下の小さなウィンドウで再生中のチャンネルを加えたテーマです。</string>
     <string name="live_return_key_back">戻る</string>

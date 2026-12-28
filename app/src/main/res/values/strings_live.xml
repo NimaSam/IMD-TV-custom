@@ -128,7 +128,7 @@
     <string name="live_genre_music">All Music</string>
     <string name="live_genre_religion">All Religion</string>
     <string name="live_genre_shopping">All Shopping</string>
-    <string name="live_row_move_hint">Up/Down to move · OK to drop · Back to cancel</string>
+    <string name="live_row_move_hint">Up/Down to move · Hold Right for the top · OK to drop · Back to cancel</string>
     <string name="live_save">Save</string>
     <string name="live_tab_live">Live</string>
     <string name="live_tab_movies">Movies</string>

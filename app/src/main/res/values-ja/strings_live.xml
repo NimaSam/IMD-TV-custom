@@ -127,7 +127,7 @@
     <string name="live_genre_music">すべての音楽</string>
     <string name="live_genre_religion">すべての宗教</string>
     <string name="live_genre_shopping">すべてのショッピング</string>
-    <string name="live_row_move_hint">上下で移動 · OKで確定 · 戻るでキャンセル</string>
+    <string name="live_row_move_hint">上下で移動 · 右長押しで一番上へ · OKで確定 · 戻るでキャンセル</string>
     <string name="live_save">保存</string>
     <string name="live_tab_live">ライブ</string>
     <string name="live_tab_movies">映画</string>

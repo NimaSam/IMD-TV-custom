@@ -63,6 +63,7 @@
     <string name="vod_rec_status_downloading">Se descarcă · %1$s</string>
     <string name="vod_rec_stop_download">Oprește descărcarea</string>
     <string name="home_uhd_hint">Ține apăsat OK pentru a vedea în UHD</string>
+    <string name="home_uhd_none">Niciun canal UHD nu transmite acest program</string>
     <string name="set_a_theme_celestial_stream">Celestial Stream</string>
     <string name="pl_theme_desc_celestial_stream">Celestial Glass cu imaginea emisiunii sus și canalul care rulează într-o fereastră mică în dreapta jos.</string>
     <string name="live_return_key_back">Înapoi</string>

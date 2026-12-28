@@ -63,6 +63,7 @@
     <string name="vod_rec_status_downloading">Pobieranie · %1$s</string>
     <string name="vod_rec_stop_download">Zatrzymaj pobieranie</string>
     <string name="home_uhd_hint">Przytrzymaj OK, aby oglądać w UHD</string>
+    <string name="home_uhd_none">Żaden kanał UHD tego teraz nie nadaje</string>
     <string name="set_a_theme_celestial_stream">Celestial Stream</string>
     <string name="pl_theme_desc_celestial_stream">Celestial Glass z obrazem programu u góry i odtwarzanym kanałem w małym oknie w prawym dolnym rogu.</string>
     <string name="live_return_key_back">Wstecz</string>

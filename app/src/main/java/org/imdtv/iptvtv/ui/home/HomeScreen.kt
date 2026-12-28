@@ -203,10 +203,11 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
     // #279: the Sport On Now card highlighted, and the UHD channels showing its event once it has rested there.
     var sportCard by remember { mutableStateOf<Pair<ChannelEntity, GuideProgramme>?>(null) }
     var uhd by remember { mutableStateOf<List<ChannelEntity>>(emptyList()) }
-    LaunchedEffect(sportCard?.first?.id, sportCard?.second?.title) { uhd = emptyList(); sportCard?.let { (ch, p) -> delay(500); uhd = live.uhdFor(ch, p, playing) } }
+    LaunchedEffect(sportCard?.first?.id, sportCard?.second?.title, playing.isEmpty()) { uhd = emptyList(); sportCard?.let { (ch, p) -> delay(500); uhd = live.uhdFor(ch, p, playing) } }
     var uhdPick by remember { mutableStateOf<List<ChannelEntity>?>(null) }
     uhdPick?.let { l -> org.imdtv.iptvtv.ui.ContextMenu(stringResource(R.string.live_menu_uhd), l.map { v -> v.displayName(strip) to { uhdPick = null; onFullScreen(v) } }) { uhdPick = null } }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     // What the top shows: the card highlighted, else the channel in the preview.
     var hero by remember { mutableStateOf<Any?>(null) }
@@ -281,6 +282,8 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
                                 // Hold OK: the event in UHD; with no UHD channel showing it, as OK.
                                 .then(if (r.key == "sport" && p != null) Modifier.onLongOk { live.homeKey = keyOf(r, i); scope.launch {
                                     val l = uhd.takeIf { it.isNotEmpty() && sportCard?.first?.id == ch.id } ?: live.uhdFor(ch, p, playing)
+                                    // Said out loud: opening the usual channel looked like the hold had stopped working (beta, 28 Dec).
+                                    if (l.isEmpty() && org.imdtv.iptvtv.data.repo.qualityRank(ch.name) != 4) android.widget.Toast.makeText(context, R.string.home_uhd_none, android.widget.Toast.LENGTH_LONG).show()
                                     if (l.size > 1) uhdPick = l else onFullScreen(l.firstOrNull() ?: ch)
                                 } } else Modifier),
                                 onFocused = { hero = if (r.later && p != null) GuideHit(ch, p) else ch; sportCard = if (r.key == "sport" && p != null) ch to p else null }) {
