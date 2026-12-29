@@ -43,6 +43,13 @@ class SettingsRepositoryTest {
         assertEquals(PlayerClock.ALL, repo.settings.first().playerClock)
     }
 
+    @Test fun oldFullScreenAfterMinutesReadAsSeconds() = runTest {
+        prefs.edit { it[androidx.datastore.preferences.core.intPreferencesKey("guide_timeout_min")] = 2 }
+        assertEquals(120, repo.settings.first().guideTimeoutSec)
+        repo.update { it.copy(guideTimeoutSec = 30) }
+        assertEquals(30, repo.settings.first().guideTimeoutSec)
+    }
+
     @Test fun oldWideChannelNamesReadsAsXLarge() = runTest {
         prefs.edit { it[androidx.datastore.preferences.core.booleanPreferencesKey("wide_guide_names")] = true }
         assertEquals(ChannelWidth.XLARGE, repo.settings.first().channelWidth)

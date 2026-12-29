@@ -246,9 +246,9 @@ class MainActivity : ComponentActivity() {
                 val lastKey = remember { longArrayOf(0) }
                 // Hold Back: 1 = pressed, 2 = held (the other action done; its release must not also be a Back).
                 val backHold = remember { IntArray(1) }
-                LaunchedEffect(inGuide, settings.guideTimeoutMin) {
-                    if (!inGuide || settings.guideTimeoutMin == 0) return@LaunchedEffect
-                    val timeout = settings.guideTimeoutMin * 60_000L
+                LaunchedEffect(inGuide, settings.guideTimeoutSec) {
+                    if (!inGuide || settings.guideTimeoutSec == 0) return@LaunchedEffect
+                    val timeout = settings.guideTimeoutSec * 1_000L
                     lastKey[0] = android.os.SystemClock.uptimeMillis()
                     while (true) {
                         val wait = lastKey[0] + timeout - android.os.SystemClock.uptimeMillis()

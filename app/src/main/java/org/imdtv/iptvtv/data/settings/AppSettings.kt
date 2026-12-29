@@ -344,8 +344,8 @@ data class AppSettings(
     val holdBackOther: Boolean = true,
     /** #180: holding Back anywhere outside the guide and full screen opens the playing channel full screen. */
     val holdBackToPlaying: Boolean = false,
-    /** Minutes without a key press in the live TV guide before the playing channel goes full screen; 0 = never. */
-    val guideTimeoutMin: Int = 0,
+    /** Seconds without a key press in the live TV guide before the playing channel goes full screen; 0 = never. */
+    val guideTimeoutSec: Int = 0,
     /** Seconds a long programme description waits at each end before it scrolls. */
     val descScrollSec: Int = 3,
     /** Sort by for Favourites (categories keep theirs in the database); null = not picked yet (see ChannelSort). */

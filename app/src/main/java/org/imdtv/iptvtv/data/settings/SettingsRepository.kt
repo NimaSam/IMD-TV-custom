@@ -99,7 +99,8 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val catchUpOn = booleanPreferencesKey("catch_up_on")
     private val holdBackOther = booleanPreferencesKey("hold_back_other")
     private val holdBackToPlaying = booleanPreferencesKey("hold_back_to_playing")
-    private val guideTimeoutMin = intPreferencesKey("guide_timeout_min")
+    private val guideTimeoutMin = intPreferencesKey("guide_timeout_min") // up to 1.3.1; only read
+    private val guideTimeoutSec = intPreferencesKey("guide_timeout_sec")
     private val descScrollSec = intPreferencesKey("desc_scroll_sec")
     private val favouritesSortBy = stringPreferencesKey("favourites_sort_by")
     private val headerSize = stringPreferencesKey("header_size")
@@ -296,7 +297,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             catchUpOn = this[catchUpOn] ?: d.catchUpOn,
             holdBackOther = this[holdBackOther] ?: d.holdBackOther,
             holdBackToPlaying = this[holdBackToPlaying] ?: d.holdBackToPlaying,
-            guideTimeoutMin = this[guideTimeoutMin] ?: d.guideTimeoutMin,
+            guideTimeoutSec = this[guideTimeoutSec] ?: this[guideTimeoutMin]?.times(60) ?: d.guideTimeoutSec,
             descScrollSec = this[descScrollSec] ?: d.descScrollSec,
             favouritesSortBy = this[favouritesSortBy]?.let { n -> org.imdtv.iptvtv.data.db.SortBy.entries.find { it.name == n } },
             headerSize = HeaderSize.entries.find { it.name == this[headerSize] } ?: d.headerSize,
@@ -471,7 +472,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[catchUpOn] = s.catchUpOn
         this[holdBackOther] = s.holdBackOther
         this[holdBackToPlaying] = s.holdBackToPlaying
-        this[guideTimeoutMin] = s.guideTimeoutMin
+        this[guideTimeoutSec] = s.guideTimeoutSec
         this[descScrollSec] = s.descScrollSec
         s.favouritesSortBy?.let { this[favouritesSortBy] = it.name } ?: remove(favouritesSortBy)
         this[headerSize] = s.headerSize.name
