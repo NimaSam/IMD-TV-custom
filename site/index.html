@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IMD TV — free, open-source IPTV player for Android</title>
-<meta name="description" content="IMD TV is a free, open-source IPTV player for Android TV and Google TV: a fast TV guide, movies and series, nine themes, and no ads or tracking. Bring your own Xtream, M3U or Stalker portal playlist.">
+<meta name="description" content="IMD TV is a free, open-source IPTV player for Android TV and Google TV: a fast TV guide, movies and series, ten themes, and no ads or tracking. Bring your own Xtream, M3U or Stalker portal playlist.">
 <meta name="theme-color" content="#0a1753">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preload" href="fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <meta property="og:type" content="website">
 <meta property="og:title" content="IMD TV — free, open-source IPTV player for Android">
-<meta property="og:description" content="A fast TV guide, movies and series, nine themes, and no ads or tracking. Bring your own playlist.">
+<meta property="og:description" content="A fast TV guide, movies and series, ten themes, and no ads or tracking. Bring your own playlist.">
 <meta property="og:url" content="https://majorleeevil.github.io/imd-tv/">
 <meta property="og:image" content="https://majorleeevil.github.io/imd-tv/img/og.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -40,7 +40,7 @@
       <div>
         <p class="kicker">Free · Open source · Android TV</p>
         <h1>Live TV, films<br>and series.<br><span class="grad">One app.</span></h1>
-        <p class="lead">IMD TV plays your own Xtream, M3U or Stalker portal playlist, and your Plex, Jellyfin, Emby and Stremio libraries, with a TV guide that keeps up with the remote, nine themes, and no ads, tracking or paywalls.</p>
+        <p class="lead">IMD TV plays your own Xtream, M3U or Stalker portal playlist, and your Plex, Jellyfin, Emby and Stremio libraries, with a TV guide that keeps up with the remote, ten themes, and no ads, tracking or paywalls.</p>
         <div class="btns">
           <a class="btn primary" href="#download">Download for Android TV</a>
           <a class="btn ghost" href="https://github.com/majorleeevil/imd-tv">View on GitHub</a>
@@ -88,7 +88,7 @@
       <div class="feature flip">
         <div class="text">
           <h3>A Home page to start from</h3>
-          <p>New in 1.3: Continue Watching, favourites, sport and recent channels on now, and Multi-Watch, under a top menu you can reorder, rename, hide or dim.</p>
+          <p>Continue Watching, favourites, sport and recent channels on now, and Multi-Watch, under a top menu you can reorder, rename, hide or dim.</p>
           <ul role="list">
             <li>Choose which rows show and their order, including Starting Soon and Tonight</li>
             <li>In the glass themes and TV Friend, or turn it off and open on Live TV</li>
@@ -135,6 +135,8 @@
           <ul role="list">
             <li>With your own free TMDB key: TMDB ratings, a Trending row, and an Automatic Library sorted into genres such as Horror, Action and Comedy</li>
             <li>Subtitles in your language, when the film or episode has them</li>
+            <li>New in 1.4: a Starring page with the director, producers and whole cast, and everything else you have with them (needs your TMDB key)</li>
+            <li>New in 1.4: download films and episodes to watch later, and connect Trakt for your watchlist and history</li>
             <li>Continue watching that syncs both ways with Plex, Jellyfin, Emby and Stremio</li>
             <li>Network shares: folders become categories, S01E02-style files become series</li>
           </ul>
@@ -173,7 +175,7 @@
             <li>Your teams' games at the top, every other game below, favourite leagues first</li>
             <li>A match page with line-ups, recent form and where to watch</li>
             <li>Football, American football, basketball, ice hockey, rugby union, cricket, F1, golf, UFC and US college sports</li>
-            <li>Multi-Watch: up to four live channels at once, sound on the tile you highlight</li>
+            <li>Multi-Watch: up to four channels, films or episodes at once, in the layout you choose, with sound on the tile you highlight</li>
             <li>Turn it off in Settings if you don't follow sport</li>
           </ul>
         </div>
@@ -225,8 +227,8 @@
         <li>English, French, Spanish, Polish, Dutch, German, Italian, Portuguese, Turkish, Romanian, Greek, Swedish and Albanian</li>
         <li>Channel logos from open-source sets, your playlist, the TV guide or your own logo pack. You choose which source channels use first, second or third</li>
         <li>The ability to record shows to local storage, external storage or network storage</li>
-        <li>Backup and restore, with logins never written to the file</li>
-        <li>Sync between the boxes in your home: set one as the master and the others copy its playlists, logins and settings each time IMD TV opens and every 6 hours. Pair each box once with a code</li>
+        <li>Backup and restore, to a folder, a network share or your own Google Drive. Logins are only saved if you tick the box</li>
+        <li>Sync between your boxes, at home or in another house through your own Google Drive: set one as the master and the others copy its playlists, logins and settings each time IMD TV opens and every 6 hours. Pair each box once with a code</li>
         <li>Live TV, Movies and Series switches for each playlist, so you only load what you watch</li>
         <li>The ability to start the application when your TV box starts</li>
         <li>DRM channels: M3U channels protected with ClearKey or Widevine play too</li>
@@ -248,9 +250,10 @@
   <section id="themes" data-name="Themes">
     <div class="reveal">
       <p class="kicker">Themes</p>
-      <h2>Nine looks. <span class="grad">Your TV.</span></h2>
+      <h2>Ten looks. <span class="grad">Your TV.</span></h2>
       <p class="lead">From frosted glass to a classic games-console menu, each theme changes the whole app, not just its colours.</p>
       <div class="themes">
+        <figure class="shot wide"><img src="img/themes/celestial-stream.webp" width="1920" height="1080" loading="lazy" alt="Celestial Stream theme: the programme's picture behind its details at the top, the guide below, and the channel playing in a small window at the bottom right"><figcaption>Celestial Stream (new in 1.4)</figcaption></figure>
         <figure class="shot rotate"><img src="img/themes/celestial-glass.webp" width="1920" height="1080" loading="lazy" alt="Celestial Glass theme: TV guide on a deep blue background, with Channel 4 playing top right"><img src="img/themes/celestial-glass-docked.webp" width="1920" height="1080" loading="lazy" alt="Celestial Glass theme: the guide with the category list kept on the left"><img src="img/themes/celestial-glass-categories.webp" width="1920" height="1080" loading="lazy" alt="Celestial Glass theme: the live TV categories"><figcaption>Celestial Glass</figcaption></figure>
         <figure class="shot rotate"><img src="img/themes/celestial-q.webp" width="1920" height="1080" loading="lazy" alt="Celestial Q theme: a Sky Q-style left column with the menu and a live preview, programme info at the top and the guide below"><img src="img/themes/celestial-q-categories.webp" width="1920" height="1080" loading="lazy" alt="Celestial Q theme: the categories in the left column under the TV Guide heading"><figcaption>Celestial Q</figcaption></figure>
         <figure class="shot rotate"><img src="img/themes/celestial-plus.webp" width="1920" height="1080" loading="lazy" alt="Celestial + theme: guide with category tabs and a yellow highlight"><img src="img/themes/celestial-plus-categories.webp" width="1920" height="1080" loading="lazy" alt="Celestial + theme: the live TV categories"><figcaption>Celestial +</figcaption></figure>
@@ -273,7 +276,7 @@
         <div class="card"><h3>Private</h3><p>No ads, no tracking, no accounts. Logins are encrypted on your box and never leave it except to sign in to your provider.</p></div>
         <div class="card"><h3>Made for the remote</h3><p>Every screen works with a D-pad, and the guide stays quick even on budget streaming sticks.</p></div>
         <div class="card"><h3>Any provider</h3><p>Use the Xtream login, M3U link or Stalker portal you already have, from any provider. Add more than one and switch between them.</p></div>
-        <div class="card"><h3>Easy to move</h3><p>Back up your favourites, categories and settings to a file and restore them on a new box. Your logins are never written to it.</p></div>
+        <div class="card"><h3>Easy to move</h3><p>Back up your favourites, categories and settings to a file and restore them on a new box. Your logins are left out unless you choose to include them.</p></div>
         <div class="card"><h3>Built in the open</h3><p>Report a bug or suggest a feature on GitHub, and see every change before it reaches your TV.</p></div>
       </div>
     </div>
@@ -315,7 +318,7 @@
         <div class="qa"><h3>Can I record one channel and watch another?</h3><p>Only if your provider allows two connections at once. Xtream logins tell the app their limit, and it asks before stopping anything. M3U playlists and Stalker portals don't, so the recording fails if the provider refuses a second stream. Recording the channel you're watching needs two connections too.</p></div>
         <div class="qa"><h3>How much can I record?</h3><p>Small boxes have little room: a Chromecast with Google TV holds about 2 hours of HD. Use a USB drive or a network share for more. Recordings on the box or a USB drive are removed if you uninstall the app; recordings on a network share stay.</p></div>
         <div class="qa"><h3>Will a scheduled recording wake my box?</h3><p>Not always. A box in deep standby may miss the start, and the recording is marked "Missed". If the box wakes while the programme is still on, the rest is recorded.</p></div>
-        <div class="qa"><h3>What can't it record?</h3><p>DASH and encrypted streams. Recordings are saved as they arrive (.ts files), not converted. There's no series recording yet.</p></div>
+        <div class="qa"><h3>What can't it record?</h3><p>DASH and encrypted streams. Recordings are saved as they arrive (.ts files), not converted.</p></div>
         <div class="qa"><h3>Is it really free?</h3><p>Yes, with no ads, subscriptions or paid features. If you'd like to say thanks, there's an optional coffee link below.</p></div>
         <div class="qa"><h3>What data does it collect?</h3><p>None. There are no accounts or analytics. The app only talks to your provider, to the guide and logo sources you choose, to GitHub for open-source logos, and, while SportsHub is open, to ESPN's public score feeds.</p></div>
         <div class="qa"><h3>How many channels can Multi-Watch show?</h3><p>Up to four. Each tile is its own stream, so you need as many connections as your provider allows. Some boxes can't decode four HD channels at once; a tile that can't play shows its error.</p></div>

@@ -36,6 +36,11 @@ any box. Every screen is designed for the remote first, and it's tested on budge
 boxes. Your logins stay encrypted on your box, and nothing about what you watch leaves it.
 
 > [!IMPORTANT]
+> **New in 1.4:** playlists load **about twice as fast or better**, **Google Drive** backup and sync, **Trakt**, **downloads**
+> for films and episodes, the **Celestial Stream** theme, a **Starring** page with the whole cast, **Multi-Watch layouts**,
+> **Channel Tiles**, **Simple Mode**, and many fixes for merged channels, live pause, followers and Jellyfin.
+> [1.4 changes](https://github.com/majorleeevil/imd-tv/releases/tag/v1.4.0).
+>
 > **New in 1.3:** a **new look** (new logo, app icon and opening animation, by Ilyas Sülen), a **new Home page and top menu**
 > for the glass themes and TV Friend, **new live, film and episode controls**, menus that **slide in from the right**,
 > a **quick guide** while you watch, **TMDB ratings**, **Trending** and an **Automatic Library** of genres for Movies & Series,
@@ -136,9 +141,9 @@ A **PIN** and backup word. Lock by **rating**, by **category** or by **channel**
 </td>
 <td width="50%" valign="top">
 
-### Nine themes
+### Ten themes
 
-**Celestial Glass**, **Celestial Q**, **Celestial +**, **Celestial Retro**, **TV Friend**, **Teletext**, **Liquid Glass**, **Xcube 360** and **Gamestation**: each changes the whole app, not just its colours.
+**Celestial Glass**, **Celestial Stream**, **Celestial Q**, **Celestial +**, **Celestial Retro**, **TV Friend**, **Teletext**, **Liquid Glass**, **Xcube 360** and **Gamestation**: each changes the whole app, not just its colours.
 
 </td>
 </tr>
@@ -177,26 +182,27 @@ A **PIN** and backup word. Lock by **rating**, by **category** or by **channel**
 </tr>
 </table>
 
-Nine themes, all with the same fast guide:
+Ten themes, all with the same fast guide:
 
 <table>
 <tr>
 <td width="50%" align="center"><img src="site/img/themes/celestial-glass.webp" alt="Celestial Glass"><br><sub>Celestial Glass</sub></td>
+<td width="50%" align="center"><img src="site/img/themes/celestial-stream.webp" alt="Celestial Stream"><br><sub>Celestial Stream</sub></td>
+</tr>
+<tr>
 <td width="50%" align="center"><img src="site/img/themes/celestial-q.webp" alt="Celestial Q"><br><sub>Celestial Q</sub></td>
-</tr>
-<tr>
 <td width="50%" align="center"><img src="site/img/themes/celestial-plus.webp" alt="Celestial +"><br><sub>Celestial +</sub></td>
+</tr>
+<tr>
 <td width="50%" align="center"><img src="site/img/themes/celestial-retro.webp" alt="Celestial Retro"><br><sub>Celestial Retro</sub></td>
-</tr>
-<tr>
 <td width="50%" align="center"><img src="site/img/themes/tv-friend.webp" alt="TV Friend"><br><sub>TV Friend</sub></td>
+</tr>
+<tr>
 <td width="50%" align="center"><img src="site/img/themes/teletext.webp" alt="Teletext"><br><sub>Teletext</sub></td>
-</tr>
-<tr>
 <td width="50%" align="center"><img src="site/img/themes/liquid-glass.webp" alt="Liquid Glass"><br><sub>Liquid Glass</sub></td>
-<td width="50%" align="center"><img src="site/img/themes/xcube-360.webp" alt="Xcube 360"><br><sub>Xcube 360</sub></td>
 </tr>
 <tr>
+<td width="50%" align="center"><img src="site/img/themes/xcube-360.webp" alt="Xcube 360"><br><sub>Xcube 360</sub></td>
 <td width="50%" align="center"><img src="site/img/themes/gamestation.webp" alt="Gamestation"><br><sub>Gamestation</sub></td>
 </tr>
 </table>
@@ -245,8 +251,8 @@ Nine themes, all with the same fast guide:
 - English, French, Spanish, Polish, Dutch, German, Italian, Portuguese, Turkish, Romanian, Greek, Swedish and Albanian
 - Channel logos from open-source sets, your playlist, the TV guide or your own logo pack. You choose which source channels use first, second or third
 - The ability to record shows to local storage, external storage or network storage
-- Backup and restore, with logins never written to the file
-- Sync between the boxes in your home: set one as the master and the others copy its playlists, logins and settings each time IMD TV opens and every 6 hours. Pair each box once with a code
+- Backup and restore, to a folder, a network share or your own Google Drive. Logins are only saved if you tick the box
+- Sync between your boxes, at home or in another house through your own Google Drive: set one as the master and the others copy its playlists, logins and settings each time IMD TV opens and every 6 hours. Pair each box once with a code
 - Live TV, Movies and Series switches for each playlist, so you only load what you watch
 - The ability to start the application when your TV box starts
 - DRM channels: M3U channels protected with ClearKey or Widevine play too
@@ -489,7 +495,6 @@ Requires Android TV / Google TV **7.1 or newer**, or a Fire TV on Fire OS 6 or n
 - Recordings on the box or a USB drive are removed if you uninstall the app (they live in the app's own folder; on a
   USB drive that's `Android/data/org.imdtv.iptvtv/files/Recordings`). Network-share recordings stay.
 - DASH and encrypted streams can't be recorded. Recordings are saved as received (`.ts`), not converted.
-- No series recording.
 - Live pause and rewind (off by default) keeps the channel on the device's storage: about 4 GB an hour in HD, less when storage is short.
   MPEG-TS and HLS channels only; not DASH, DRM, or HLS with separate audio or subtitles. An HLS channel plays in one quality while it's on.
 
