@@ -290,7 +290,12 @@ private fun CategoryListPage(vm: SettingsViewModel, kind: Kind, first: FocusRequ
                             Key.DirectionDown -> { if (down) vm.move(cat, 1); true }
                             Key.DirectionLeft, Key.DirectionRight -> true
                             Key.Back -> { // cancel: put it back where it started
-                                if (!down) { vm.move(cat, movedFrom - rows.indexOfFirst { it.category.id == cat.id }); moving = null }
+                                if (!down) {
+                                    val by = movedFrom - rows.indexOfFirst { it.category.id == cat.id }
+                                    vm.move(cat, by); moving = null
+                                    // and the list back to it: after a long move its place was off the screen, with nothing focused in sight
+                                    scope.launch { list.scrollToItem((movingIndex + by + 2 - 3).coerceAtLeast(0)) }
+                                }
                                 true
                             }
                             else -> false
@@ -456,7 +461,10 @@ private fun ManageChannelsPage(vm: SettingsViewModel, first: FocusRequester, onC
                             Key.DirectionDown -> { if (down) vm.moveChannel(ch, 1); true }
                             Key.DirectionLeft, Key.DirectionRight -> true
                             Key.Back -> { // cancel: put it back where it started
-                                if (!down) { vm.moveChannel(ch, movedFrom - channels.indexOfFirst { it.id == ch.id }); moving = null }
+                                if (!down) {
+                                    vm.moveChannel(ch, movedFrom - channels.indexOfFirst { it.id == ch.id }); moving = null
+                                    scope.launch { list.scrollToItem(movedFrom) } // its row is on screen again (+3 rows above it, -3 as the move)
+                                }
                                 true
                             }
                             else -> false
