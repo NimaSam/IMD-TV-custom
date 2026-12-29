@@ -168,7 +168,12 @@ fun DrivePage(vm: SettingsViewModel, modifier: Modifier, first: FocusRequester, 
 fun BackupPage(vm: SettingsViewModel, modifier: Modifier, first: FocusRequester, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { first.requestFocus() } }
-    Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val scroll = rememberScrollState()
+    val status by vm.backupStatus.collectAsState()
+    val running by vm.restoreRunning.collectAsState()
+    // The message is above the rows: after a pick from a long list it was out of sight, and a file that can't be read seemed to do nothing.
+    LaunchedEffect(status, running) { if (status != null && !running) { withFrameNanos { }; scroll.animateScrollTo(0) } }
+    Column(modifier.verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(R.string.set_b_backup_restore_title), fontSize = 20.sp, color = Color.White, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
         BackupRows(vm, Modifier.focusRequester(first))
     }
