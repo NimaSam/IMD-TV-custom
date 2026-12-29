@@ -457,4 +457,7 @@
     <string name="set_a_auto_guide_all">Toate țările</string>
     <string name="home_row_soon">Începe în curând</string>
     <string name="home_row_tonight">Diseară</string>
+    <string name="set_a_desc_scroll">Așteptare înainte de derulare</string>
+    <string name="set_a_desc_scroll_expl">Cât așteaptă o descriere lungă înainte să se deruleze</string>
+    <string name="set_a_desc_scroll_sec">%1$d s</string>
 </resources>

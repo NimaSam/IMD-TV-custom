@@ -447,4 +447,7 @@
     <string name="set_a_auto_guide_all">Të gjitha vendet</string>
     <string name="home_row_soon">Fillon së shpejti</string>
     <string name="home_row_tonight">Sonte</string>
+    <string name="set_a_desc_scroll">Pritja para lëvizjes</string>
+    <string name="set_a_desc_scroll_expl">Sa pret një përshkrim i gjatë i programit para se të lëvizë</string>
+    <string name="set_a_desc_scroll_sec">%1$d s</string>
 </resources>

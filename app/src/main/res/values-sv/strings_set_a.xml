@@ -446,4 +446,7 @@
     <string name="set_a_auto_guide_all">Alla länder</string>
     <string name="home_row_soon">Börjar snart</string>
     <string name="home_row_tonight">Ikväll</string>
+    <string name="set_a_desc_scroll">Väntetid före rullning</string>
+    <string name="set_a_desc_scroll_expl">Hur länge en lång programbeskrivning väntar innan den rullar</string>
+    <string name="set_a_desc_scroll_sec">%1$d s</string>
 </resources>

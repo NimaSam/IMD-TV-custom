@@ -446,4 +446,7 @@
     <string name="set_a_auto_guide_all">Alle landen</string>
     <string name="home_row_soon">Begint binnenkort</string>
     <string name="home_row_tonight">Vanavond</string>
+    <string name="set_a_desc_scroll">Wachttijd voor scrollen</string>
+    <string name="set_a_desc_scroll_expl">Hoelang een lange programmabeschrijving wacht voordat die scrolt</string>
+    <string name="set_a_desc_scroll_sec">%1$d s</string>
 </resources>

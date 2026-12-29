@@ -446,4 +446,7 @@
     <string name="set_a_auto_guide_all">Tutti i paesi</string>
     <string name="home_row_soon">Tra poco</string>
     <string name="home_row_tonight">Stasera</string>
+    <string name="set_a_desc_scroll">Attesa prima dello scorrimento</string>
+    <string name="set_a_desc_scroll_expl">Quanto attende una descrizione lunga prima di scorrere</string>
+    <string name="set_a_desc_scroll_sec">%1$d s</string>
 </resources>

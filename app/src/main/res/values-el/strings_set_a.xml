@@ -446,4 +446,7 @@
     <string name="set_a_auto_guide_all">Όλες οι χώρες</string>
     <string name="home_row_soon">Ξεκινούν σύντομα</string>
     <string name="home_row_tonight">Απόψε</string>
+    <string name="set_a_desc_scroll">Αναμονή πριν την κύλιση</string>
+    <string name="set_a_desc_scroll_expl">Πόση ώρα περιμένει μια μεγάλη περιγραφή προγράμματος πριν αρχίσει να κυλά</string>
+    <string name="set_a_desc_scroll_sec">%1$d δ.</string>
 </resources>
