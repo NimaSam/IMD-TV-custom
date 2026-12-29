@@ -148,4 +148,9 @@
     <string name="multi_layout">Layout</string>
     <string name="multi_layout_stacked">Över och under</string>
     <string name="multi_layout_large">En stor</string>
+    <string name="vod_starring">Rollista</string>
+    <string name="vod_crew">Regi och produktion</string>
+    <string name="vod_job_director">Regi</string>
+    <string name="vod_job_producer">Produktion</string>
+    <string name="vod_job_executive_producer">Exekutiv produktion</string>
 </resources>

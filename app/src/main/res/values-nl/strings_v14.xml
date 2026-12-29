@@ -148,4 +148,9 @@
     <string name="multi_layout">Indeling</string>
     <string name="multi_layout_stacked">Boven en onder</string>
     <string name="multi_layout_large">Één groot</string>
+    <string name="vod_starring">Cast</string>
+    <string name="vod_crew">Regie en productie</string>
+    <string name="vod_job_director">Regie</string>
+    <string name="vod_job_producer">Productie</string>
+    <string name="vod_job_executive_producer">Uitvoerende productie</string>
 </resources>

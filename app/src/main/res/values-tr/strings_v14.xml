@@ -148,4 +148,9 @@
     <string name="multi_layout">Düzen</string>
     <string name="multi_layout_stacked">Üst üste</string>
     <string name="multi_layout_large">Biri büyük</string>
+    <string name="vod_starring">Oyuncular</string>
+    <string name="vod_crew">Yönetmen ve yapımcılar</string>
+    <string name="vod_job_director">Yönetmen</string>
+    <string name="vod_job_producer">Yapımcı</string>
+    <string name="vod_job_executive_producer">Yürütücü yapımcı</string>
 </resources>

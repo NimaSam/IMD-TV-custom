@@ -148,4 +148,9 @@
     <string name="multi_layout">Διάταξη</string>
     <string name="multi_layout_stacked">Πάνω και κάτω</string>
     <string name="multi_layout_large">Μία μεγάλη</string>
+    <string name="vod_starring">Πρωταγωνιστούν</string>
+    <string name="vod_crew">Σκηνοθεσία και παραγωγή</string>
+    <string name="vod_job_director">Σκηνοθεσία</string>
+    <string name="vod_job_producer">Παραγωγή</string>
+    <string name="vod_job_executive_producer">Εκτέλεση παραγωγής</string>
 </resources>

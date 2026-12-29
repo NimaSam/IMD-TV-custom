@@ -148,4 +148,9 @@
     <string name="multi_layout">Układ</string>
     <string name="multi_layout_stacked">Jeden nad drugim</string>
     <string name="multi_layout_large">Jeden duży</string>
+    <string name="vod_starring">Obsada</string>
+    <string name="vod_crew">Reżyseria i produkcja</string>
+    <string name="vod_job_director">Reżyseria</string>
+    <string name="vod_job_producer">Produkcja</string>
+    <string name="vod_job_executive_producer">Producent wykonawczy</string>
 </resources>

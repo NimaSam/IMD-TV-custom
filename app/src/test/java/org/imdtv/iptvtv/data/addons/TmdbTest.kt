@@ -118,10 +118,13 @@ class TmdbTest {
     // #280: the language's own logo before the English one, never an .svg.
     @Test fun detailsGiveLogoAndCast() = runTest {
         server.enqueue(MockResponse().setBody("""{"images":{"logos":[{"file_path":"/a.svg","iso_639_1":"de"},{"file_path":"/en.png","iso_639_1":"en"},{"file_path":"/de.png","iso_639_1":"de"}]},
-            "credits":{"cast":[{"name":"Al Pacino","character":"Vincent","profile_path":"/p.jpg"},{"name":"Extra","character":"","profile_path":null}]}}"""))
+            "credits":{"cast":[{"name":"Al Pacino","character":"Vincent","profile_path":"/p.jpg"},{"name":"Extra","character":"","profile_path":null}],
+            "crew":[{"id":7,"name":"Art Linson","job":"Producer"},{"id":8,"name":"Someone","job":"Editor"},{"id":9,"name":"Michael Mann","job":"Producer"},{"id":9,"name":"Michael Mann","job":"Director"}]}}"""))
         val d = client.details("k", false, 949, "de")
         assertEquals("https://image.tmdb.org/t/p/w500/de.png", d.logo)
         assertEquals(listOf(TmdbActor("Al Pacino", "Vincent", "https://image.tmdb.org/t/p/w185/p.jpg"), TmdbActor("Extra", null, null)), d.cast)
+        // Who directed first, one entry a person, no other jobs.
+        assertEquals(listOf("Michael Mann" to listOf(TmdbJob.DIRECTOR, TmdbJob.PRODUCER), "Art Linson" to listOf(TmdbJob.PRODUCER)), d.crew.map { it.name to it.jobs })
     }
 
     @Test fun peopleAreFoundByNameNotByATitle() = runTest {
@@ -133,9 +136,13 @@ class TmdbTest {
     }
 
     @Test fun aPersonsTitlesActedOrDirectedNotTalkShows() = runTest {
-        server.enqueue(MockResponse().setBody("""{"cast":[{"media_type":"movie","title":"Big","release_date":"1988-06-03","popularity":5},{"media_type":"tv","name":"Late Show","first_air_date":"2015-01-01","popularity":99,"genre_ids":[10767]}],
-            "crew":[{"media_type":"movie","title":"Larry Crowne","release_date":"2011-06-30","popularity":9,"job":"Director"},{"media_type":"movie","title":"Produced","release_date":"2001-01-01","popularity":70,"job":"Producer"}]}"""))
+        val body = """{"cast":[{"media_type":"movie","title":"Big","release_date":"1988-06-03","popularity":5},{"media_type":"tv","name":"Late Show","first_air_date":"2015-01-01","popularity":99,"genre_ids":[10767]}],
+            "crew":[{"media_type":"movie","title":"Larry Crowne","release_date":"2011-06-30","popularity":9,"job":"Director"},{"media_type":"movie","title":"Produced","release_date":"2001-01-01","popularity":70,"job":"Producer"}]}"""
+        server.enqueue(MockResponse().setBody(body))
         assertEquals(listOf("MOVIE|larry crowne|2011", "MOVIE|big|1988"), client.personTitles("k", 31).map { it.key })
+        // A producer opened from the Starring page: what they produced too.
+        server.enqueue(MockResponse().setBody(body))
+        assertEquals("MOVIE|produced|2001", client.personTitles("k", 31, produced = true).first().key)
     }
 
     @Test fun introAndRecapFromIntroDb() = runTest {

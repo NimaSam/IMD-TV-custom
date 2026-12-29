@@ -148,4 +148,9 @@
     <string name="multi_layout">レイアウト</string>
     <string name="multi_layout_stacked">上下</string>
     <string name="multi_layout_large">1つを大きく</string>
+    <string name="vod_starring">出演者</string>
+    <string name="vod_crew">監督・プロデューサー</string>
+    <string name="vod_job_director">監督</string>
+    <string name="vod_job_producer">プロデューサー</string>
+    <string name="vod_job_executive_producer">製作総指揮</string>
 </resources>

@@ -345,11 +345,13 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     data class TitleList(val name: String, val items: List<VodItem>?, val at: Int = 0)
     /** By the title whose page it is over, so Back from one of its films finds it as it was. */
     val lists = MutableStateFlow<Map<Pair<Kind, Long>, TitleList>>(emptyMap())
+    /** The Starring pages open, with the person opened last: focused again when their titles close. */
+    val starring = MutableStateFlow<Map<Pair<Kind, Long>, Int>>(emptyMap())
     fun openActor(item: VodItem, actor: org.imdtv.iptvtv.data.addons.TmdbActor) {
         val id = actor.id ?: return
         lists.value += item.detailKey to TitleList(actor.name, null)
         viewModelScope.launch {
-            val found = c.titleFinder.find(c.tmdb.personTitles(c.settings.settings.first().tmdbKey, id))
+            val found = c.titleFinder.find(c.tmdb.personTitles(c.settings.settings.first().tmdbKey, id, produced = actor.jobs.any { it != org.imdtv.iptvtv.data.addons.TmdbJob.DIRECTOR }))
             lists.value[item.detailKey]?.takeIf { it.name == actor.name }?.let { lists.value += item.detailKey to it.copy(items = found) }
         }
     }

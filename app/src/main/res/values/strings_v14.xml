@@ -151,4 +151,9 @@
     <string name="multi_layout">Layout</string>
     <string name="multi_layout_stacked">Above and Below</string>
     <string name="multi_layout_large">One Large</string>
+    <string name="vod_starring">Starring</string>
+    <string name="vod_crew">Director &amp; Producers</string>
+    <string name="vod_job_director">Director</string>
+    <string name="vod_job_producer">Producer</string>
+    <string name="vod_job_executive_producer">Executive Producer</string>
 </resources>

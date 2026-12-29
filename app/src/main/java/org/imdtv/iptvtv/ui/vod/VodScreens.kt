@@ -476,7 +476,7 @@ private val HERO_WIDE = 560.dp
 private fun Hero(item: VodItem, d: VodDetail?, modifier: Modifier, extra: String? = null, resolution: String? = null, tmdb: Double? = null, more: org.imdtv.iptvtv.data.addons.TmdbDetails? = null) {
     // User, 21 Dec: the title and the genres run wider than the plot, on one line, and scroll when longer still.
     // #280: the cast is beside it, so it keeps to its column then.
-    val wide = if (more?.cast.isNullOrEmpty()) Modifier.wrapContentWidth(Alignment.Start, unbounded = true).width(HERO_WIDE) else Modifier.fillMaxWidth()
+    val wide = if (more == null || more.cast.isEmpty() && more.crew.isEmpty()) Modifier.wrapContentWidth(Alignment.Start, unbounded = true).width(HERO_WIDE) else Modifier.fillMaxWidth()
     var noLogo by remember(more?.logo) { mutableStateOf(more?.logo == null) }
     Column(modifier) {
         if (!noLogo) AsyncImage(more?.logo, item.name, contentScale = ContentScale.Fit, alignment = Alignment.CenterStart, onError = { noLogo = true }, modifier = Modifier.height(64.dp).widthIn(max = 400.dp))
@@ -608,11 +608,16 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onMulti: (org.imdtv.iptvtv.
         TitleListPage(list, onOpen = { i, m -> vm.lists.value += item.detailKey to list.copy(at = i); onOpen(m) }) { vm.lists.value -= item.detailKey; listClosed = true }
         return
     }
+    val starring = vm.starring.collectAsState().value[item.detailKey]
+    if (starring != null && more != null) {
+        StarringPage(item.name, more, starring, onOpen = { i, a -> vm.starring.value += item.detailKey to i; vm.openActor(item, a) }) { vm.starring.value -= item.detailKey; listClosed = true }
+        return
+    }
     val similar = vm.similar.collectAsState().value[item.detailKey].orEmpty()
 
     Box(Modifier.fillMaxSize().themeBackground(LocalTheme.current.colors.vodBg)) {
         Backdrop(d?.backdrop ?: item.poster)
-        more?.cast?.takeIf { it.isNotEmpty() }?.let { CastRow(it, { a -> vm.openActor(item, a) }, Modifier.align(Alignment.TopEnd).padding(top = 44.dp, end = 50.dp)) }
+        more?.takeIf { it.cast.isNotEmpty() || it.crew.isNotEmpty() }?.let { CastRow(it, { a -> vm.openActor(item, a) }, { vm.starring.value += item.detailKey to 0 }, Modifier.align(Alignment.TopEnd).padding(top = 44.dp, end = 50.dp)) }
         if (item.kind == Kind.MOVIE) {
             Column(Modifier.padding(start = 50.dp, top = 55.dp).width(430.dp)) {
                 Hero(item, d, Modifier, resolution = resolution, tmdb = tmdb, more = more)
@@ -776,19 +781,59 @@ private fun TitleListPage(list: VodViewModel.TitleList, onOpen: (Int, VodItem) -
     }
 }
 
-/** #280: the first few actors; OK on one lists their titles in the playlists (Discord, 23 Dec). */
+/** #280: the first few actors; OK on one lists their titles in the playlists (Discord, 23 Dec). The last one opens the Starring page. */
 @Composable
-private fun CastRow(cast: List<org.imdtv.iptvtv.data.addons.TmdbActor>, onActor: (org.imdtv.iptvtv.data.addons.TmdbActor) -> Unit, modifier: Modifier) {
+private fun CastRow(more: org.imdtv.iptvtv.data.addons.TmdbDetails, onActor: (org.imdtv.iptvtv.data.addons.TmdbActor) -> Unit, onAll: () -> Unit, modifier: Modifier) {
+    val shown = more.cast.take(4)
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        cast.forEach { a ->
-            FocusBox(onClick = { onActor(a) }) { f -> Column(Modifier.width(74.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(58.dp).border(2.dp, if (f) Color.White else Color.Transparent, androidx.compose.foundation.shape.CircleShape).padding(if (f) 3.dp else 0.dp).clip(androidx.compose.foundation.shape.CircleShape).background(LocalTheme.current.colors.vodCard), contentAlignment = Alignment.Center) {
-                    Text(a.name.take(1), fontSize = 20.sp, color = Color.White)
-                    a.photo?.let { AsyncImage(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+        shown.forEach { a -> Person(a.name, a.role, a.photo, a.name.take(1)) { onActor(a) } }
+        val rest = more.cast.size + more.crew.size - shown.size
+        Person(stringResource(R.string.vod_starring), null, null, if (rest > 0) "+$rest" else "›", onClick = onAll)
+    }
+}
+
+/** A round photo with the name under it; [initial] shows where there's no photo. */
+@Composable
+private fun Person(name: String, role: String?, photo: String?, initial: String, modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 58.dp, onFocused: () -> Unit = {}, onClick: () -> Unit) {
+    FocusBox(onClick = onClick, onFocused = onFocused, modifier = modifier) { f -> Column(Modifier.width(size + 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(size).border(2.dp, if (f) Color.White else Color.Transparent, androidx.compose.foundation.shape.CircleShape).padding(if (f) 3.dp else 0.dp).clip(androidx.compose.foundation.shape.CircleShape).background(LocalTheme.current.colors.vodCard), contentAlignment = Alignment.Center) {
+            Text(initial, fontSize = 20.sp, color = Color.White)
+            photo?.let { AsyncImage(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+        }
+        Text(name, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp).then(if (f) Modifier.marquee(3) else Modifier))
+        role?.let { Text(it, fontSize = 9.sp, color = Color.White.copy(alpha = .75f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    } }
+}
+
+/** Everyone TMDB names for a title: who directed and produced it, then the whole cast. [at]: the one opened last. */
+@Composable
+private fun StarringPage(title: String, more: org.imdtv.iptvtv.data.addons.TmdbDetails, at: Int, onOpen: (Int, org.imdtv.iptvtv.data.addons.TmdbActor) -> Unit, onClose: () -> Unit) {
+    androidx.activity.compose.BackHandler(onBack = onClose)
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { withFrameNanos { }; runCatching { first.requestFocus() } }
+    val crew = more.crew
+    val state = androidx.compose.foundation.lazy.grid.rememberLazyGridState(if (at == 0) 0 else if (at < crew.size || crew.isEmpty()) at + 1 else at + 2) // past the headings
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    Column(Modifier.fillMaxSize().themeBackground(LocalTheme.current.colors.vodBg).padding(start = 50.dp, top = 40.dp)) {
+        Text(title, fontSize = 26.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 50.dp))
+        LazyVerticalGrid(GridCells.Adaptive(100.dp), state = state, verticalArrangement = Arrangement.spacedBy(14.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 10.dp, end = 42.dp, bottom = 24.dp), modifier = Modifier.fillMaxSize()) {
+            listOf(R.string.vod_crew to crew, R.string.vod_starring to more.cast).forEach { (heading, people) ->
+                if (people.isEmpty()) return@forEach
+                val from = if (people === crew) 0 else crew.size
+                item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                    Text(stringResource(heading), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.muted) }
+                itemsIndexed(people) { n, a ->
+                    val i = from + n
+                    val jobs = a.jobs.map { stringResource(when (it) {
+                        org.imdtv.iptvtv.data.addons.TmdbJob.DIRECTOR -> R.string.vod_job_director
+                        org.imdtv.iptvtv.data.addons.TmdbJob.PRODUCER -> R.string.vod_job_producer
+                        org.imdtv.iptvtv.data.addons.TmdbJob.EXECUTIVE_PRODUCER -> R.string.vod_job_executive_producer }) }
+                    // Back up at the first row its heading shows again: focus alone doesn't scroll to what can't have it.
+                    Person(a.name, if (jobs.isEmpty()) a.role else jobs.joinToString(), a.photo, a.name.take(1), if (i == at) Modifier.focusRequester(first) else Modifier, size = 80.dp,
+                        onFocused = { if (i < 5) scope.launch { state.animateScrollToItem(0) } }) { onOpen(i, a) }
                 }
-                Text(a.name, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-                a.role?.let { Text(it, fontSize = 9.sp, color = Color.White.copy(alpha = .75f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            } }
+            }
         }
     }
 }

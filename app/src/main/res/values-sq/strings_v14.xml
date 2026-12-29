@@ -148,4 +148,9 @@
     <string name="multi_layout">Paraqitja</string>
     <string name="multi_layout_stacked">Sipër dhe poshtë</string>
     <string name="multi_layout_large">Një e madhe</string>
+    <string name="vod_starring">Aktorët</string>
+    <string name="vod_crew">Regjia dhe produksioni</string>
+    <string name="vod_job_director">Regjia</string>
+    <string name="vod_job_producer">Produksioni</string>
+    <string name="vod_job_executive_producer">Produksioni ekzekutiv</string>
 </resources>
