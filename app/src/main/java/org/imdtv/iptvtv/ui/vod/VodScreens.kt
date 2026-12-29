@@ -476,7 +476,7 @@ private val HERO_WIDE = 560.dp
 private fun Hero(item: VodItem, d: VodDetail?, modifier: Modifier, extra: String? = null, resolution: String? = null, tmdb: Double? = null, more: org.imdtv.iptvtv.data.addons.TmdbDetails? = null) {
     // User, 21 Dec: the title and the genres run wider than the plot, on one line, and scroll when longer still.
     // #280: the cast is beside it, so it keeps to its column then.
-    val wide = if (more == null || more.cast.isEmpty() && more.crew.isEmpty()) Modifier.wrapContentWidth(Alignment.Start, unbounded = true).width(HERO_WIDE) else Modifier.fillMaxWidth()
+    val wide = if (more?.cast.isNullOrEmpty()) Modifier.wrapContentWidth(Alignment.Start, unbounded = true).width(HERO_WIDE) else Modifier.fillMaxWidth()
     var noLogo by remember(more?.logo) { mutableStateOf(more?.logo == null) }
     Column(modifier) {
         if (!noLogo) AsyncImage(more?.logo, item.name, contentScale = ContentScale.Fit, alignment = Alignment.CenterStart, onError = { noLogo = true }, modifier = Modifier.height(64.dp).widthIn(max = 400.dp))
@@ -585,7 +585,8 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onMulti: (org.imdtv.iptvtv.
     val play = remember { FocusRequester() }
     LaunchedEffect(item.id) { vm.loadDetail(item); vm.loadTmdb(item); vm.loadTmdbDetails(item); vm.loadSimilar(item); withFrameNanos { }; runCatching { play.requestFocus() } }
     val tmdb = vm.tmdb.collectAsState().value[item.detailKey]
-    val more = vm.tmdbDetails.collectAsState().value[item.detailKey].takeIf { vm.settings.collectAsState().value.tmdbDetails }
+    val people = vm.tmdbDetails.collectAsState().value[item.detailKey]
+    val more = people.takeIf { vm.settings.collectAsState().value.tmdbDetails }
     val recordingOn = vm.settings.collectAsState().value.recordingOn // downloads are kept with the recordings
     // #41 Stremio: Choose source lists every link the add-ons give (Play keeps taking the first); (title, episode, start, links).
     var sources by remember { mutableStateOf<SourcePick?>(null) }
@@ -609,15 +610,15 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onMulti: (org.imdtv.iptvtv.
         return
     }
     val starring = vm.starring.collectAsState().value[item.detailKey]
-    if (starring != null && more != null) {
-        StarringPage(item.name, more, starring, onOpen = { i, a -> vm.starring.value += item.detailKey to i; vm.openActor(item, a) }) { vm.starring.value -= item.detailKey; listClosed = true }
+    if (starring != null && people != null) {
+        StarringPage(item.name, people, starring, onOpen = { i, a -> vm.starring.value += item.detailKey to i; vm.openActor(item, a) }) { vm.starring.value -= item.detailKey; listClosed = true }
         return
     }
     val similar = vm.similar.collectAsState().value[item.detailKey].orEmpty()
 
     Box(Modifier.fillMaxSize().themeBackground(LocalTheme.current.colors.vodBg)) {
         Backdrop(d?.backdrop ?: item.poster)
-        more?.takeIf { it.cast.isNotEmpty() || it.crew.isNotEmpty() }?.let { CastRow(it, { a -> vm.openActor(item, a) }, { vm.starring.value += item.detailKey to 0 }, Modifier.align(Alignment.TopEnd).padding(top = 44.dp, end = 50.dp)) }
+        people?.takeIf { it.cast.isNotEmpty() || it.crew.isNotEmpty() }?.let { CastRow(it, if (more == null) 0 else 4, { a -> vm.openActor(item, a) }, { vm.starring.value += item.detailKey to 0 }, Modifier.align(Alignment.TopEnd).padding(top = 44.dp, end = 50.dp)) }
         if (item.kind == Kind.MOVIE) {
             Column(Modifier.padding(start = 50.dp, top = 55.dp).width(430.dp)) {
                 Hero(item, d, Modifier, resolution = resolution, tmdb = tmdb, more = more)
@@ -783,8 +784,8 @@ private fun TitleListPage(list: VodViewModel.TitleList, onOpen: (Int, VodItem) -
 
 /** #280: the first few actors; OK on one lists their titles in the playlists (Discord, 23 Dec). The last one opens the Starring page. */
 @Composable
-private fun CastRow(more: org.imdtv.iptvtv.data.addons.TmdbDetails, onActor: (org.imdtv.iptvtv.data.addons.TmdbActor) -> Unit, onAll: () -> Unit, modifier: Modifier) {
-    val shown = more.cast.take(4)
+private fun CastRow(more: org.imdtv.iptvtv.data.addons.TmdbDetails, /** 0 = Cast & Title Logos is off: only the way to the Starring page. */ photos: Int, onActor: (org.imdtv.iptvtv.data.addons.TmdbActor) -> Unit, onAll: () -> Unit, modifier: Modifier) {
+    val shown = more.cast.take(photos)
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         shown.forEach { a -> Person(a.name, a.role, a.photo, a.name.take(1)) { onActor(a) } }
         val rest = more.cast.size + more.crew.size - shown.size

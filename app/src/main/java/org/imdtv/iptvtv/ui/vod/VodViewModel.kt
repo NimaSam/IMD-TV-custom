@@ -318,13 +318,13 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** #280: cast and title logo, while Cast & Title Logos is on. */
+    /** #280: cast, crew and title logo; what of it the page itself shows is Cast & Title Logos' choice. */
     val tmdbDetails = MutableStateFlow<Map<Pair<Kind, Long>, org.imdtv.iptvtv.data.addons.TmdbDetails>>(emptyMap())
     fun loadTmdbDetails(item: VodItem) {
         if (tmdbDetails.value.containsKey(item.detailKey)) return
         viewModelScope.launch {
             val s = c.settings.settings.first()
-            if (!s.tmdbOn || !s.tmdbDetails) return@launch
+            if (!s.tmdbOn) return@launch
             c.tmdb.details(s.tmdbKey, item.kind == Kind.SERIES, item.name, item.year, java.util.Locale.getDefault().language)?.let { tmdbDetails.value += item.detailKey to it }
         }
     }
