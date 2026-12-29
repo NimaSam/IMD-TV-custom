@@ -8,6 +8,7 @@ import org.imdtv.iptvtv.ui.live.railFocusTrap
 import org.imdtv.iptvtv.ui.theme.LocalTheme
 import org.imdtv.iptvtv.R
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.focus.onFocusChanged
 import org.imdtv.iptvtv.ui.theme.themeBackground
 
 import androidx.compose.foundation.background
@@ -169,6 +170,22 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
         val at = keys.indexOf(b.row)
         if (at < 0) { back = null; vm.reopen = null; withFrameNanos { }; runCatching { firstItem.requestFocus() } } else rowsState.scrollToItem(at)
     }
+    // Favourites and Continue watching can load after the row below them, which then kept the top of the screen and the focus;
+    // taking the last title out of Continue watching took its row and the focus away.
+    val topRow: Any? = cats.firstOrNull()?.category?.id ?: others.firstOrNull()?.categories?.firstOrNull()?.let { "o${it.first.id}" }
+    var shownTop by remember(kind, gridCat?.id) { mutableStateOf<Any?>(null) }
+    var inRows by remember { mutableStateOf(false) }
+    var dropped by remember { mutableStateOf(false) }
+    LaunchedEffect(topRow) {
+        val old = shownTop
+        shownTop = topRow
+        val at = rowsState.layoutInfo.visibleItemsInfo.firstOrNull()?.key
+        if (old == null || topRow == null || back != null || at != old && at != topRow || !inRows && !dropped) return@LaunchedEffect
+        dropped = false
+        rowsState.scrollToItem(0)
+        withFrameNanos { }
+        runCatching { firstItem.requestFocus() }
+    }
     val claim: @Composable () -> Unit = {
         LaunchedEffect(Unit) { if (wantFirst.value) { withFrameNanos { }; runCatching { firstItem.requestFocus(); wantFirst.value = false; vm.reopen = null } } }
     }
@@ -238,7 +255,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
                 val rowSpec = remember(density) { with(density) { rowToTop((ROW_TITLE + 12.dp).toPx()) } }
                 val settings by vm.settings.collectAsState()
                 var drop by remember { mutableStateOf<VodItem?>(null) }
-                drop?.let { ContinueMenu(vm, it) { drop = null } }
+                drop?.let { ContinueMenu(vm, it) { drop = null; dropped = true } }
                 val catRow: @Composable (RailCategory, Boolean) -> Unit = { rc, leads ->
                     val cont = rc.category.id == VodViewModel.CONTINUE_ID
                     val items by if (cont) vm.continueWatching.collectAsState()
@@ -252,7 +269,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
                         onMore = { vm.gridCategory.value = rc.category }, wide = cont && settings.continueWide, onLong = if (cont) ({ drop = it }) else null)
                 }
                 BoxWithConstraints(Modifier.fillMaxSize()) { androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides rowSpec) {
-                LazyColumn(Modifier.fillMaxSize(), state = rowsState, contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                LazyColumn(Modifier.fillMaxSize().onFocusChanged { inRows = it.hasFocus }, state = rowsState, contentPadding = androidx.compose.foundation.layout.PaddingValues(
                     bottom = (maxHeight - rowHeight(poster, gap)).coerceAtLeast(0.dp))) {
                     itemsIndexed(cats, key = { _, c -> c.category.id }) { i, rc -> catRow(rc, i == 0) }
                     // All covers every playlist in use: the other playlists' categories follow, "Plex (Home) › Films".
