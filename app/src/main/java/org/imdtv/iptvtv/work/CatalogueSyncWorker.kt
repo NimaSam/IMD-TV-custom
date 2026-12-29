@@ -21,8 +21,10 @@ class CatalogueSyncWorker(context: Context, params: WorkerParameters) : Coroutin
     override suspend fun doWork(): Result = running.withLock {
         // #196: as a foreground job Android doesn't stop it at 10 minutes (a big catalogue on a slow box restarted forever).
         // Refused when started from the background on Android 12+: then it runs as before.
+        // The run before this one stops the notification's service as it ends; asking for it again in that moment crashed the app (first start: both runs, one after the other).
+        kotlinx.coroutines.delay(ended + 2_000 - android.os.SystemClock.elapsedRealtime())
         runCatching { setForeground(getForegroundInfo()) }.onFailure { Log.i(TAG, "sync not in the foreground: $it") }
-        work()
+        try { work() } finally { ended = android.os.SystemClock.elapsedRealtime() }
     }
 
     override suspend fun getForegroundInfo(): androidx.work.ForegroundInfo {
@@ -57,6 +59,7 @@ class CatalogueSyncWorker(context: Context, params: WorkerParameters) : Coroutin
         private const val CHANNEL = "playlist-update"
         private const val NOTIFICATION_ID = 2 // RecordingService uses 1
         private val running = kotlinx.coroutines.sync.Mutex()
+        @Volatile private var ended = Long.MIN_VALUE / 2 // when the last run ended
         private const val LAUNCH = "launch"
 
         /** UPDATE keeps the period's timing but applies a changed interval. */
