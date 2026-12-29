@@ -204,7 +204,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (pickingMulti && t != Tab.LIVE) { pickingMulti = false; dropTiles() } // gave up adding: the hidden tiles stop
         if (t == Tab.SETTINGS) { push(Screen.Settings()); return }
         // The live preview shouldn't keep playing behind Movies/Series (Home shows it too); Celestial Q shows it in its left column on every page (Sky Q).
-        if (t != Tab.LIVE && t != Tab.HOME && settings.value.theme != org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q) player.stop()
+        // Home has no picture for catch-up left playing in the guide: it went on unseen there, with sound and its saved place moving.
+        if (t != Tab.LIVE && (t != Tab.HOME || catchUpInPreview()) && settings.value.theme != org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q) player.stop()
         tab.value = t
         stack.value = listOf(when (t) { Tab.HOME -> Screen.Home; Tab.LIVE -> Screen.Live; Tab.SEARCH -> Screen.Search; Tab.RECORDINGS -> Screen.Recordings; Tab.SPORTS -> Screen.Sports; else -> Screen.Vod })
     }
