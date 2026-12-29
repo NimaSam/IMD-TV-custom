@@ -201,22 +201,34 @@ fun RecordingsScreen(nav: (@Composable () -> Unit)?, onPlay: (RecordingEntity) -
     val over = remember(rows) { c.recordings.over(rows.orEmpty()) }
     // Back from playing a recording lands on its row again (the screen is rebuilt meanwhile).
     val rowFocus = remember { mutableMapOf<Long, androidx.compose.ui.focus.FocusRequester>() }
+    val rulesFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     androidx.compose.runtime.LaunchedEffect(rows != null) {
-        val id = lastRow ?: return@LaunchedEffect
+        if (rows == null || lastRow == null && nav == null) return@LaunchedEffect // without [nav] the theme places the first focus
         androidx.compose.runtime.withFrameNanos { }
-        rowFocus[id]?.let { runCatching { it.requestFocus() } }
+        // Nothing had the focus on the first visit: the first press only brought it to the menu.
+        runCatching { (rowFocus[lastRow] ?: rowFocus[rows.firstOrNull()?.id] ?: rulesFocus).requestFocus() }
+    }
+    // Deleted or cancelled from its menu: focus goes to the row now in its place, not up to the top menu.
+    var held by remember { mutableStateOf<Pair<Long, Int>?>(null) }
+    androidx.compose.runtime.LaunchedEffect(rows) {
+        val (id, at) = held ?: return@LaunchedEffect
+        val list = rows?.takeIf { l -> l.none { it.id == id } } ?: return@LaunchedEffect
+        held = null
+        androidx.compose.runtime.withFrameNanos { }; androidx.compose.runtime.withFrameNanos { } // the menu's window goes first
+        list.getOrNull(minOf(at, list.lastIndex))?.let { r -> runCatching { rowFocus[r.id]?.requestFocus() } }
     }
     Box(if (nav != null) Modifier.fillMaxSize().themeBackground(colors.vodBg) else Modifier.fillMaxSize()) {
         Column(Modifier.padding(if (nav != null) androidx.compose.foundation.layout.PaddingValues(start = 24.dp, end = 24.dp, top = 22.dp) else androidx.compose.foundation.layout.PaddingValues(0.dp))) {
             nav?.invoke()
             val list = rows
             // Entering the list (Down from the menu) lands on a row: the last one used, else the first.
-            val enterRow = (lastRow?.takeIf { id -> list.orEmpty().any { it.id == id } } ?: list?.firstOrNull()?.id)?.let { rowFocus[it] }
+            // Looked up when Down is pressed: while this is composed for the first time the rows aren't there yet.
+            val enterRow = lastRow?.takeIf { id -> list.orEmpty().any { it.id == id } } ?: list?.firstOrNull()?.id
             LazyColumn(Modifier.padding(horizontal = if (nav != null) 26.dp else 0.dp).padding(top = if (nav != null) 24.dp else 8.dp)
-                .focusProperties { enter = { enterRow ?: androidx.compose.ui.focus.FocusRequester.Default } }.focusGroup(),
+                .focusProperties { enter = { enterRow?.let { rowFocus[it] } ?: androidx.compose.ui.focus.FocusRequester.Default } }.focusGroup(),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (list != null) item(key = "rules") {
-                    FocusBox(onClick = { rules = true }, modifier = firstModifier) { f ->
+                    FocusBox(onClick = { rules = true }, modifier = firstModifier.focusRequester(rulesFocus)) { f ->
                         Text(stringResource(R.string.vod_rule_title), fontSize = 16.sp, color = if (f) colors.onFocus else colors.text,
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (f) colors.focus else colors.cell).padding(horizontal = 16.dp, vertical = 10.dp))
                     }
@@ -227,11 +239,11 @@ fun RecordingsScreen(nav: (@Composable () -> Unit)?, onPlay: (RecordingEntity) -
                     if (i == 0 || i == waiting) Text(stringResource(if (i < waiting) R.string.vod_rec_h_scheduled else R.string.vod_rec_h_recorded), fontSize = 14.sp,
                         color = textColor.copy(alpha = .75f), modifier = Modifier.padding(start = 16.dp, top = 10.dp, bottom = 4.dp))
                     FocusBox(
-                        onClick = { if (r.playable()) onPlay(r) else menu = r to false },
+                        onClick = { if (r.playable()) onPlay(r) else { held = r.id to i; menu = r to false } },
                         modifier = Modifier
                             .focusRequester(rowFocus.getOrPut(r.id) { androidx.compose.ui.focus.FocusRequester() })
-                            .onLongOk { if (r.id > 0) menu = r to false },
-                        onFocused = { lastRow = r.id },
+                            .onLongOk { if (r.id > 0) { held = r.id to i; menu = r to false } },
+                        onFocused = { lastRow = r.id; if (held?.first != r.id) held = null },
                     ) { f -> RecordingRow(r, f, r.id in over) }
                 }
             }
