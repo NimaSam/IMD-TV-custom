@@ -15,6 +15,16 @@ class ThemesTest {
 
     @Test fun liquidGlassNameNowReads() = assertEquals(ThemeId.LIQUID_GLASS, themeIdOf("LIQUID_GLASS"))
 
+    /** Liquid Glass's dark-letter logo: on its light looks only (on Theme mode › Dark "TV" couldn't be seen). */
+    @Test fun darkLogoOnlyOnLightBackgrounds() {
+        ThemeColour.entries.forEach { c ->
+            assertTrue(c.name, org.imdtv.iptvtv.ui.darkLogo(themeOf(ThemeId.LIQUID_GLASS, c)))
+            ThemeId.entries.filter { it != ThemeId.CELESTIAL_RETRO }.forEach { id -> assertTrue("$id $c", !org.imdtv.iptvtv.ui.darkLogo(themeOf(id, c, dark = true))) }
+        }
+        val black = org.imdtv.iptvtv.data.settings.CustomColours(null, 0xFF101010, null, null)
+        assertTrue(!org.imdtv.iptvtv.ui.darkLogo(themeOf(ThemeId.LIQUID_GLASS, ThemeColour.CUSTOM, custom = black)))
+    }
+
     /** The default colour keeps Celestial Glass exactly as it was signed off. */
     @Test fun defaultColourKeepsGlass() = assertEquals(colorsOf(ThemeId.CELESTIAL_GLASS), colorsOf(ThemeId.CELESTIAL_GLASS, ThemeColour.DEFAULT))
 

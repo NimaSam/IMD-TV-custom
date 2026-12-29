@@ -306,14 +306,20 @@ fun OpenOnTap(interaction: androidx.compose.foundation.interaction.InteractionSo
     }
 }
 
-/** The app's wordmark (res/drawable/logo.xml from art/logo.svg); size it by height. Dark letters on a light theme background; Celestial Retro is light only on its menu, which says so. */
 /** Themes whose user wanted the dark-letter logo on their colourful backdrop. */
 private val DARK_LETTER_THEMES = setOf(org.imdtv.iptvtv.data.settings.ThemeId.LIQUID_GLASS)
 
-@Composable
-fun AppLogo(modifier: Modifier = Modifier, onLight: Boolean = LocalTheme.current.let { t ->
+/** Dark letters on a light theme background; Celestial Retro is light only on its menu, which says so. */
+internal fun darkLogo(t: org.imdtv.iptvtv.ui.theme.Theme): Boolean {
+    // Not on Theme mode › Dark or a dark custom colour: the letters vanished into the page.
+    if (t.id in DARK_LETTER_THEMES && t.colors.bg.first().luminance() > .1f) return true
     // The middle stop too: a light custom colour sits there (Celestial Glass and TV Friend darken their first stop).
-    t.id in DARK_LETTER_THEMES || t.id != org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_RETRO && listOfNotNull(t.colors.bg.firstOrNull(), t.colors.bg.getOrNull(t.colors.bg.size / 2)).any { it.luminance() > .5f } }) =
+    return t.id != org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_RETRO && listOfNotNull(t.colors.bg.firstOrNull(), t.colors.bg.getOrNull(t.colors.bg.size / 2)).any { it.luminance() > .5f }
+}
+
+/** The app's wordmark (res/drawable/logo.xml from art/logo.svg); size it by height. */
+@Composable
+fun AppLogo(modifier: Modifier = Modifier, onLight: Boolean = darkLogo(LocalTheme.current)) =
     androidx.compose.foundation.Image(painterResource(if (onLight) R.drawable.logo_on_light else R.drawable.logo), contentDescription = stringResource(R.string.app_name), modifier = modifier)
 
 /** The small bottom information bar ("Press ↩ to exit application", "5 channels hidden"); the caller places and times it. */
