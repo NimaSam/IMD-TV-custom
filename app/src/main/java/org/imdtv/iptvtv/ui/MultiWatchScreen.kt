@@ -177,10 +177,11 @@ private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, n
     DisposableEffect(pm) { onDispose { runCatching { pm.player.volume = 0f } } }
     var problem by remember { mutableStateOf<String?>(null) }
     val context = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(onScreen) {
+    var source by remember { androidx.compose.runtime.mutableIntStateOf(0) } // counts up when a merged channel moves on to its next source
+    LaunchedEffect(onScreen, source) {
         if (!onScreen) return@LaunchedEffect pm.stop()
         problem = null
-        if (!live.playInTile(pm, ch)) problem = context.getString(R.string.multi_locked)
+        if (!live.playInTile(pm, ch) { source++ }) problem = context.getString(R.string.multi_locked)
     }
     LaunchedEffect(pm) { pm.errors.collect { e -> problem = e?.let { org.imdtv.iptvtv.player.playErrorText(context, it) } } }
     // The player is only rebuilt for a decoder change, which tiles never get: the volume stays set.

@@ -580,8 +580,8 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         it.setAudioDecoder(settings.value.audioDecoder)
     }
 
-    /** Plays [ch] in a tile as [preview] would (parental PIN, merged channels' best source); false = locked. */
-    suspend fun playInTile(pm: org.imdtv.iptvtv.player.PlayerManager, ch: ChannelEntity): Boolean {
+    /** Plays [ch] in a tile as [preview] would (parental PIN, merged channels' best source); false = locked. [onNext]: its source can't be played, call this again for the next one. */
+    suspend fun playInTile(pm: org.imdtv.iptvtv.player.PlayerManager, ch: ChannelEntity, onNext: () -> Unit): Boolean {
         ch.vodOf()?.let { (kind, id, episode) ->
             val p = c.db.providerDao().get(ch.providerId) ?: return false
             val at = org.imdtv.iptvtv.player.resumeAt(c.db.progressDao().all(p.id).find { it.kind == kind && it.itemId == id && it.episode == episode })
@@ -593,6 +593,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         val p = c.db.providerDao().get(ch.providerId) ?: return false
         val src = if (ch.mergeHead) org.imdtv.iptvtv.data.repo.ChannelMerge.pick(c.db, c.iptvHttp, ch, settings.value.mergeBy, p.userAgent, p.login()) else ch
         val from = if (src.providerId == p.id) p else c.db.providerDao().get(src.providerId) ?: return false
+        pm.giveUp = { ch.mergeHead && org.imdtv.iptvtv.data.repo.ChannelMerge.markFailed(ch.id, src.id).also { if (it) onNext() } }
         pm.play(src.streamUrl, from.userAgent, from.login(), drm = src.drm(), channelAudioDelayMs = channelAudioDelay(ch))
         return true
     }
