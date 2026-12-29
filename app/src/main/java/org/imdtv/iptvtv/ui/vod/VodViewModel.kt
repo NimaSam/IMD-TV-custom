@@ -241,14 +241,15 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     /** Opens [cat]'s grid once its playlist (being switched to) has loaded its categories. */
     fun openAfterSwitch(cat: CategoryEntity) { pendingGrid = cat; gridCategory.value = null; focused.value = null }
 
+    private val noLive = c.db.providerDao().observeNoLive().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     private var serverGrid: Long? = null // the media-server grid openOther opened, kept when the rail's categories change
     /**
-     * OK on another playlist's category. A media server's grid (or that of a playlist with Live TV off, #251) opens right here: switching to it made it the active
+     * OK on another playlist's category. A media server's grid (or that of a playlist without live channels, #251) opens right here: switching to it made it the active
      * playlist, which emptied Live TV and moved the open-source guide sync onto it (Reddit / Thomson report, 0.7.0).
      * True = the caller switches to that playlist (IPTV playlists, as before).
      */
     fun openOther(cat: CategoryEntity): Boolean {
-        if (otherPlaylists.value.find { it.provider.id == cat.providerId }?.provider?.let { it.type.mediaServer || !it.loads(Kind.LIVE) } != true) {
+        if (otherPlaylists.value.find { it.provider.id == cat.providerId }?.provider?.let { it.type.mediaServer || it.id in noLive.value } != true) {
             openAfterSwitch(cat); return true
         }
         serverGrid = cat.id; gridCategory.value = cat; focused.value = null

@@ -420,7 +420,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 val countries = c.db.categoryDao().countryCounts(id)
                 currentCoroutineContext().ensureActive() // cancelled at the very end: removed, not half kept
-                c.providerRepository.setActive(id)
+                if (c.db.channelDao().count(id) > 0) c.providerRepository.setActive(id) // a films-only one leaves Live TV on the playlist in use
                 hasProvider = true
                 EpgRefreshWorker.runNow(getApplication())
                 // Loaded through a certificate Android refused (LenientTls): said once, here, so the user knows what they accepted.

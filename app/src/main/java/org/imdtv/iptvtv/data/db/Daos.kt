@@ -55,7 +55,9 @@ abstract class ProviderDao {
     /** Those of [liveIds] with Live TV switched on, the ones in use first. */
     @Query("""SELECT id FROM provider WHERE type NOT IN ('PLEX', 'JELLYFIN', 'STREMIO', 'EMBY', 'SMB') AND instr(',' || contentOff || ',', ',LIVE,') = 0
               ORDER BY enabled DESC, name""") abstract suspend fun liveOnIds(): List<Long>
-    @Query("SELECT id FROM provider WHERE instr(',' || contentOff || ',', ',LIVE,') > 0 ORDER BY id") abstract fun observeLiveOff(): Flow<List<Long>>
+    /** Playlists with Live TV switched off, or no channel in them. */
+    @Query("""SELECT id FROM provider WHERE instr(',' || contentOff || ',', ',LIVE,') > 0
+              OR NOT EXISTS (SELECT 1 FROM channel WHERE providerId = provider.id) ORDER BY id""") abstract fun observeNoLive(): Flow<List<Long>>
     /** Rows whose login is still plain text (saved before encryption), as stored. */
     suspend fun unsealed(): List<ProviderEntity> = allRaw().filter { !Secrets.isEncrypted(it.url) }
     @Query("UPDATE provider SET nameStrip = :s WHERE id = :id") abstract suspend fun setNameStrip(id: Long, s: String)

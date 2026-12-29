@@ -152,6 +152,17 @@ class ProviderRepositoryTest {
         assertEquals(vod, repo.activeProviderId.first())
     }
 
+    /** The same for one that only holds films, its Live TV left on (Discord, 29 Dec). */
+    @Test
+    fun aPlaylistWithoutChannelsIsNotActiveBesideOneWithSome() = runTest {
+        val repo = repo()
+        val vod = repo.add(provider("a", "http://e/a.xml"))
+        val tv = repo.add(provider("b", "http://e/b.xml"))
+        assertEquals(vod, repo.activeProviderId.first()) // neither has any yet
+        db.channelDao().upsert(listOf(ChannelEntity(providerId = tv, categoryId = null, remoteId = "1", name = "One", logo = null, number = null, tvgId = null, streamUrl = "")))
+        assertEquals(tv, repo.activeProviderId.first())
+    }
+
     @Test
     fun deletingTheOneInUseSkipsSwitchedOffPlaylists() = runTest {
         val repo = repo()

@@ -49,10 +49,11 @@ class ProviderRepository(
      * A stored id whose playlist is gone (a crash between delete and the switch) reads as the first playlist left.
      * A media server is active only when there is no IPTV playlist: 0.7.0's Movies rail switched to Plex, which emptied
      * Live TV and moved the open-source guide sync onto it; this also repairs boxes left that way.
-     * The same for one with Live TV switched off, beside one that has it on (#251: a films-only playlist left Live TV empty).
+     * The same for one with Live TV switched off, or without a channel in it, beside one that has some (#251: a films-only playlist left Live TV empty).
      */
-    val activeProviderId: Flow<Long?> = kotlinx.coroutines.flow.combine(prefs.data.map { it[activeKey] }.distinctUntilChanged(), db.providerDao().observeLiveOff().distinctUntilChanged()) { id, _ -> id }.map { id ->
-        val ids = db.providerDao().liveOnIds().ifEmpty { db.providerDao().liveIds() }.ifEmpty { db.providerDao().ids() }
+    val activeProviderId: Flow<Long?> = kotlinx.coroutines.flow.combine(prefs.data.map { it[activeKey] }.distinctUntilChanged(), db.providerDao().observeNoLive().distinctUntilChanged(), ::Pair).map { (id, noLive) ->
+        val on = db.providerDao().liveOnIds()
+        val ids = (on - noLive.toSet()).ifEmpty { on }.ifEmpty { db.providerDao().liveIds() }.ifEmpty { db.providerDao().ids() }
         id?.takeIf { it in ids } ?: ids.firstOrNull()
     }.distinctUntilChanged()
 
