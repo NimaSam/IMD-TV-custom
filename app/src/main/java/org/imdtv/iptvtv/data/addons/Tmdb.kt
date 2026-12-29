@@ -59,12 +59,10 @@ data class TmdbTitle(val key: String, val genres: List<Int>, val popularity: Dou
     fun entity(now: Long) = TmdbTitleEntity(key, genres.joinToString(","), popularity, now)
 }
 
-private val YEAR_IN_NAME = Regex("[(\\[]((?:19|20)\\d{2})[)\\]]")
-
 /** "MOVIE|title|year" for a playlist [name] (its tags and year cleaned off; the year in the name first, else [year]); null = no title. */
 fun tmdbKey(series: Boolean, name: String, year: Int?): String? {
     val title = org.imdtv.iptvtv.data.source.subtitleQuery(name).ifBlank { return null }
-    val y = YEAR_IN_NAME.find(name)?.groupValues?.get(1)?.toInt() ?: year
+    val y = org.imdtv.iptvtv.data.source.yearIn(name)?.let { name.substring(it + 1, it + 5).toInt() } ?: year
     return "${if (series) "SERIES" else "MOVIE"}|${title.lowercase()}|${y ?: ""}"
 }
 

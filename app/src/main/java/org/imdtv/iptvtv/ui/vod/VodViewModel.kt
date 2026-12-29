@@ -28,8 +28,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.plus
 import kotlinx.coroutines.launch
 import org.imdtv.iptvtv.IptvApp
 import org.imdtv.iptvtv.data.db.CategoryEntity
@@ -166,23 +167,30 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     private fun autoFor(k: Kind) = auto.value.takeIf { it.kind == k } ?: Auto()
     private val autoSeen = java.util.concurrent.ConcurrentHashMap<Triple<Long?, Kind, List<Boolean>>, Auto>()
     private val auto: StateFlow<Auto> = combine(providerId, kind, c.settings.settings.map { listOf(it.vodAutoLibrary, it.vodAutoLibraryAll, it.vodTrending, it.tmdbKey.isNotBlank()) }.distinctUntilChanged(),
-        // While the library fills, at most once a minute.
-        c.autoLibrary.version.sample(60_000).onStart { emit(0) }, c.autoLibrary.trending) { p, k, s, _, tr -> Triple(p, k, s) to tr }
+        c.autoLibrary.version.lessAndLess(), c.autoLibrary.trending) { p, k, s, _, tr -> Triple(p, k, s) to tr }
         .transformLatest { (pks, tr) -> val (p, k, s) = pks; val (library, all, trending, hasKey) = s
             if (!hasKey || !(library || trending)) { emit(Auto()); return@transformLatest }
             // Building the index takes seconds on a slow box: the tab's last one shows at once, the fresh one follows.
             autoSeen[pks]?.let { emit(it) }
-            emit(kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            emit(kotlinx.coroutines.withContext(LibraryWork) {
                 val ids = c.providerRepository.inUse(p, k) // Trending always looks in every playlist in use
                 val series = k == Kind.SERIES
+                val t0 = android.os.SystemClock.elapsedRealtime()
                 val rows = if (series) c.db.seriesDao().titles(ids) else c.db.movieDao().titles(ids)
-                val genres = if (library) genreIndex(if (all) rows else rows.filter { it.providerId == p }, c.db.tmdbTitleDao().all().associateBy { it.key }, series) else emptyMap()
-                Auto(k, genres, if (trending) trendingIds(rows, tr[k].orEmpty(), series) else emptyList()).also { autoSeen[pks] = it }
+                val t1 = android.os.SystemClock.elapsedRealtime()
+                val known = if (library) c.db.tmdbTitleDao().all().associateBy { it.key } else emptyMap()
+                val t2 = android.os.SystemClock.elapsedRealtime()
+                val live = Iterable { rows.asSequence().onEach { ensureActive() }.iterator() } // left for the other tab: stops at once, that one waits for this thread
+                val genres = if (library) genreIndex(if (all) live else live.filter { it.providerId == p }, known, series) else emptyMap()
+                Auto(k, genres, if (trending) trendingIds(live, tr[k].orEmpty(), series) else emptyList()).also {
+                    autoSeen[pks] = it
+                    android.util.Log.i("IptvTmdb", "$k categories from ${rows.size} titles and ${known.size} of TMDB: read ${t1 - t0} + ${t2 - t1} ms, worked out ${android.os.SystemClock.elapsedRealtime() - t2} ms")
+                }
             })
         }.stateIn(viewModelScope, SharingStarted.Eagerly, Auto())
 
     // Fills the TMDB cache in the background (does nothing without a key, or with both switches off, or while a run goes).
-    init { viewModelScope.launch { val s = c.settings.settings.first(); c.autoLibrary.start(c.background, s.tmdbKey, s.vodAutoLibrary, s.vodTrending) } }
+    init { viewModelScope.launch { val s = c.settings.settings.first(); c.autoLibrary.start(c.background + LibraryWork, s.tmdbKey, s.vodAutoLibrary, s.vodTrending) } }
 
     val favourites: StateFlow<List<VodItem>> = combine(providerId, kind) { p, k -> p to k }
         .flatMapLatest { (p, k) -> c.settings.settings.map { it.favouritesPerPlaylist }.distinctUntilChanged().flatMapLatest { own -> if (own) c.db.favouriteDao().observe(p, k) else c.db.favouriteDao().observeShown(p, k) } }

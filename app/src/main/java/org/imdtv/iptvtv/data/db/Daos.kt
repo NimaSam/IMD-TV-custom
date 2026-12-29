@@ -366,9 +366,10 @@ abstract class ChannelDao {
 @Dao
 abstract class MovieDao {
     /** Automatic library: the titles of [providerIds] in shown, unlocked categories, newest first. */
+    suspend fun titles(providerIds: List<Long>): List<TitleRow> = allTitles { titles(providerIds, it, TITLES_PAGE) }
     @Query("""SELECT m.id, m.providerId, m.name, m.year, m.addedAt FROM movie m JOIN category c ON c.id = m.categoryId
-              WHERE m.providerId IN (:providerIds) AND c.hidden = 0 AND c.locked = 0 AND c.parentalLock = 0 ORDER BY m.addedAt DESC""")
-    abstract suspend fun titles(providerIds: List<Long>): List<TitleRow>
+              WHERE +m.providerId IN (:providerIds) AND m.id > :after AND c.hidden = 0 AND c.locked = 0 AND c.parentalLock = 0 ORDER BY m.id LIMIT :limit""")
+    protected abstract suspend fun titles(providerIds: List<Long>, after: Long, limit: Int): List<TitleRow>
     /** For a sync, [limit] at a time by id: read in one go, Android runs a big list's query again for every 2 MB of it (156,000 films took 27 s). */
     @Query("SELECT id, remoteId, name, poster, year, rating, streamUrl, categoryId, addedAt FROM movie WHERE +providerId = :providerId AND id > :after ORDER BY id LIMIT :limit")
     abstract suspend fun stored(providerId: Long, after: Long, limit: Int): List<StoredMovie>
@@ -419,9 +420,10 @@ abstract class MovieDao {
 @Dao
 abstract class SeriesDao {
     /** Automatic library: the titles of [providerIds] in shown, unlocked categories, newest first. */
+    suspend fun titles(providerIds: List<Long>): List<TitleRow> = allTitles { titles(providerIds, it, TITLES_PAGE) }
     @Query("""SELECT m.id, m.providerId, m.name, m.year, m.addedAt FROM series m JOIN category c ON c.id = m.categoryId
-              WHERE m.providerId IN (:providerIds) AND c.hidden = 0 AND c.locked = 0 AND c.parentalLock = 0 ORDER BY m.addedAt DESC""")
-    abstract suspend fun titles(providerIds: List<Long>): List<TitleRow>
+              WHERE +m.providerId IN (:providerIds) AND m.id > :after AND c.hidden = 0 AND c.locked = 0 AND c.parentalLock = 0 ORDER BY m.id LIMIT :limit""")
+    protected abstract suspend fun titles(providerIds: List<Long>, after: Long, limit: Int): List<TitleRow>
     /** As the movies' one. */
     @Query("SELECT id, remoteId, name, poster, year, rating, categoryId, addedAt FROM series WHERE +providerId = :providerId AND id > :after ORDER BY id LIMIT :limit")
     abstract suspend fun stored(providerId: Long, after: Long, limit: Int): List<StoredSeries>
@@ -768,5 +770,12 @@ abstract class ReminderDao {
     @Delete abstract suspend fun delete(rows: List<ReminderEntity>)
 }
 
+private const val TITLES_PAGE = 8_000
+/** A big list in pages, then newest first: read in one go, Android runs the query (and its sort) again for every 2 MB of it. */
+private suspend fun allTitles(page: suspend (after: Long) -> List<TitleRow>): List<TitleRow> {
+    val all = ArrayList<TitleRow>()
+    do { val l = page(all.lastOrNull()?.id ?: 0); all += l } while (l.size == TITLES_PAGE)
+    return all.sortedByDescending { it.addedAt }
+}
 /** Automatic library: what it needs of a movie or series. */
 data class TitleRow(val id: Long, val providerId: Long, val name: String, val year: Int?, val addedAt: Long)
