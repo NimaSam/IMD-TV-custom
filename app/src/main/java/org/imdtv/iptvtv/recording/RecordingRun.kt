@@ -3,12 +3,14 @@ package org.imdtv.iptvtv.recording
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.imdtv.iptvtv.data.db.AppDatabase
 import org.imdtv.iptvtv.data.db.ChannelEntity
 import org.imdtv.iptvtv.data.db.ProviderEntity
 import org.imdtv.iptvtv.data.db.login
+import org.imdtv.iptvtv.data.repo.ChannelMerge
 import org.imdtv.iptvtv.data.source.streamRequest
 import java.io.FilterOutputStream
 import java.io.OutputStream
@@ -65,8 +67,8 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
     return try {
         suspend fun run(url: String) = capture.capture(streamRequest(url, p.userAgent, p.login()), out, Long.MAX_VALUE,
             free, wholeFile = true, from = from) { b -> runBlocking { dao.setBytes(id, from + b) } }
-        var end = if (links != null) run(links[0]) else shared.capture(ch!!.id, out, row.scheduledEnd, free, { b -> runBlocking { dao.setBytes(id, b) } }) {
-            streamRequest(resolve(ch.streamUrl), p.userAgent, p.login())
+        var end = if (links != null) run(links[0]) else live(p, ch!!, db) { s ->
+            shared.capture(s.id, out, row.scheduledEnd, free, { b -> runBlocking { dao.setBytes(id, b) } }) { streamRequest(resolve(s.streamUrl), p.userAgent, p.login()) }
         }
         // Catch-up's second link form, when the panel refuses the first (as the player does).
         if (end is CaptureEnd.Refused && links != null && links.size > 1) end = run(links[1])
@@ -91,6 +93,28 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
     }
 }
 
+/**
+ * Records [ch] with [take]: refused, its merged sources are tried too, as playing it does. A server still counting the connection
+ * just closed (409, 5xx) is asked again for a while: before, one refusal in that moment lost the whole recording.
+ * shortcut: only sources of the channel's own playlist, the connection limit was checked for that one.
+ */
+private suspend fun live(p: ProviderEntity, ch: ChannelEntity, db: AppDatabase, take: suspend (ChannelEntity) -> CaptureEnd): CaptureEnd {
+    val sources = ChannelMerge.sources(db.channelDao(), ch).filter { it.providerId == p.id && it.drmType == null }
+    val again = REFUSED_WAIT_MS.iterator()
+    while (true) {
+        var busy = false
+        var end: CaptureEnd = CaptureEnd.Refused(null)
+        for (s in sources) {
+            end = take(s)
+            if (end !is CaptureEnd.Refused && end !is CaptureEnd.NoLink) return end
+            if (end is CaptureEnd.Refused && end.code.let { it == null || it == 409 || it >= 500 }) busy = true
+            Log.i(TAG, "source ${s.id} didn't start: ${(end as? CaptureEnd.Refused)?.code}")
+        }
+        if (!busy || !again.hasNext()) return end
+        delay(again.next())
+    }
+}
+
 fun RecStorage.label() = when (this) { RecStorage.INTERNAL -> "internal storage"; RecStorage.USB -> "the USB drive"; RecStorage.SMB -> "the network share" }
 
 private class Counting(out: OutputStream) : FilterOutputStream(out) {
@@ -101,5 +125,6 @@ private class Counting(out: OutputStream) : FilterOutputStream(out) {
 }
 
 private const val TAG = "IptvRecord"
+private val REFUSED_WAIT_MS = longArrayOf(1_000, 3_000, 6_000, 10_000, 15_000)
 const val CANT_RESUME = "Stopped — the provider can't resume this download"
 const val STREAM_LOST = "Stopped — stream lost"
