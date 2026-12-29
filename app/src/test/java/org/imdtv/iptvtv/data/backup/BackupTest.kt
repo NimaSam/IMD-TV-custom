@@ -403,6 +403,25 @@ class BackupTest {
         assertEquals(30, b.settings.settings.first().timeshiftMinutes)
     }
 
+    /** A setting newer than the file (or than a sync master's version) isn't in it: it stays as it is here. */
+    @Test fun aSettingTheFileDoesNotNameStays() = runTest {
+        val old = """{"version": 1, "playlists": [], "settings": {"confirmExit": false, "wideGuideNames": true, "dateMonthFirst": true, "multiPip": true, "playlistUpdateHours": 6}}"""
+        val mine: (AppSettings) -> AppSettings = { it.copy(groupsAbovePlaylists = true, arrowsSkip = false, simpleMode = true, homeSportCats = setOf("Sport"), confirmExit = true, serverUpdateHours = 48,
+            logoSize = org.imdtv.iptvtv.data.settings.LogoSize.SMALL, channelWidth = org.imdtv.iptvtv.data.settings.ChannelWidth.entries.first(), timeshiftMinutes = 15) }
+        suspend fun check(e: Env) = e.settings.settings.first().let { s ->
+            assertEquals(listOf<Any>(true, false, true, setOf("Sport"), org.imdtv.iptvtv.data.settings.LogoSize.SMALL, 15), listOf<Any>(s.groupsAbovePlaylists, s.arrowsSkip, s.simpleMode, s.homeSportCats, s.logoSize, s.timeshiftMinutes))
+            // What it does name, also under its old name.
+            assertEquals(listOf<Any>(false, org.imdtv.iptvtv.data.settings.ChannelWidth.XLARGE, org.imdtv.iptvtv.data.settings.DateFormat.MD, org.imdtv.iptvtv.data.settings.MultiLayout.PIP, 6, 6),
+                listOf<Any>(s.confirmExit, s.channelWidth, s.dateFormat, s.multiLayout, s.playlistUpdateHours, s.serverUpdateHours))
+        }
+        val a = env(); a.settings.update(mine)
+        a.backup.restore(decodeBackup(old), emptyMap(), { false }, { it.message.orEmpty() })
+        check(a)
+        val f = env(); f.settings.update(mine)
+        f.backup.mirror(org.imdtv.iptvtv.data.sync.decodeSnapshot("""{"backup": $old, "logins": []}""")) {}
+        check(f)
+    }
+
     @Test fun mirrorReplacesUserDataKeepsCatalogueAndLocalSettings() = runTest {
         val a = env()
         val p = a.customise()

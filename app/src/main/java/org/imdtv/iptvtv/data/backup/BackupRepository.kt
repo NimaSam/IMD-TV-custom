@@ -418,7 +418,7 @@ class BackupRepository(
 
     /** What a backup doesn't hold stays as it is here (#289: it went back to its default, on a follower at every sync). */
     suspend fun restoreSettings(s: BSettings, mirror: Boolean = false) {
-        settings.update { s.toAppSettings(it.lastLiveChannelId).copy(backupFolder = it.backupFolder, recordUsbPath = it.recordUsbPath, smbPassword = it.smbPassword,
+        settings.update { s.over(it).toAppSettings(it.lastLiveChannelId).copy(backupFolder = it.backupFolder, recordUsbPath = it.recordUsbPath, smbPassword = it.smbPassword,
             onlineSubsKey = it.onlineSubsKey, tmdbOn = it.tmdbOn, tmdbKey = it.tmdbKey, seenThemes = it.seenThemes, nameGuideChannels = it.nameGuideChannels,
             playlistOrder = it.playlistOrder, channelAudioDelays = it.channelAudioDelays, lastLiveEntryKey = it.lastLiveEntryKey,
             // These depend on the box (its storage, sound and speed), so a follower keeps its own.

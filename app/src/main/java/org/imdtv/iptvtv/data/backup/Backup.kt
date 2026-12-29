@@ -27,7 +27,7 @@ class BackupException(message: String, @androidx.annotation.StringRes val resId:
 
 /** Backup file (spec §7). Holds no username or password unless Include Playlist Login Details was ticked; enums are stored by name so unknown ones read as defaults. */
 @Serializable
-data class Backup(val version: Int = BACKUP_VERSION, val playlists: List<BPlaylist>, val settings: BSettings,
+data class Backup(val version: Int = BACKUP_VERSION, val playlists: List<BPlaylist>, @Serializable(with = NamedSettings::class) val settings: BSettings,
     /** Channels merged across playlists (older backups have none). */
     val crossMerges: List<BCrossMerge> = emptyList(),
     /** #289: places in [playlists] in the user's order; empty = never changed, or an older backup. */
@@ -330,7 +330,20 @@ data class BSettings(
     val allChannels: Boolean = DEFAULTS.allChannels,
     val sportsFollowedOnly: Boolean = DEFAULTS.sportsFollowedOnly,
     val startOnFavourite: Boolean = DEFAULTS.startOnFavourite,
+    /** The settings the file or the sync master named ([NamedSettings]); null = made here, so all of them. Never written. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class) @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val named: List<String>? = null,
 ) {
+    /** These settings, with [now]'s for the ones an older version didn't know. */
+    fun over(now: AppSettings): BSettings {
+        if (named == null) return this
+        val mine = backupJson.encodeToJsonElement(serializer(), of(now)).jsonObject
+        val theirs = backupJson.encodeToJsonElement(serializer(), this).jsonObject.filterKeys { it in named }
+        // Named only under its old name: ours under the new one would win.
+        val renamed = RENAMED.filter { (old, new) -> old in named && new !in named }.map { it.second }
+        return backupJson.decodeFromJsonElement(serializer(), kotlinx.serialization.json.JsonObject(mine - renamed.toSet() + theirs))
+    }
+
     fun toAppSettings(lastLiveChannelId: Long?): AppSettings {
         val d = AppSettings()
         return AppSettings(
@@ -424,6 +437,16 @@ data class BSettings(
             sportsTeams = s.sportsTeams.toList(), sportsPreviewFade = s.sportsPreviewFade, sportsTeamResults = s.sportsTeamResults, sportsFocusPreview = s.sportsFocusPreview,
         )
     }
+}
+
+/** Settings that got a new name (or were split), old to new. */
+private val RENAMED = listOf("playerClock" to "playerClockMode", "guideLogos" to "guideDisplay", "dateMonthFirst" to "dateFormat", "wideGuideNames" to "channelWidth",
+    "multiPip" to "multiLayout", "guideOrder" to "guideKinds", "playlistUpdateHours" to "serverUpdateHours")
+
+/** Notes in [BSettings.named] which settings the JSON has. */
+internal object NamedSettings : kotlinx.serialization.json.JsonTransformingSerializer<BSettings>(BSettings.serializer()) {
+    override fun transformDeserialize(element: kotlinx.serialization.json.JsonElement) =
+        kotlinx.serialization.json.JsonObject(element.jsonObject + ("named" to kotlinx.serialization.json.JsonArray(element.jsonObject.keys.map(::JsonPrimitive))))
 }
 
 private fun guideKindsOf(names: List<String>) = names.mapNotNull { n -> GuideKind.entries.find { it.name == n } }.distinct()
