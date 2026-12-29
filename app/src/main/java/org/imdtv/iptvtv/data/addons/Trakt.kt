@@ -131,8 +131,8 @@ class TraktClient(private val http: OkHttpClient, private val clientId: String =
     }
 
     companion object {
-        /** Not a secret. Trakt's Development app (the owner and up to 16 people invited): replace it with the Production app's id before a release. */
-        const val CLIENT_ID = "_Fw2ux_Cc-6TTNo5_0rNOGqBFAIzTgtZ8GFQ30iqilw"
+        /** Not a secret: the id of Trakt's Production app. */
+        const val CLIENT_ID = "IMSJZAADvvJ3It7ASLd-w7KeZ7lUNWeUpwWH7eLO1k0"
     }
 }
 
