@@ -171,7 +171,7 @@ private fun GlassLiveOverlay(vm: LiveViewModel, showClock: Boolean, onPick: (Cha
                     if (progress != null) Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(LocalTheme.current.colors.focus))
                 }
                 Text(cur?.let { stringResource(R.string.osd_time_left, org.imdtv.iptvtv.ui.duration((it.stop - now).coerceAtLeast(0))) }.orEmpty(),
-                    fontSize = 13.sp, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(96.dp))
+                    fontSize = 13.sp, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.End, maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 12.dp).widthIn(min = 84.dp))
             }
             Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
                 if (recordingOn && recordButtons) { // #254: the buttons can be hidden with recording left on
