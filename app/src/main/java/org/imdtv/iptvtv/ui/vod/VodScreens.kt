@@ -124,7 +124,9 @@ private fun rememberRailLeft(openRail: () -> Unit): (androidx.compose.ui.input.k
 fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodItem) -> Unit, twoRows: Boolean = false,
                   onUsePlaylist: (CategoryEntity) -> Unit = {}) {
     val kind by vm.kind.collectAsState()
-    val cats by vm.categories.collectAsState()
+    val loaded by vm.categories.collectAsState()
+    // Series opened first after a start still has the films' rows for a moment: one of them took the first focus and left with it.
+    val cats = loaded.takeIf { it.firstOrNull()?.category?.kind == kind }.orEmpty()
     val gridCat by vm.gridCategory.collectAsState()
     val grid by vm.grid.collectAsState()
     val allOneList by vm.allOneList.collectAsState()
@@ -239,7 +241,7 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
                     state = gridState, modifier = Modifier.fillMaxSize().offset(x = (-8).dp)) {
                     val home = back?.index?.takeIf { it < grid.size } ?: 0
                     itemsIndexed(grid, key = { _, it -> it.id }) { i, item ->
-                        if (i == home) claim()
+                        if (i == home && item.kind == kind) claim()
                         Poster(item, Modifier.then(if (i == home) Modifier.focusRequester(firstItem) else Modifier)
                             .onPreviewKeyEvent { i % 7 == 0 && railLeft(it) },
                             onFocused = { vm.focused.value = item }, onClick = { opened(null, i, rows = false); onOpen(item) })
