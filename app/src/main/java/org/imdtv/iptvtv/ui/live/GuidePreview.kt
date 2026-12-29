@@ -112,7 +112,7 @@ enum class PreviewEdge { FADE, NONE, RIM }
 @Composable
 fun Preview(vm: LiveViewModel, visible: Boolean, screen: Size, modifier: Modifier, edge: PreviewEdge = PreviewEdge.FADE,
             /** A flat page's colour (TV Friend), for the corners or the fade: the gradient would show as a lighter square. */ flatBg: Color? = null,
-            /** The LIVE tag's distance from the top and right edges (the defaults suit the big Glass preview). */ liveTop: androidx.compose.ui.unit.Dp = 62.dp, liveEnd: androidx.compose.ui.unit.Dp = 45.dp) {
+            /** The LIVE tag's distance from the top and right edges: only the faded preview lies in the screen's corner, under the clock. */ liveTop: androidx.compose.ui.unit.Dp = if (edge == PreviewEdge.FADE) 62.dp else 8.dp, liveEnd: androidx.compose.ui.unit.Dp = if (edge == PreviewEdge.FADE) 45.dp else 10.dp) {
     var origin by remember { mutableStateOf(Offset.Zero) }
     val colors = LocalTheme.current.colors
     val link = LocalPreviewLink.current?.takeIf { visible }
