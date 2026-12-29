@@ -161,8 +161,8 @@
     <string name="multi_add_channel">チャンネルを追加</string>
     <string name="multi_locked">ロック中</string>
     <string name="live_picker_now">現在: %1$s</string>
-    <string name="multi_layout_pip">レイアウト: ピクチャーインピクチャー</string>
-    <string name="multi_layout_grid">レイアウト: タイル</string>
+    <string name="multi_layout_pip">ピクチャーインピクチャー</string>
+    <string name="multi_layout_grid">タイル</string>
     <string name="multi_make_main">メイン画面にする</string>
     <string name="live_paused">一時停止中</string>
     <string name="live_shift_pause">一時停止</string>

@@ -117,6 +117,7 @@
     <string name="set_a_add_playlist_expl">Xtream、M3U、Dispatcharr、Stalkerのプレイリストを追加します</string>
     <string name="set_a_playlist_row">%1$s · %2$s</string>
     <string name="set_a_playlist_row_in_use">%1$s · %2$s · 使用中</string>
+    <string name="set_a_hold_to_move">OK長押しで移動</string>
     <string name="set_a_edit">編集</string>
     <string name="set_a_edit_expl">名前、URL、ログイン、ユーザーエージェント</string>
     <string name="set_a_use_playlist">このプレイリストを使用</string>

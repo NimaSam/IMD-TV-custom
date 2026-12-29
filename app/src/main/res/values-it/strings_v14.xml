@@ -145,4 +145,7 @@
     <string name="groups_above_expl">Restano sopra le playlist nell\'elenco categorie, anche quando una playlist è chiusa</string>
     <string name="subtitle_background">Sfondo dei sottotitoli</string>
     <string name="subtitle_background_expl">Il riquadro scuro dietro i sottotitoli. Disattivato: testo bianco con contorno nero</string>
+    <string name="multi_layout">Disposizione</string>
+    <string name="multi_layout_stacked">Uno sopra l’altro</string>
+    <string name="multi_layout_large">Uno grande</string>
 </resources>

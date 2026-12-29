@@ -145,4 +145,7 @@
     <string name="groups_above_expl">Pozostają nad playlistami na liście kategorii, także gdy playlista jest zwinięta</string>
     <string name="subtitle_background">Tło napisów</string>
     <string name="subtitle_background_expl">Ciemne pole za napisami. Wyłączone: biały tekst z czarnym konturem</string>
+    <string name="multi_layout">Układ</string>
+    <string name="multi_layout_stacked">Jeden nad drugim</string>
+    <string name="multi_layout_large">Jeden duży</string>
 </resources>

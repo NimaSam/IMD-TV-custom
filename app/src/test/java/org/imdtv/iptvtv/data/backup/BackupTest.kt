@@ -357,6 +357,12 @@ class BackupTest {
         assertEquals(order, decodeBackup(encodeBackup(Backup(playlists = emptyList(), settings = BSettings.of(s)))).settings.toAppSettings(null).guideOrder)
     }
 
+    @Test fun anOldBackupsPictureInPictureComesBack() {
+        val layout = org.imdtv.iptvtv.data.settings.MultiLayout.LARGE
+        assertEquals(org.imdtv.iptvtv.data.settings.MultiLayout.PIP, BSettings(multiPip = true).toAppSettings(null).multiLayout) // up to 1.3
+        assertEquals(layout, BSettings(multiLayout = layout.name).toAppSettings(null).multiLayout)
+    }
+
     @Test fun oldBackupGuideOrderGainsUserSources() {
         val g = org.imdtv.iptvtv.data.settings.GuideKind.entries.associateBy { it.name }
         val old = BSettings(guideOrder = listOf("PLAYLIST", "OPEN_SOURCE"), guideKinds = null)

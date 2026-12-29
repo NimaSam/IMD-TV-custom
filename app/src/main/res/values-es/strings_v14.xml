@@ -145,4 +145,7 @@
     <string name="groups_above_expl">Se quedan encima de las listas en la lista de categorías, también con una lista cerrada</string>
     <string name="subtitle_background">Fondo de los subtítulos</string>
     <string name="subtitle_background_expl">El recuadro oscuro detrás de los subtítulos. Desactivado: texto blanco con borde negro</string>
+    <string name="multi_layout">Diseño</string>
+    <string name="multi_layout_stacked">Arriba y abajo</string>
+    <string name="multi_layout_large">Una grande</string>
 </resources>

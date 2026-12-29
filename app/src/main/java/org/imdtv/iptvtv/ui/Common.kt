@@ -264,10 +264,13 @@ fun Modifier.onTouchTap(action: (Offset) -> Unit): Modifier = composed {
  * Touch stand-in for the D-pad: every 48dp of drag along an allowed axis calls [onStep] with the finger's direction
  * (dx or dy is -1/1). Once locked to an axis it consumes the touch, so it never also clicks or scrolls; a drag along
  * a disallowed axis is left alone (a list under it still scrolls).
+ * [enabled]: for a row picked up to move. Don't add this modifier with an `if` instead: its remembered lambda came and went,
+ * so the row was built anew and lost the focus (29 Dec).
  */
-fun Modifier.onSwipe(horizontal: Boolean = true, vertical: Boolean = true, onStep: (dx: Int, dy: Int) -> Unit): Modifier = composed {
+fun Modifier.onSwipe(horizontal: Boolean = true, vertical: Boolean = true, enabled: Boolean = true, onStep: (dx: Int, dy: Int) -> Unit): Modifier = composed {
     val step by androidx.compose.runtime.rememberUpdatedState(onStep)
-    pointerInput(horizontal, vertical) {
+    pointerInput(horizontal, vertical, enabled) {
+        if (!enabled) return@pointerInput
         val stepPx = 48.dp.toPx()
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)

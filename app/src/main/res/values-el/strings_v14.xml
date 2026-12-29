@@ -145,4 +145,7 @@
     <string name="groups_above_expl">Μένουν πάνω από τις λίστες στη λίστα κατηγοριών, ακόμη και όταν μια λίστα είναι κλειστή</string>
     <string name="subtitle_background">Φόντο υποτίτλων</string>
     <string name="subtitle_background_expl">Το σκούρο πλαίσιο πίσω από τους υπότιτλους. Ανενεργό: λευκό κείμενο με μαύρο περίγραμμα</string>
+    <string name="multi_layout">Διάταξη</string>
+    <string name="multi_layout_stacked">Πάνω και κάτω</string>
+    <string name="multi_layout_large">Μία μεγάλη</string>
 </resources>

@@ -148,4 +148,7 @@
     <string name="groups_above_expl">They stay above the playlists in the category list, also when a playlist is closed</string>
     <string name="subtitle_background">Subtitle Background</string>
     <string name="subtitle_background_expl">The dark box behind subtitles. Off shows white text with a black outline</string>
+    <string name="multi_layout">Layout</string>
+    <string name="multi_layout_stacked">Above and Below</string>
+    <string name="multi_layout_large">One Large</string>
 </resources>

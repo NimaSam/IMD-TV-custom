@@ -398,7 +398,7 @@
     <string name="set_b_autoplay_next">次のエピソードを自動再生</string>
     <string name="set_b_autoplay_next_expl">エピソードが終わると、次のエピソードが始まります</string>
     <string name="set_b_external_player">外部プレーヤー</string>
-    <string name="set_b_external_player_expl">映画とシリーズを別の動画プレーヤーアプリで開きます。ライブチャンネルはOK長押し › 外部プレーヤーで開きます。再生位置は保存されません</string>
+    <string name="set_b_external_player_expl">再生の横に↗ボタン、OK長押しに外部プレーヤーを追加し、映画・エピソード・ライブチャンネルを別の動画アプリで開けます。再生位置は保存されません。</string>
     <string name="set_b_timeshift">ライブの一時停止と巻き戻し</string>
     <string name="set_b_timeshift_expl">視聴中のチャンネルをこの端末のストレージに保持し (HD画質で1時間あたり約4 GB)、一時停止や巻き戻しができるようにします。MPEG-TS (.ts) とHLS (.m3u8) のチャンネルで利用でき、次に開くチャンネルから有効になります。ストレージの空きが少ないと、保持する量が減るか、保持されなくなります。</string>
     <string name="set_b_timeshift_min">%1$d分</string>

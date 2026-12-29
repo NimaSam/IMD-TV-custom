@@ -145,4 +145,7 @@
     <string name="groups_above_expl">Ze blijven boven de playlists in de categorielijst, ook als een playlist dichtgeklapt is</string>
     <string name="subtitle_background">Achtergrond van ondertitels</string>
     <string name="subtitle_background_expl">Het donkere vak achter ondertitels. Uit: witte tekst met een zwarte rand</string>
+    <string name="multi_layout">Indeling</string>
+    <string name="multi_layout_stacked">Boven en onder</string>
+    <string name="multi_layout_large">Één groot</string>
 </resources>

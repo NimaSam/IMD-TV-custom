@@ -60,7 +60,7 @@ private fun section(db: AppDatabase, p: ProviderEntity, k: Kind, favourites: Flo
     }
 }
 
-/** #176: [order] (Settings › Playlists › Move up/down: ids, comma-separated) first; the rest keep their order (by name). */
+/** #176: [order] (Settings › Playlists › hold OK: ids, comma-separated) first; the rest keep their order (by name). */
 fun List<ProviderEntity>.inPlaylistOrder(order: String): List<ProviderEntity> {
     if (order.isEmpty()) return this
     val ids = order.split(',').mapNotNull { it.toLongOrNull() }

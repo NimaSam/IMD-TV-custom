@@ -189,7 +189,8 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val categoriesAz = booleanPreferencesKey("categories_az")
     private val wideGuideNames = booleanPreferencesKey("wide_guide_names") // before #223: on reads as X-Large
     private val channelWidth = stringPreferencesKey("channel_width")
-    private val multiPip = booleanPreferencesKey("multi_pip")
+    private val multiPip = booleanPreferencesKey("multi_pip") // before 1.4: tiles or picture in picture
+    private val multiLayout = stringPreferencesKey("multi_layout")
     private val multiFrame = booleanPreferencesKey("multi_frame")
     private val multiAddTile = booleanPreferencesKey("multi_add_tile")
     private val playlistOnStart = booleanPreferencesKey("playlist_update_on_start")
@@ -379,7 +380,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             clock12Colon = this[clock12Colon] ?: d.clock12Colon,
             categoriesAz = this[categoriesAz] ?: d.categoriesAz,
             channelWidth = ChannelWidth.entries.find { it.name == this[channelWidth] } ?: if (this[wideGuideNames] == true) ChannelWidth.XLARGE else d.channelWidth,
-            multiPip = this[multiPip] ?: d.multiPip,
+            multiLayout = MultiLayout.entries.find { it.name == this[multiLayout] } ?: if (this[multiPip] == true) MultiLayout.PIP else d.multiLayout,
             multiFrame = this[multiFrame] ?: d.multiFrame, multiAddTile = this[multiAddTile] ?: d.multiAddTile,
             playlistUpdateOnStart = this[playlistOnStart] ?: d.playlistUpdateOnStart, vodAudioLanguage = this[vodAudioLanguage],
             timeshiftMinutes = this[timeshiftMinutes] ?: d.timeshiftMinutes,
@@ -553,7 +554,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[markPlaying] = s.markPlaying
         this[playlistInPlayer] = s.playlistInPlayer; this[playlistInGuide] = s.playlistInGuide; this[railDocked] = s.railDocked; this[autoHideMenu] = s.autoHideMenu; this[railOpenOnFocus] = s.railOpenOnFocus
         this[timeshiftMinutes] = s.timeshiftMinutes
-        this[multiPip] = s.multiPip
+        this[multiLayout] = s.multiLayout.name
         this[multiFrame] = s.multiFrame
         this[multiAddTile] = s.multiAddTile
         this[playlistOnStart] = s.playlistUpdateOnStart

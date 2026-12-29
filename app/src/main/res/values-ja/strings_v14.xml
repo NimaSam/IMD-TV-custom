@@ -145,4 +145,7 @@
     <string name="groups_above_expl">プレイリストを閉じていても、カテゴリ一覧でプレイリストより上に表示します</string>
     <string name="subtitle_background">字幕の背景</string>
     <string name="subtitle_background_expl">字幕の後ろの暗い枠です。オフにすると、黒い縁取りの白い文字になります</string>
+    <string name="multi_layout">レイアウト</string>
+    <string name="multi_layout_stacked">上下</string>
+    <string name="multi_layout_large">1つを大きく</string>
 </resources>

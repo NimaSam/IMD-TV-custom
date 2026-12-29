@@ -275,7 +275,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setMultiAddTile(on: Boolean) { viewModelScope.launch { c.settings.update { it.copy(multiAddTile = on) } } }
     fun setMultiFrame(on: Boolean) { viewModelScope.launch { c.settings.update { it.copy(multiFrame = on) } } }
-    fun setMultiPip(on: Boolean) { viewModelScope.launch { c.settings.update { it.copy(multiPip = on) } } }
+    fun setMultiLayout(l: org.imdtv.iptvtv.data.settings.MultiLayout) { viewModelScope.launch { c.settings.update { it.copy(multiLayout = l) } } }
 
     /** 1.3: Multi-Watch's channel panel is open (Home's card, the "+ Add a channel" tile, a tile's Add channel). */
     var multiPickerOpen by androidx.compose.runtime.mutableStateOf(false)

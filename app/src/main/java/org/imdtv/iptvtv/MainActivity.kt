@@ -409,13 +409,18 @@ class MainActivity : ComponentActivity() {
                     // #65: a tile's channel full screen, as from search: Back lands on it in its own category. The paused stream isn't played again.
                     val MultiWatchHost = @androidx.compose.runtime.Composable {
                         val multi by app.multi.collectAsState()
-                        org.imdtv.iptvtv.ui.MultiWatchScreen(multi, live, settings.multiPip, onPip = app::setMultiPip, frame = settings.multiFrame, onFrame = app::setMultiFrame, addTile = settings.multiAddTile, onAddTile = app::setMultiAddTile, onMain = app::makeMultiMain, onFull = { ch -> app.leaveMulti(); if (!app.openTile(ch)) searchChannel(ch) }, onRemove = app::removeFromMulti, onAdd = { app.multiPickerOpen = true }, tilePlayer = { id -> app.tilePlayer(id, live::tilePlayer) },
+                        org.imdtv.iptvtv.ui.MultiWatchScreen(multi, live, settings.multiLayout, onLayout = app::setMultiLayout, frame = settings.multiFrame, onFrame = app::setMultiFrame, addTile = settings.multiAddTile, onAddTile = app::setMultiAddTile, onMain = app::makeMultiMain, onFull = { ch -> app.leaveMulti(); if (!app.openTile(ch)) searchChannel(ch) }, onRemove = app::removeFromMulti, onAdd = { app.multiPickerOpen = true }, tilePlayer = { id -> app.tilePlayer(id, live::tilePlayer) },
                             pickerOpen = app.multiPickerOpen, onPicker = { open -> app.multiPickerOpen = open; if (!open && multi.isEmpty()) app.back() },
                             onToggle = { ch -> if (multi.any { it.id == ch.id }) app.removeFromMulti(ch) else app.addToMulti(ch) },
                             onLeave = { close -> if (close) app.multi.value = emptyList(); app.back() })
                     }
+                    // #292: hold OK on a film's poster.
+                    var filmHeld by remember { mutableStateOf<org.imdtv.iptvtv.ui.vod.VodItem?>(null) }
+                    filmHeld?.let { f -> org.imdtv.iptvtv.ui.ContextMenu(f.name, listOf(androidx.compose.ui.res.stringResource(R.string.set_b_external_player) to {
+                        filmHeld = null; vod.playExternally(f) })) { filmHeld = null } }
                     val screens = @androidx.compose.runtime.Composable { card: XcubeCard? ->
                     CompositionLocalProvider(org.imdtv.iptvtv.ui.live.LocalHoldPreview provides (leaving != null),
+                        org.imdtv.iptvtv.ui.vod.LocalFilmHold provides if (settings.externalPlayer) ({ filmHeld = it }) else null,
                         org.imdtv.iptvtv.ui.live.LocalPreviewLink provides previewLink) { when (top) {
                         Screen.Loading -> Unit
                         is Screen.Setup -> Box(Modifier.sportsBackground()) { ProviderFormScreen(app, settingsVm, top.editId) }
@@ -453,11 +458,9 @@ class MainActivity : ComponentActivity() {
                         Screen.Sports -> org.imdtv.iptvtv.ui.sports.SportsScreen(sportsVm, live, nav, { ch -> sportsVm.returning = true; full(ch) }, { g -> sportsVm.returning = true; app.openMatch(g) }, colPreview = qSide)
                         is Screen.SportsMatch -> org.imdtv.iptvtv.ui.sports.MatchScreen(sportsVm, live, top.game, full, onFind = { searchVm.query.value = ""; app.openSearch() })
                         is Screen.Detail -> VodDetailScreen(vod, top.item, onMulti = app::addToMulti, onPlay = { url, title, episode, startMs ->
-                            // Network shares (smb://) need the app's own player.
-                            if (settings.externalPlayer && !url.startsWith("smb://")) vod.play(url, top.item, episode, startMs, external = title)
                             // The live preview's last picture showed until the movie loaded (Celestial Q keeps the preview playing).
-                            else { live.player.stop(); vod.play(url, top.item, episode, startMs); app.playFullScreen(title, live = false) }
-                        }, onOpen = app::open)
+                            live.player.stop(); vod.play(url, top.item, episode, startMs); app.playFullScreen(title, live = false)
+                        }, onExternal = if (settings.externalPlayer) ({ url, title, episode, startMs -> vod.play(url, top.item, episode, startMs, external = title) }) else null, onOpen = app::open)
                         Screen.MultiWatch -> MultiWatchHost()
                         is Screen.Player -> Unit // drawn over the screens, below
                         // A theme without a Home page, picked while on it, goes to Live.

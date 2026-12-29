@@ -296,8 +296,8 @@ data class AppSettings(
     val timeshiftMinutes: Int = 0,
     /** #131: where live pause keeps the channel: this box, the Recording USB drive or the Recording network share. */
     val shiftTo: org.imdtv.iptvtv.recording.RecStorage = org.imdtv.iptvtv.recording.RecStorage.INTERNAL,
-    /** Multi-Watch as picture in picture (#81); off = tiles. */
-    val multiPip: Boolean = false,
+    /** How Multi-Watch lays its channels out. */
+    val multiLayout: MultiLayout = MultiLayout.TILES,
     /** #210: Multi-Watch tiles framed thinly around the picture; off = the bold frame round the whole tile. */
     val multiFrame: Boolean = false,
     /** Multi-Watch's "Add a channel" tile; off, two channels fill the screen side by side. */
@@ -434,7 +434,7 @@ data class AppSettings(
     val vodAllOneList: Boolean = false,
     /** Movie and series titles without a leading tag such as "TOP - ", "NF | " or "UK: " (user, 22 Dec). */
     val vodTidyTitles: Boolean = false,
-    /** #176: playlist ids in the user's order (Move up/down), comma-separated; the rest follow by name. Per box: not backed up (ids differ). */
+    /** #176: playlist ids in the user's order (hold OK on the list), comma-separated; the rest follow by name. Per box: not backed up (ids differ). */
     val playlistOrder: String = "",
     /** #201: a Recently added category (newest first, by the playlist's added date) after Continue watching. */
     val vodRecentlyAdded: Boolean = false,
@@ -616,3 +616,6 @@ enum class DateFormat(val pattern: String, val code: String) {
     /** For backups read by older versions, which only knew month-first or not. */
     val monthFirst get() = this == MD || this == MDY || this == MON_D
 }
+
+/** Multi-Watch: [STACKED] = above and below, [LARGE] = the first channel large with the others down its right side, [PIP] = the others small in its corner (#81). */
+enum class MultiLayout { TILES, STACKED, LARGE, PIP }

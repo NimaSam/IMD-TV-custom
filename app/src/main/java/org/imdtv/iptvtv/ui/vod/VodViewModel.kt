@@ -218,6 +218,11 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
                     a.genres.mapNotNull { (g, ids) -> names[k]?.get(g)?.let { n -> RailCategory(CategoryEntity(GENRE_BASE - g, p, k, "", n), ids.size) } }.sortedBy { it.category.name }
                 val at = l.indexOfFirst { it.category.id >= 0 }.let { if (it < 0) l.size else it }
                 l.take(at) + extra + l.drop(at)
+            } }.let { base -> combine(base, favourites, c.settings.settings.map { it.continueFirst }.distinctUntilChanged()) { l, all, contFirst ->
+                // Favourites tops the list, as in Live, also with All as One List on (Reddit, 29 Dec); #247: Continue watching above it.
+                val favs = all.filter { it.kind == k }.takeIf { it.isNotEmpty() }?.let { RailCategory(CategoryEntity(FAVOURITES_ID, p, k, "", app.getString(R.string.vod_favourites_row)), it.size) }
+                val at = if (contFirst && l.firstOrNull()?.category?.id == CONTINUE_ID) 1 else 0
+                l.take(at) + listOfNotNull(favs) + l.drop(at)
             } }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -252,7 +257,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     /** #134: All shows one grid (Settings › Movies & Series › All as one list). */
     val allOneList: StateFlow<Boolean> = c.settings.settings.map { it.vodAllOneList }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val grid: StateFlow<List<VodItem>> = combine(gridCategory, allOneList, categories) { cat, one, cats -> Triple(cat, one, cats) }
-        .flatMapLatest { (cat, one, cats) -> if (cat?.id == CONTINUE_ID) continueWatching else if (cat?.id == UNWATCHED_ID) unwatchedFavourites else kotlinx.coroutines.flow.flow {
+        .flatMapLatest { (cat, one, cats) -> if (cat?.id == CONTINUE_ID) continueWatching else if (cat?.id == FAVOURITES_ID) favourites else if (cat?.id == UNWATCHED_ID) unwatchedFavourites else kotlinx.coroutines.flow.flow {
             // The first screens at once, then all of it: a media server's library is one category, and stopped at 600 (Discord, 24 Dec).
             for (limit in listOf(GRID_LIMIT, GRID_MAX)) {
                 val l = cat?.let { inCategory(it.id, limit) } ?: if (one) inCategories(cats.map { it.category.id }.filter { it >= 0 }, limit) else emptyList()
@@ -365,6 +370,7 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
 
     suspend fun inCategory(categoryId: Long, limit: Int = ROW_LIMIT): List<VodItem> {
         if (categoryId == CONTINUE_ID) return continueWatching.value.take(limit)
+        if (categoryId == FAVOURITES_ID) return favourites.value.take(limit)
         if (categoryId == UNWATCHED_ID) return unwatchedFavourites.value.take(limit)
         if (categoryId == WATCHLIST_ID) return watchlist.value.filter { it.kind == kind.value }.take(limit)
         if (categoryId == TRENDING_ID) return items(kind.value, autoFor(kind.value).trending.take(limit))
@@ -507,6 +513,10 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         if (unlocked(item)) c.recordings.download(p.id, if (item.kind == Kind.SERIES) item.name else p.name, title, plot, item.poster, url)
     } }
 
+    /** #292: a film from its poster, from where it was left. */
+    fun playExternally(film: VodItem) = film.streamUrl?.let { url ->
+        play(url, film, startMs = org.imdtv.iptvtv.player.resumeAt(progress.value.find { it.kind == film.kind && it.itemId == film.id && it.episode == "" }), external = film.name) }
+
     fun play(url: String, item: VodItem? = null, episode: String = "", startMs: Long = 0, external: String? = null) {
         viewModelScope.launch {
             val p = item?.let { providerOf(it) } ?: provider.value
@@ -600,6 +610,8 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         const val UNWATCHED_ID = -5L
         /** Trakt watchlist pseudo-category. */
         const val WATCHLIST_ID = -6L
+        /** Favourites pseudo-category. */
+        const val FAVOURITES_ID = -7L
         /** Automatic library: genre g is the pseudo-category GENRE_BASE - g. */
         const val GENRE_BASE = -100L
     }

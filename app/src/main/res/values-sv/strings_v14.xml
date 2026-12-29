@@ -145,4 +145,7 @@
     <string name="groups_above_expl">De ligger kvar ovanför spellistorna i kategorilistan, även när en spellista är stängd</string>
     <string name="subtitle_background">Bakgrund för undertexter</string>
     <string name="subtitle_background_expl">Den mörka rutan bakom undertexter. Av: vit text med svart kontur</string>
+    <string name="multi_layout">Layout</string>
+    <string name="multi_layout_stacked">Över och under</string>
+    <string name="multi_layout_large">En stor</string>
 </resources>

@@ -145,4 +145,7 @@
     <string name="groups_above_expl">Ils restent au-dessus des playlists dans la liste des catégories, même quand une playlist est fermée</string>
     <string name="subtitle_background">Fond des sous-titres</string>
     <string name="subtitle_background_expl">Le cadre sombre derrière les sous-titres. Désactivé : texte blanc avec contour noir</string>
+    <string name="multi_layout">Disposition</string>
+    <string name="multi_layout_stacked">L’un au-dessus de l’autre</string>
+    <string name="multi_layout_large">Une grande image</string>
 </resources>

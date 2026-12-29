@@ -145,4 +145,7 @@
     <string name="groups_above_expl">Ficam acima das listas na lista de categorias, mesmo com uma lista fechada</string>
     <string name="subtitle_background">Fundo das legendas</string>
     <string name="subtitle_background_expl">A caixa escura atrás das legendas. Desligado: texto branco com contorno preto</string>
+    <string name="multi_layout">Disposição</string>
+    <string name="multi_layout_stacked">Em cima e em baixo</string>
+    <string name="multi_layout_large">Uma grande</string>
 </resources>

@@ -145,4 +145,7 @@
     <string name="groups_above_expl">Rămân deasupra playlisturilor în lista de categorii, chiar și când un playlist este închis</string>
     <string name="subtitle_background">Fundalul subtitrărilor</string>
     <string name="subtitle_background_expl">Caseta întunecată din spatele subtitrărilor. Oprit: text alb cu contur negru</string>
+    <string name="multi_layout">Aspect</string>
+    <string name="multi_layout_stacked">Unul deasupra altuia</string>
+    <string name="multi_layout_large">Una mare</string>
 </resources>

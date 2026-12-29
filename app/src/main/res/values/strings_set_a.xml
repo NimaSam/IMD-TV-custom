@@ -387,9 +387,7 @@
     <string name="set_a_sources_open">Open-source</string>
     <string name="set_a_capitalise">Capitalise Names</string>
     <string name="set_a_capitalise_expl">Channel names written all in capitals show as “Sky Movies Action”; initials such as BBC, ITV and HD stay in capitals</string>
-    <string name="set_a_move_up">Move Up</string>
-    <string name="set_a_move_down">Move Down</string>
-    <string name="set_a_move_playlist_expl">Number %1$d of %2$d in the playlists list, the categories list and search</string>
+    <string name="set_a_hold_to_move">hold OK to move</string>
     <string name="set_a_fav_per_playlist">Favourites per Playlist</string>
     <string name="set_a_fav_per_playlist_expl">Favourites show only the favourites of the playlist in use, not those of every playlist</string>
     <string name="set_a_overlay_recents">Recent Channels in Info Bar</string>

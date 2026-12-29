@@ -145,4 +145,7 @@
     <string name="groups_above_expl">Sie bleiben in der Kategorienliste über den Playlists, auch wenn eine Playlist zugeklappt ist</string>
     <string name="subtitle_background">Untertitel-Hintergrund</string>
     <string name="subtitle_background_expl">Der dunkle Kasten hinter Untertiteln. Aus: weißer Text mit schwarzer Kontur</string>
+    <string name="multi_layout">Layout</string>
+    <string name="multi_layout_stacked">Übereinander</string>
+    <string name="multi_layout_large">Ein großes Bild</string>
 </resources>

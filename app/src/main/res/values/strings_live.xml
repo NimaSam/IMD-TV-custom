@@ -162,8 +162,8 @@
     <string name="multi_add_channel">Add Channel</string>
     <string name="multi_locked">Locked</string>
     <string name="live_picker_now">Now: %1$s</string>
-    <string name="multi_layout_pip">Layout: Picture in Picture</string>
-    <string name="multi_layout_grid">Layout: Tiles</string>
+    <string name="multi_layout_pip">Picture in Picture</string>
+    <string name="multi_layout_grid">Tiles</string>
     <string name="multi_make_main">Make Main Picture</string>
     <string name="live_paused">Paused</string>
     <string name="live_shift_pause">Pause</string>

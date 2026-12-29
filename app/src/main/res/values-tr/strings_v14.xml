@@ -145,4 +145,7 @@
     <string name="groups_above_expl">Kategori listesinde, bir oynatma listesi kapalıyken bile listelerin üstünde kalırlar</string>
     <string name="subtitle_background">Altyazı arka planı</string>
     <string name="subtitle_background_expl">Altyazıların arkasındaki koyu kutu. Kapalı: siyah kenarlıklı beyaz metin</string>
+    <string name="multi_layout">Düzen</string>
+    <string name="multi_layout_stacked">Üst üste</string>
+    <string name="multi_layout_large">Biri büyük</string>
 </resources>
