@@ -412,7 +412,7 @@ fun Poster(item: VodItem?, modifier: Modifier = Modifier, caption: Boolean = fal
             contentAlignment = Alignment.BottomStart,
         ) {
             if (item != null) {
-                Text(item.name, fontSize = 11.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 3, modifier = Modifier.padding(7.dp))
+                Text(item.name, fontSize = 11.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, lineHeight = 14.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(7.dp))
                 if (picture != null) AsyncImage(picture, item.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 // User, 21 Dec: the TMDB score as a small tag in the top-right corner (Plex posters can carry a 4K badge top left).
                 org.imdtv.iptvtv.ui.LocalTmdbKey.current?.let { key ->
