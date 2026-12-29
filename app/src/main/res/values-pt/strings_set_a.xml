@@ -386,6 +386,8 @@
     <string name="set_a_hold_to_move">manter OK para mover</string>
     <string name="set_a_fav_per_playlist">Favoritos por lista</string>
     <string name="set_a_fav_per_playlist_expl">Os Favoritos mostram só os da lista em uso, não os de todas as listas</string>
+    <string name="set_a_info_bar">Duração da barra de informação</string>
+    <string name="set_a_info_bar_expl">Quanto tempo a informação do canal fica visível na TV em direto em ecrã inteiro, depois de OK ou de mudar de canal</string>
     <string name="set_a_overlay_recents">Canais recentes na barra de informação</string>
     <string name="set_a_overlay_recents_expl">Os cartões dos canais vistos recentemente na barra de informação sobre a TV em direto em ecrã inteiro</string>
     <string name="set_a_category_counts">Número de canais nas categorias</string>

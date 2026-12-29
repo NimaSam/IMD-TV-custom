@@ -348,6 +348,8 @@ data class AppSettings(
     val guideTimeoutSec: Int = 0,
     /** Seconds a long programme description waits at each end before it scrolls. */
     val descScrollSec: Int = 3,
+    /** How long the info bar over full-screen live TV stays, after a key or a zap. */
+    val infoBarSec: Int = 5,
     /** Sort by for Favourites (categories keep theirs in the database); null = not picked yet (see ChannelSort). */
     val favouritesSortBy: org.imdtv.iptvtv.data.db.SortBy? = null,
     val showChannelNumbers: Boolean = true,

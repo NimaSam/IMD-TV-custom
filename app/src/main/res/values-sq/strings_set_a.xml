@@ -387,6 +387,8 @@
     <string name="set_a_hold_to_move">mbani OK për të zhvendosur</string>
     <string name="set_a_fav_per_playlist">Të preferuarat për çdo listë</string>
     <string name="set_a_fav_per_playlist_expl">Të preferuarat shfaqin vetëm ato të listës në përdorim, jo të të gjitha listave</string>
+    <string name="set_a_info_bar">Kohëzgjatja e shiritit të informacionit</string>
+    <string name="set_a_info_bar_expl">Sa kohë qëndron në ekran informacioni i kanalit në TV live në ekran të plotë, pas OK ose ndërrimit të kanalit</string>
     <string name="set_a_overlay_recents">Kanalet e fundit në shiritin e informacionit</string>
     <string name="set_a_overlay_recents_expl">Kartat e kanaleve të parë së fundmi në shiritin e informacionit mbi TV live në ekran të plotë</string>
     <string name="set_a_category_counts">Numri i kanaleve në kategori</string>

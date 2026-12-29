@@ -407,9 +407,9 @@ class BackupTest {
     @Test fun aSettingTheFileDoesNotNameStays() = runTest {
         val old = """{"version": 1, "playlists": [], "settings": {"confirmExit": false, "wideGuideNames": true, "dateMonthFirst": true, "multiPip": true, "playlistUpdateHours": 6, "guideTimeoutMin": 2}}"""
         val mine: (AppSettings) -> AppSettings = { it.copy(groupsAbovePlaylists = true, arrowsSkip = false, simpleMode = true, homeSportCats = setOf("Sport"), confirmExit = true, serverUpdateHours = 48, guideTimeoutSec = 30,
-            logoSize = org.imdtv.iptvtv.data.settings.LogoSize.SMALL, channelWidth = org.imdtv.iptvtv.data.settings.ChannelWidth.entries.first(), timeshiftMinutes = 15) }
+            logoSize = org.imdtv.iptvtv.data.settings.LogoSize.SMALL, channelWidth = org.imdtv.iptvtv.data.settings.ChannelWidth.entries.first(), timeshiftMinutes = 15, infoBarSec = 30) }
         suspend fun check(e: Env) = e.settings.settings.first().let { s ->
-            assertEquals(listOf<Any>(true, false, true, setOf("Sport"), org.imdtv.iptvtv.data.settings.LogoSize.SMALL, 15), listOf<Any>(s.groupsAbovePlaylists, s.arrowsSkip, s.simpleMode, s.homeSportCats, s.logoSize, s.timeshiftMinutes))
+            assertEquals(listOf<Any>(true, false, true, setOf("Sport"), org.imdtv.iptvtv.data.settings.LogoSize.SMALL, 15, 30), listOf<Any>(s.groupsAbovePlaylists, s.arrowsSkip, s.simpleMode, s.homeSportCats, s.logoSize, s.timeshiftMinutes, s.infoBarSec))
             // What it does name, also under its old name.
             assertEquals(listOf<Any>(false, org.imdtv.iptvtv.data.settings.ChannelWidth.XLARGE, org.imdtv.iptvtv.data.settings.DateFormat.MD, org.imdtv.iptvtv.data.settings.MultiLayout.PIP, 6, 6, 120),
                 listOf<Any>(s.confirmExit, s.channelWidth, s.dateFormat, s.multiLayout, s.playlistUpdateHours, s.serverUpdateHours, s.guideTimeoutSec))

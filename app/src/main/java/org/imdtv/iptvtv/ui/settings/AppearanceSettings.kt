@@ -130,6 +130,9 @@ fun AppearanceLiveRows(vm: SettingsViewModel, first: FocusRequester) {
     SwitchRow(stringResource(R.string.set_a_playlist_guide), stringResource(R.string.set_a_playlist_guide_expl), s.playlistInGuide) { on -> vm.update { it.copy(playlistInGuide = on) } }
     SwitchRow(stringResource(R.string.set_a_playlist_player), stringResource(R.string.set_a_playlist_player_expl), s.playlistInPlayer) { on -> vm.update { it.copy(playlistInPlayer = on) } }
     SettingsHeading(R.string.set_h_player_info)
+    ChoiceRow(stringResource(R.string.set_a_info_bar), stringResource(R.string.set_a_info_bar_expl), listOf(3, 5, 10, 15, 30), s.infoBarSec, { stringResource(R.string.set_b_buffer_s, it) }, default = AppSettings().infoBarSec) { v ->
+        vm.update { it.copy(infoBarSec = v) }
+    }
     SwitchRow(stringResource(R.string.set_b_player_tags), stringResource(R.string.set_b_player_tags_expl), s.playerTags) { on -> vm.update { it.copy(playerTags = on) } }
     SwitchRow(stringResource(R.string.set_b_player_description), stringResource(R.string.set_b_player_description_expl), s.playerDescription) { on -> vm.update { it.copy(playerDescription = on) } }
     SettingsHeading(R.string.set_h_text)

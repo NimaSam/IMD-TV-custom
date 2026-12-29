@@ -386,6 +386,8 @@
     <string name="set_a_hold_to_move">OK halten zum Verschieben</string>
     <string name="set_a_fav_per_playlist">Favoriten pro Playlist</string>
     <string name="set_a_fav_per_playlist_expl">Favoriten zeigen nur die der aktiven Playlist, nicht die aller Playlists</string>
+    <string name="set_a_info_bar">Infoleiste bleibt für</string>
+    <string name="set_a_info_bar_expl">Wie lange die Senderinfos im Vollbild-Live-TV sichtbar bleiben, nach OK oder einem Senderwechsel</string>
     <string name="set_a_overlay_recents">Zuletzt gesehene Sender in der Infoleiste</string>
     <string name="set_a_overlay_recents_expl">Die Karten der zuletzt gesehenen Sender in der Infoleiste über dem Live-TV im Vollbild</string>
     <string name="set_a_category_counts">Anzahl in Kategorien</string>

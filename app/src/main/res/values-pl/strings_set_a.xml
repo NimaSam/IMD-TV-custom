@@ -408,6 +408,8 @@
     <string name="set_a_hold_to_move">przytrzymaj OK – przenieś</string>
     <string name="set_a_fav_per_playlist">Ulubione dla każdej playlisty</string>
     <string name="set_a_fav_per_playlist_expl">Ulubione pokazują tylko ulubione używanej playlisty, nie wszystkich playlist</string>
+    <string name="set_a_info_bar">Czas wyświetlania paska informacji</string>
+    <string name="set_a_info_bar_expl">Jak długo informacje o kanale pozostają na ekranie w telewizji na żywo na pełnym ekranie, po naciśnięciu OK lub zmianie kanału</string>
     <string name="set_a_overlay_recents">Ostatnie kanały na pasku informacji</string>
     <string name="set_a_overlay_recents_expl">Karty ostatnio oglądanych kanałów na pasku informacji nad telewizją na żywo na pełnym ekranie</string>
     <string name="set_a_category_counts">Liczba kanałów w kategoriach</string>

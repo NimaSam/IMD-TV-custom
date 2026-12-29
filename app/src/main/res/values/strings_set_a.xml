@@ -390,6 +390,8 @@
     <string name="set_a_hold_to_move">hold OK to move</string>
     <string name="set_a_fav_per_playlist">Favourites per Playlist</string>
     <string name="set_a_fav_per_playlist_expl">Favourites show only the favourites of the playlist in use, not those of every playlist</string>
+    <string name="set_a_info_bar">Info Bar Stays For</string>
+    <string name="set_a_info_bar_expl">How long the channel info stays on screen in full-screen live TV, after OK or a channel change</string>
     <string name="set_a_overlay_recents">Recent Channels in Info Bar</string>
     <string name="set_a_overlay_recents_expl">The recently watched channel cards in the info bar over full-screen live TV</string>
     <string name="set_a_category_counts">Channel Count in Categories</string>

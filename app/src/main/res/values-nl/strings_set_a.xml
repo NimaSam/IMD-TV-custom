@@ -386,6 +386,8 @@
     <string name="set_a_hold_to_move">houd OK ingedrukt om te verplaatsen</string>
     <string name="set_a_fav_per_playlist">Favorieten per playlist</string>
     <string name="set_a_fav_per_playlist_expl">Favorieten tonen alleen die van de gebruikte playlist, niet van alle playlists</string>
+    <string name="set_a_info_bar">Infobalk blijft zichtbaar</string>
+    <string name="set_a_info_bar_expl">Hoe lang de zenderinfo in beeld blijft bij live-tv op volledig scherm, na OK of een zenderwissel</string>
     <string name="set_a_overlay_recents">Recente zenders in de infobalk</string>
     <string name="set_a_overlay_recents_expl">De kaarten met recent bekeken zenders in de infobalk over live-tv op volledig scherm</string>
     <string name="set_a_category_counts">Aantal zenders in categorieën</string>

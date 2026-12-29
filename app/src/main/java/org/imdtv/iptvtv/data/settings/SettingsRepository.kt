@@ -102,6 +102,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val guideTimeoutMin = intPreferencesKey("guide_timeout_min") // up to 1.3.1; only read
     private val guideTimeoutSec = intPreferencesKey("guide_timeout_sec")
     private val descScrollSec = intPreferencesKey("desc_scroll_sec")
+    private val infoBarSec = intPreferencesKey("info_bar_sec")
     private val favouritesSortBy = stringPreferencesKey("favourites_sort_by")
     private val headerSize = stringPreferencesKey("header_size")
     private val previewFade = booleanPreferencesKey("preview_fade")
@@ -299,6 +300,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             holdBackToPlaying = this[holdBackToPlaying] ?: d.holdBackToPlaying,
             guideTimeoutSec = this[guideTimeoutSec] ?: this[guideTimeoutMin]?.times(60) ?: d.guideTimeoutSec,
             descScrollSec = this[descScrollSec] ?: d.descScrollSec,
+            infoBarSec = this[infoBarSec] ?: d.infoBarSec,
             favouritesSortBy = this[favouritesSortBy]?.let { n -> org.imdtv.iptvtv.data.db.SortBy.entries.find { it.name == n } },
             headerSize = HeaderSize.entries.find { it.name == this[headerSize] } ?: d.headerSize,
             previewFade = this[previewFade] ?: d.previewFade,
@@ -474,6 +476,7 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[holdBackToPlaying] = s.holdBackToPlaying
         this[guideTimeoutSec] = s.guideTimeoutSec
         this[descScrollSec] = s.descScrollSec
+        this[infoBarSec] = s.infoBarSec
         s.favouritesSortBy?.let { this[favouritesSortBy] = it.name } ?: remove(favouritesSortBy)
         this[headerSize] = s.headerSize.name
         this[previewFade] = s.previewFade

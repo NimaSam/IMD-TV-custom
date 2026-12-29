@@ -379,6 +379,8 @@
     <string name="set_a_capitalise_expl">すべて大文字のチャンネル名を「Sky Movies Action」のように表示します。BBC、ITV、HDなどの略称は大文字のままです</string>
     <string name="set_a_fav_per_playlist">プレイリストごとのお気に入り</string>
     <string name="set_a_fav_per_playlist_expl">すべてのプレイリストではなく、使用中のプレイリストのお気に入りだけを表示します</string>
+    <string name="set_a_info_bar">情報バーの表示時間</string>
+    <string name="set_a_info_bar_expl">全画面のライブTVで、OKを押した後やチャンネルを切り替えた後にチャンネル情報を表示する時間</string>
     <string name="set_a_overlay_recents">情報バーに最近のチャンネル</string>
     <string name="set_a_overlay_recents_expl">全画面のライブTVの情報バーに、最近見たチャンネルのカードを表示します</string>
     <string name="set_a_category_counts">カテゴリのチャンネル数</string>

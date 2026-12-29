@@ -386,6 +386,8 @@
     <string name="set_a_hold_to_move">κρατήστε OK για μετακίνηση</string>
     <string name="set_a_fav_per_playlist">Αγαπημένα ανά λίστα</string>
     <string name="set_a_fav_per_playlist_expl">Τα Αγαπημένα δείχνουν μόνο της λίστας σε χρήση, όχι όλων των λιστών</string>
+    <string name="set_a_info_bar">Διάρκεια γραμμής πληροφοριών</string>
+    <string name="set_a_info_bar_expl">Πόση ώρα μένουν στην οθόνη οι πληροφορίες του καναλιού στη ζωντανή τηλεόραση πλήρους οθόνης, μετά από OK ή αλλαγή καναλιού</string>
     <string name="set_a_overlay_recents">Πρόσφατα κανάλια στη γραμμή πληροφοριών</string>
     <string name="set_a_overlay_recents_expl">Οι κάρτες των καναλιών που είδατε πρόσφατα στη γραμμή πληροφοριών πάνω από τη ζωντανή τηλεόραση πλήρους οθόνης</string>
     <string name="set_a_category_counts">Αριθμός καναλιών στις κατηγορίες</string>

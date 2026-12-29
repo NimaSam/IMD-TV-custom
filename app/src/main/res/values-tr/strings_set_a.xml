@@ -386,6 +386,8 @@
     <string name="set_a_hold_to_move">taşımak için OK\'a basılı tutun</string>
     <string name="set_a_fav_per_playlist">Listeye göre favoriler</string>
     <string name="set_a_fav_per_playlist_expl">Favoriler yalnızca kullanılan listenin favorilerini gösterir, tüm listelerinkini değil</string>
+    <string name="set_a_info_bar">Bilgi Çubuğunun Süresi</string>
+    <string name="set_a_info_bar_expl">Tam ekran canlı TV\'de OK\'a bastıktan veya kanal değiştirdikten sonra kanal bilgisinin ekranda kalma süresi</string>
     <string name="set_a_overlay_recents">Bilgi Çubuğunda Son Kanallar</string>
     <string name="set_a_overlay_recents_expl">Tam ekran canlı TV üzerindeki bilgi çubuğunda son izlenen kanalların kartları</string>
     <string name="set_a_category_counts">Kategorilerde Kanal Sayısı</string>
