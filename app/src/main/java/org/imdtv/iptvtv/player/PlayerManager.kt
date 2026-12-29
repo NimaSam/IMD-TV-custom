@@ -924,10 +924,22 @@ class PlayerManager(private val context: Context) {
         // frame came, and full screen stayed black until a key (2 Dec). A size change asks for that frame.
         view.videoSurfaceView?.addOnLayoutChangeListener { v, l, t, r, b, ol, ot, or, ob -> if (r - l != or - ol || b - t != ob - ot) v.post(v::invalidate) }
         attachedAt = android.os.SystemClock.elapsedRealtime()
+        styleSubtitles(view)
         show(this.view, view)
         this.view?.keepScreenOn = false
         this.view = view
         view.keepScreenOn = player.isPlaying
+    }
+
+    /** #291: off = no black box behind subtitles, an outline instead. */
+    var subtitleBackground = true
+        set(on) { if (field != on) { field = on; view?.let(::styleSubtitles) } }
+    private fun styleSubtitles(view: PlayerView) {
+        view.subtitleView?.run {
+            setApplyEmbeddedStyles(subtitleBackground) // a stream's own box too
+            if (subtitleBackground) setUserDefaultStyle() else setStyle(androidx.media3.ui.CaptionStyleCompat(android.graphics.Color.WHITE, 0, 0,
+                androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_OUTLINE, android.graphics.Color.BLACK, null))
+        }
     }
 
     /** The view's rewind / forward buttons step by Settings' amounts, and say so (Discord, 23 Dec: they stayed 5 and 15 s). */

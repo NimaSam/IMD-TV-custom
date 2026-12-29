@@ -141,4 +141,8 @@
     <string name="drive_disconnect">Desconectar Google Drive</string>
     <string name="drive_failed">No se pudo conectar con Google Drive. Pulsa OK para reintentarlo.</string>
     <string name="drive_expired">Google Drive ha cerrado la sesión en este televisor. Conéctalo de nuevo.</string>
+    <string name="groups_above">Favoritos y tus categorías primero</string>
+    <string name="groups_above_expl">Se quedan encima de las listas en la lista de categorías, también con una lista cerrada</string>
+    <string name="subtitle_background">Fondo de los subtítulos</string>
+    <string name="subtitle_background_expl">El recuadro oscuro detrás de los subtítulos. Desactivado: texto blanco con borde negro</string>
 </resources>

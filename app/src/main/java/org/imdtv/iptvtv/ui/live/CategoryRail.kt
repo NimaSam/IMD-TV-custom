@@ -84,20 +84,24 @@ internal fun Rail(
     onFocusPick: ((RailEntry) -> Unit)? = null,
     /** #172: Up from the top row (docked under the top menu); null = Up stays in the rail. */
     onUpOut: (() -> Unit)? = null,
+    /** #290: how many of [items] stay above the active playlist's header, shown also while it's closed. */
+    aboveHeader: Int = 0,
 ) {
-    val head = if (activeTitle != null) 1 else 0 // LazyColumn index of items[0]
-    val shownItems = if (activeOpen || move != null) items else emptyList()
-    val start = if (shownItems.isEmpty()) 0 else items.indexOfFirst { it.entry.key == selectedKey }.coerceAtLeast(0) + head
+    val head = if (activeTitle != null) 1 else 0
+    val above = if (head == 1) aboveHeader else 0
+    fun at(j: Int) = if (j < above) j else j + head // LazyColumn index of items[j]
+    val shownItems = if (activeOpen || move != null) items else items.take(above)
+    val start = if (shownItems.isEmpty()) 0 else at(shownItems.indexOfFirst { it.entry.key == selectedKey }.coerceAtLeast(0))
     val state = rememberLazyListState(start)
     val movingKey = move?.entry?.key
     val moveFocus = remember { FocusRequester() }
-    val movingIndex = shownItems.indexOfFirst { it.entry.key == (movingKey ?: keepKey) }.let { if (it < 0) it else it + head }
+    val movingIndex = shownItems.indexOfFirst { it.entry.key == (movingKey ?: keepKey) }.let { if (it < 0) it else at(it) }
     val keyFocus = remember { FocusRequester() }
     LaunchedEffect(movingKey) { if (movingKey != null) { withFrameNanos { }; runCatching { moveFocus.requestFocus() } } }
     LaunchedEffect(focusKey) { if (focusKey != null) { withFrameNanos { }; runCatching { keyFocus.requestFocus() }; onFocusKeyDone() } }
     // Hold Up/Down jumps by section: this playlist's categories, then each other playlist (see railJump).
-    val keys = remember(shownItems, others, expanded, head) { (if (head == 1) listOf(ACTIVE_HEADER_KEY) else emptyList()) + shownItems.map { it.entry.key } + otherPlaylistKeys(others, expanded) }
-    val starts = remember(keys) { keys.indices.filter { it == 0 || keys[it].startsWith("p") && it >= head + shownItems.size } }
+    val keys = remember(shownItems, others, expanded, head, above) { shownItems.map { it.entry.key }.let { k -> k.take(above) + listOf(ACTIVE_HEADER_KEY).take(head) + k.drop(above) } + otherPlaylistKeys(others, expanded) }
+    val starts = remember(keys) { keys.indices.filter { it == 0 || keys[it] == ACTIVE_HEADER_KEY || keys[it].startsWith("p") && it >= head + shownItems.size } }
     // Celestial Q: the list sits in its left column, under the column's own "TV Guide" heading (Sky Q).
     val inColumn = LocalTheme.current.id == org.imdtv.iptvtv.data.settings.ThemeId.CELESTIAL_Q && !docked
     // There hold Right jumps down too (user, 15 Dec: it picked over and over); Left and Right then act on release.
@@ -160,13 +164,8 @@ internal fun Rail(
         if (move != null) Text(stringResource(R.string.live_rail_move_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted,
             modifier = Modifier.padding(bottom = 8.dp))
         LazyColumn(state = state, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            if (activeTitle != null) item(key = ACTIVE_HEADER_KEY) {
-                Box((if (shownItems.isEmpty()) Modifier.focusRequester(focus) else Modifier).then(track(ACTIVE_HEADER_KEY))) {
-                    SectionRowBox(activeTitle, activeTrailing, true, false, onActiveHeader, LocalTheme.current.colors.focus, LocalTheme.current.colors.onFocus)
-                }
-            }
-            itemsIndexed(shownItems, key = { _, c -> c.entry.key }) { j, rc ->
-                val i = j + head
+            fun rows(list: List<RailItem>, first: Int) = itemsIndexed(list, key = { _, c -> c.entry.key }) { j, rc ->
+                val i = at(first + j)
                 val isMoving = rc.entry.key == movingKey
                 FocusBox(
                     onClick = { if (move != null) onMoveEnd(false) else onPick(rc.entry) }, // touch: a tap drops a move
@@ -193,6 +192,13 @@ internal fun Rail(
                     }
                 }
             }
+            rows(shownItems.take(above), 0)
+            if (activeTitle != null) item(key = ACTIVE_HEADER_KEY) {
+                Box((if (shownItems.isEmpty()) Modifier.focusRequester(focus) else Modifier).then(track(ACTIVE_HEADER_KEY))) {
+                    SectionRowBox(activeTitle, activeTrailing, true, false, onActiveHeader, LocalTheme.current.colors.focus, LocalTheme.current.colors.onFocus)
+                }
+            }
+            rows(shownItems.drop(above), above)
             if (move == null) otherPlaylistItems(others, expanded, onToggle, onPickOther, track) { title, trailing, header, nested, onClick ->
                 SectionRowBox(title, trailing, header, nested, onClick, LocalTheme.current.colors.focus, LocalTheme.current.colors.onFocus)
             }
@@ -215,8 +221,8 @@ internal fun Modifier.railFocusTrap(enterable: Boolean = true, /** Celestial Q: 
 }.focusGroup()
 
 /** Ends move mode; Back (cancel) puts the category back where it started. */
-internal fun endRailMove(vm: LiveViewModel, state: GuideState, rail: List<RailItem>, cancel: Boolean) {
-    state.railMove?.let { m -> if (cancel) vm.moveRail(m.entry, m.from - rail.sameKindKeys(m.entry).indexOf(m.entry.key)) }
+internal fun endRailMove(vm: LiveViewModel, state: GuideState, cancel: Boolean) {
+    state.railMove?.let { m -> if (cancel) vm.cancelRailMove(m.entry, m.from) }
     state.railMove = null
 }
 
@@ -255,7 +261,7 @@ fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui
             onPick = { vm.select(it); state.railOpen = false },
             onLongPress = { e -> railMenu(e)?.let { state.menu = it } },
             onMove = { d -> state.railMove?.let { vm.moveRail(it.entry, d) } },
-            onMoveEnd = { cancel -> endRailMove(vm, state, rail.orEmpty(), cancel) },
+            onMoveEnd = { cancel -> endRailMove(vm, state, cancel) },
             onClose = onLeft ?: if (docked) { {} } else { { state.railOpen = false; state.refocus() } }, // docked: Left has nowhere to go
             // Back in TV guide › Go to the categories: Back here goes on to the menu, so it never loops with the grid's Back.
             // Celestial Q: Back folds the list back into the menu, as Left does (user, 15 Dec).
@@ -270,7 +276,8 @@ fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui
             onActiveHeader = { if (showOthers) vm.activeCollapsed.value = !collapsed else picking = true },
             onFocusPick = if (vm.settings.collectAsState().value.railOpenOnFocus) { { e -> if (e.key != entry?.key) vm.select(e) } } else null,
             // #172: docked under the top menu (not TV Friend's side menu), Up from the top goes to it, as Back does.
-            onUpOut = if (docked && onLeft == null) { { state.heldFocus = menu; state.railOpen = false } } else null)
+            onUpOut = if (docked && onLeft == null) { { state.heldFocus = menu; state.railOpen = false } } else null,
+            aboveHeader = if (vm.settings.collectAsState().value.groupsAbovePlaylists) rail.orEmpty().takeWhile { it.entry !is RailEntry.Provider && it.entry !is RailEntry.Genres }.size else 0)
     } }
 }
 

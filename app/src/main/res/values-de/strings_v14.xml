@@ -141,4 +141,8 @@
     <string name="drive_disconnect">Google Drive trennen</string>
     <string name="drive_failed">Keine Verbindung zu Google Drive. Drücke OK, um es erneut zu versuchen.</string>
     <string name="drive_expired">Google Drive hat diesen TV abgemeldet. Verbinde es erneut.</string>
+    <string name="groups_above">Favoriten und deine Kategorien zuerst</string>
+    <string name="groups_above_expl">Sie bleiben in der Kategorienliste über den Playlists, auch wenn eine Playlist zugeklappt ist</string>
+    <string name="subtitle_background">Untertitel-Hintergrund</string>
+    <string name="subtitle_background_expl">Der dunkle Kasten hinter Untertiteln. Aus: weißer Text mit schwarzer Kontur</string>
 </resources>

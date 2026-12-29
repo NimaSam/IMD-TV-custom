@@ -129,7 +129,7 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
         val grid = (if (backdrop != null) LIQUID_GRID else GLASS_GRID).copy(gap = if (rows > 5) 2.dp else 4.dp).let { if (docked) it.copy(windowMin = 90) else it }
         GuideGrid(vm, state, grid, onFullScreen, onLeftAtStart = { state.railOpen = true }, rows = rows, covered = if (smallPlayer && vm.cursor.collectAsState().value != null) SMALL_PLAYER_TOP - 12.dp else 0.dp, // only a later programme can be under it
             modifier = Modifier.backOpensRail(vm, state).padding(start = gridStart, top = gridTop, bottom = 12.dp).fillMaxSize().glass(blur = false).padding(inset)) // no backdrop patch on the grid: the performance gate (ledger)
-        if (smallPlayer) SmallPlayer(vm, screen, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 14.dp))
+        if (smallPlayer) SmallPlayer(vm, screen, Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 27.dp)) // TV-safe: at 16 dp a set that crops the picture cut its right side (user, 29 Dec)
         if (docked) CategoryRail(vm, state, menuFocus, Modifier.padding(start = 24.dp, top = gridTop - 18.dp, bottom = 12.dp), docked = true)
         else if (state.railOpen) CategoryRail(vm, state, menuFocus)
         GuideMenus(vm, state)
@@ -181,8 +181,8 @@ private fun ProgrammePicture(vm: LiveViewModel, screen: Size, modifier: Modifier
     }
 }
 
-/** The small player's top edge from the bottom of the screen: 14 + the hint (20 + 3) + 127. */
-private val SMALL_PLAYER_TOP = 164.dp
+/** The small player's top edge from the bottom of the screen: 27 + the hint (20 + 3) + 127. */
+private val SMALL_PLAYER_TOP = 177.dp
 
 /** Celestial Stream: the channel playing, small over the guide's bottom right corner, and how to get back to it full screen. */
 @Composable

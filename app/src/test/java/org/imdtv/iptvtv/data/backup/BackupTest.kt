@@ -371,6 +371,32 @@ class BackupTest {
         assertEquals(s.copy(smbPassword = ""), back)
     }
 
+    /** #289, and what a backup doesn't hold is left alone. */
+    @Test fun playlistOrderAndLivePauseComeBackAndTheRestStays() = runTest {
+        val a = env()
+        val ids = listOf("A", "B", "C").associateWith { n -> a.providers.add(xtream().copy(name = n, url = "http://$n")) }
+        a.settings.update { it.copy(playlistOrder = listOf("C", "A", "B").map(ids::getValue).joinToString(","), timeshiftMinutes = 30, bufferSeconds = 5, audioDelayMs = 100, groupsAbovePlaylists = true, subtitleBackground = false) }
+        val json = encodeBackup(a.backup.create())
+        val own: (AppSettings) -> AppSettings = { it.copy(timeshiftMinutes = 15, bufferSeconds = 2, tmdbOn = true, tmdbKey = "k", channelAudioDelays = "x") }
+        suspend fun Env.order() = settings.settings.first().playlistOrder.split(",").map { id -> db.providerDao().get(id.toLong())!!.name }
+
+        val b = env()
+        b.providers.add(xtream().copy(name = "Z", url = "http://Z")) // so the ids differ
+        b.settings.update(own)
+        b.backup.restore(decodeBackup(json), (0..2).associateWith { "alice-user" to "s3cret-pw" }, { false }, { it.message.orEmpty() })
+        assertEquals(listOf("C", "A", "B"), b.order())
+        b.settings.settings.first().let { assertEquals(listOf<Any>(30, 5, 100, true, "k", "x", true, false), listOf<Any>(it.timeshiftMinutes, it.bufferSeconds, it.audioDelayMs, it.tmdbOn, it.tmdbKey, it.channelAudioDelays, it.groupsAbovePlaylists, it.subtitleBackground)) }
+
+        val f = env() // a follower takes the order, but its live pause and buffer are its own
+        f.settings.update(own)
+        f.backup.mirror(a.backup.syncSnapshot()) {}
+        assertEquals(listOf("C", "A", "B"), f.order())
+        f.settings.settings.first().let { assertEquals(listOf<Any>(15, 2, 0, "k"), listOf<Any>(it.timeshiftMinutes, it.bufferSeconds, it.audioDelayMs, it.tmdbKey)) }
+        // An older backup has neither.
+        b.backup.restoreSettings(a.backup.create().settings.copy(timeshiftMinutes = null))
+        assertEquals(30, b.settings.settings.first().timeshiftMinutes)
+    }
+
     @Test fun mirrorReplacesUserDataKeepsCatalogueAndLocalSettings() = runTest {
         val a = env()
         val p = a.customise()

@@ -141,4 +141,8 @@
     <string name="drive_disconnect">Scollega Google Drive</string>
     <string name="drive_failed">Impossibile collegarsi a Google Drive. Premi OK per riprovare.</string>
     <string name="drive_expired">Google Drive ha disconnesso questa TV. Collegalo di nuovo.</string>
+    <string name="groups_above">Prima i Preferiti e le tue categorie</string>
+    <string name="groups_above_expl">Restano sopra le playlist nell\'elenco categorie, anche quando una playlist è chiusa</string>
+    <string name="subtitle_background">Sfondo dei sottotitoli</string>
+    <string name="subtitle_background_expl">Il riquadro scuro dietro i sottotitoli. Disattivato: testo bianco con contorno nero</string>
 </resources>

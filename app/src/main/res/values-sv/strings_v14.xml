@@ -141,4 +141,8 @@
     <string name="drive_disconnect">Koppla från Google Drive</string>
     <string name="drive_failed">Det gick inte att ansluta till Google Drive. Tryck på OK för att försöka igen.</string>
     <string name="drive_expired">Google Drive har loggat ut den här tv:n. Anslut igen.</string>
+    <string name="groups_above">Favoriter och dina kategorier först</string>
+    <string name="groups_above_expl">De ligger kvar ovanför spellistorna i kategorilistan, även när en spellista är stängd</string>
+    <string name="subtitle_background">Bakgrund för undertexter</string>
+    <string name="subtitle_background_expl">Den mörka rutan bakom undertexter. Av: vit text med svart kontur</string>
 </resources>

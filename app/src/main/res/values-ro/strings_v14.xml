@@ -141,4 +141,8 @@
     <string name="drive_disconnect">Deconectează Google Drive</string>
     <string name="drive_failed">Nu s-a putut face conexiunea la Google Drive. Apasă OK pentru a încerca din nou.</string>
     <string name="drive_expired">Google Drive a deconectat acest televizor. Conectează-l din nou.</string>
+    <string name="groups_above">Favorite și categoriile tale primele</string>
+    <string name="groups_above_expl">Rămân deasupra playlisturilor în lista de categorii, chiar și când un playlist este închis</string>
+    <string name="subtitle_background">Fundalul subtitrărilor</string>
+    <string name="subtitle_background_expl">Caseta întunecată din spatele subtitrărilor. Oprit: text alb cu contur negru</string>
 </resources>

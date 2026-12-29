@@ -141,4 +141,8 @@
     <string name="drive_disconnect">Google Drive ontkoppelen</string>
     <string name="drive_failed">Kan geen verbinding maken met Google Drive. Druk op OK om het opnieuw te proberen.</string>
     <string name="drive_expired">Google Drive heeft deze tv afgemeld. Koppel het opnieuw.</string>
+    <string name="groups_above">Favorieten en je categorieën eerst</string>
+    <string name="groups_above_expl">Ze blijven boven de playlists in de categorielijst, ook als een playlist dichtgeklapt is</string>
+    <string name="subtitle_background">Achtergrond van ondertitels</string>
+    <string name="subtitle_background_expl">Het donkere vak achter ondertitels. Uit: witte tekst met een zwarte rand</string>
 </resources>

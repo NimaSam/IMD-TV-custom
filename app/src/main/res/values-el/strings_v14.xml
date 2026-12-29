@@ -141,4 +141,8 @@
     <string name="drive_disconnect">Αποσύνδεση από το Google Drive</string>
     <string name="drive_failed">Δεν ήταν δυνατή η σύνδεση με το Google Drive. Πάτησε OK για νέα προσπάθεια.</string>
     <string name="drive_expired">Το Google Drive αποσύνδεσε αυτή την τηλεόραση. Σύνδεσέ το ξανά.</string>
+    <string name="groups_above">Πρώτα τα Αγαπημένα και οι κατηγορίες σας</string>
+    <string name="groups_above_expl">Μένουν πάνω από τις λίστες στη λίστα κατηγοριών, ακόμη και όταν μια λίστα είναι κλειστή</string>
+    <string name="subtitle_background">Φόντο υποτίτλων</string>
+    <string name="subtitle_background_expl">Το σκούρο πλαίσιο πίσω από τους υπότιτλους. Ανενεργό: λευκό κείμενο με μαύρο περίγραμμα</string>
 </resources>

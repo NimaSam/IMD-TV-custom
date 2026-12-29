@@ -60,11 +60,12 @@ private val OK = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 /** Full-screen playback. Live ([liveVm] set) adds the info overlay (OK opens, Back closes, 5s auto-hide) and Up/Down (or Left/Right) zapping. */
 @Composable
 fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = null, onGuide: () -> Unit = {}, matchFrameRate: Boolean = false, showClock: Boolean = false,
-                 aspect: VideoAspect = VideoAspect.AUTO, onCategories: () -> Unit = onGuide, onSettings: () -> Unit = {},
+                 /** The setting; a film's own button changes it for that film only. */ aspect: VideoAspect = VideoAspect.AUTO, onCategories: () -> Unit = onGuide, onSettings: () -> Unit = {},
                  /** The episode's intro and recap: Skip Intro shows while inside one (#71). */ skips: List<org.imdtv.iptvtv.data.addons.SkipPart> = emptyList(),
                  /** The episode playing has one after it (#71): its button shows near the end. */ next: NextUp? = null,
                  /** 1.3 glass themes, movies and series: "2022 · Drama · ★ 7.7" for the info shown with the controls; null = none. */ glassInfo: String? = null) {
     val live = liveVm != null
+    var shape by remember(aspect) { mutableStateOf(aspect) }
     val context = androidx.compose.ui.platform.LocalContext.current
     if (matchFrameRate) MatchFrameRate(player, context as? android.app.Activity)
     val zapLeftRight = liveVm?.settings?.collectAsState()?.value?.zapLeftRight == true
@@ -159,7 +160,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
             .onPreviewKeyEvent { lastKey = System.nanoTime(); (shifting || live && it.key == Key.MediaRewind) && mediaKey(it) || !live && vodSkip(it) || liveVm?.numberKey(it, true) == true },
     ) {
         // 16:9 / 4:3: the view is boxed to that shape and the picture stretched to fill it; Fill zooms and crops.
-        val box = when (aspect) { VideoAspect.WIDE -> 16f / 9; VideoAspect.STANDARD -> 4f / 3; else -> null }
+        val box = when (shape) { VideoAspect.WIDE -> 16f / 9; VideoAspect.STANDARD -> 4f / 3; else -> null }
         val ring = org.imdtv.iptvtv.ui.theme.LocalTheme.current.colors.focus.toArgb()
         AndroidView(
             factory = { ctx -> VodPlayerView(ctx, { dir -> arrowSkips.value && !live && player.player.isCurrentMediaItemSeekable && run {
@@ -168,11 +169,11 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
             } }) { skip.value }.also {
                 if (!live) vodView = it
                 it.useController = !live
-                if (!live) { insetControls(it); styleControls(it, ring); it.setShowSubtitleButton(true); keepFocusWhenControlsHide(it) { v -> controlsShown = v } } // shown beside the cog only when the file has subtitles
+                if (!live) { insetControls(it); styleControls(it, ring); shapeButton(it) { shape = VideoAspect.entries.let { l -> l[(shape.ordinal + 1) % l.size] }; shape }; it.setShowSubtitleButton(true); keepFocusWhenControlsHide(it) { v -> controlsShown = v } } // shown beside the cog only when the file has subtitles
                 player.attach(it)
                 if (live) it.isFocusable = false else it.requestFocus()
             } },
-            update = { it.resizeMode = when (aspect) {
+            update = { it.resizeMode = when (shape) {
                 VideoAspect.AUTO -> AspectRatioFrameLayout.RESIZE_MODE_FIT
                 VideoAspect.FILL -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                 else -> AspectRatioFrameLayout.RESIZE_MODE_FILL
@@ -419,6 +420,21 @@ private fun insetControls(view: PlayerView) {
     }
 }
 
+/** Discord, 24 Dec: the library's full-screen button (hidden until it has a listener) steps the picture's shape, as Live TV's cog does. */
+private fun shapeButton(view: PlayerView, next: () -> VideoAspect) {
+    val b = view.findViewById<android.widget.ImageButton>(androidx.media3.ui.R.id.exo_fullscreen) ?: return
+    val icon = b.drawable
+    var toast: android.widget.Toast? = null
+    fun say(a: VideoAspect) = view.context.getString(R.string.live_menu_aspect, view.context.getString(a.labelRes))
+    view.setFullscreenButtonClickListener {
+        val label = say(next())
+        b.contentDescription = label
+        // The library swapped in its other icon, without the focused colour: white on white.
+        b.setImageDrawable(icon); b.imageTintList = b.imageTintList
+        toast?.cancel(); toast = android.widget.Toast.makeText(view.context, label, android.widget.Toast.LENGTH_SHORT).also { it.show() }
+    }
+}
+
 /**
  * User, 21 Dec: the movie player's controls as Live TV's: round buttons (white when focused, the play button ringed in the
  * theme's focus colour) and the bottom bar rounded like the top menu, for every theme. Only the library's views are restyled,
@@ -442,7 +458,7 @@ private fun styleControls(view: PlayerView, ring: Int) {
         (v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp -> lp.width = px(size); lp.height = px(size); lp.leftMargin = px(7); lp.rightMargin = px(7); v.layoutParams = lp }
     }
     listOf(androidx.media3.ui.R.id.exo_prev to 46, androidx.media3.ui.R.id.exo_play_pause to 56, androidx.media3.ui.R.id.exo_next to 46,
-        androidx.media3.ui.R.id.exo_subtitle to 38, androidx.media3.ui.R.id.exo_settings to 38).forEach { (id, size) ->
+        androidx.media3.ui.R.id.exo_subtitle to 38, androidx.media3.ui.R.id.exo_settings to 38, androidx.media3.ui.R.id.exo_fullscreen to 38).forEach { (id, size) ->
         view.findViewById<android.widget.ImageButton>(id)?.let { b ->
             round(b, size, ringed = true); b.imageTintList = tint
             b.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; b.setPadding(px(size * .26f), px(size * .26f), px(size * .26f), px(size * .26f))

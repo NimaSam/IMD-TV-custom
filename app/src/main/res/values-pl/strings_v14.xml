@@ -141,4 +141,8 @@
     <string name="drive_disconnect">Rozłącz Dysk Google</string>
     <string name="drive_failed">Nie udało się połączyć z Dyskiem Google. Naciśnij OK, aby spróbować ponownie.</string>
     <string name="drive_expired">Dysk Google wylogował ten telewizor. Połącz go ponownie.</string>
+    <string name="groups_above">Najpierw Ulubione i Twoje kategorie</string>
+    <string name="groups_above_expl">Pozostają nad playlistami na liście kategorii, także gdy playlista jest zwinięta</string>
+    <string name="subtitle_background">Tło napisów</string>
+    <string name="subtitle_background_expl">Ciemne pole za napisami. Wyłączone: biały tekst z czarnym konturem</string>
 </resources>

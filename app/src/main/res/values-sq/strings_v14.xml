@@ -141,4 +141,8 @@
     <string name="drive_disconnect">Shkëput Google Drive</string>
     <string name="drive_failed">Nuk u lidh dot me Google Drive. Shtyp OK për të provuar përsëri.</string>
     <string name="drive_expired">Google Drive e nxori këtë TV nga llogaria. Lidhe përsëri.</string>
+    <string name="groups_above">Të preferuarat dhe kategoritë e tua të parat</string>
+    <string name="groups_above_expl">Qëndrojnë mbi listat në listën e kategorive, edhe kur një listë është e mbyllur</string>
+    <string name="subtitle_background">Sfondi i titrave</string>
+    <string name="subtitle_background_expl">Kutia e errët pas titrave. Joaktiv: tekst i bardhë me kontur të zi</string>
 </resources>

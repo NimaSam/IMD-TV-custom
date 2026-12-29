@@ -141,4 +141,8 @@
     <string name="drive_disconnect">Desligar o Google Drive</string>
     <string name="drive_failed">Não foi possível ligar ao Google Drive. Prima OK para tentar novamente.</string>
     <string name="drive_expired">O Google Drive terminou a sessão nesta TV. Ligue-o novamente.</string>
+    <string name="groups_above">Favoritos e as suas categorias primeiro</string>
+    <string name="groups_above_expl">Ficam acima das listas na lista de categorias, mesmo com uma lista fechada</string>
+    <string name="subtitle_background">Fundo das legendas</string>
+    <string name="subtitle_background_expl">A caixa escura atrás das legendas. Desligado: texto branco com contorno preto</string>
 </resources>

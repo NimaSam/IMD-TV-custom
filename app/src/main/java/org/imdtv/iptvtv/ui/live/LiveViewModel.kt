@@ -1109,15 +1109,25 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         else -> Unit
     }
 
-    /** Moves one of your categories [delta] steps among those shown in the rail with the same placement. */
-    private fun moveGroup(g: CustomGroupEntity, delta: Int) {
+    /** Back in move mode: [e] returns to place [from] among the entries of its kind. */
+    fun cancelRailMove(e: RailEntry, from: Int) {
+        if (e is RailEntry.Custom) moveGroup(e.group, 0, from)
+        else moveRail(e, from - rail.value.orEmpty().sameKindKeys(e).indexOf(e.key))
+    }
+
+    /**
+     * Moves one of your categories a step among those shown in the rail, whichever playlist they are from. Past the first or
+     * last of its part of the list it goes on to the next part (#290: a lone category couldn't move at all). [from]: see [cancelRailMove].
+     */
+    private fun moveGroup(g: CustomGroupEntity, delta: Int, from: Int? = null) {
         viewModelScope.launch { moveLock.withLock {
             val dao = c.db.customGroupDao()
-            val all = dao.observe(g.providerId).first().sortedBy { it.placement.ordinal } // the rail's order
-            val placement = all.associate { it.id to it.placement }
+            val (p, global) = globalGroupsOf(providerId).first()
+            val now = (if (global) dao.observeGlobal(p) else dao.observe(g.providerId)).first()
+            val all = now.map { if (from != null && it.id == g.id) it.copy(placement = g.placement) else it }.sortedBy { it.placement.ordinal } // the rail's order
             val shown = rail.value.orEmpty().mapNotNullTo(HashSet()) { (it.entry as? RailEntry.Custom)?.group?.id }
-            val order = stepAmong(all.map { it.id }, g.id, delta) { it in shown && placement[it] == placement[g.id] } ?: return@withLock
-            c.db.withTransaction { order.forEachIndexed { n, id -> dao.setSortOrder(id, n) } }
+            val moved = moveGroupIn(all, g.id, if (from == null) delta else from - all.filter { it.id in shown }.indexOfFirst { it.id == g.id }) { it.id in shown }
+            c.db.withTransaction { moved.forEachIndexed { n, x -> dao.setSortOrder(x.id, n); if (x.id == g.id) dao.setPlacement(x.id, x.placement) } }
         } }
     }
 
@@ -1144,6 +1154,15 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
 sealed interface GuideChoice {
     data class Channel(val channel: ChannelEntity, val category: String?, val onNow: String?) : GuideChoice
     data class Source(val channel: SourceChannel, val onNow: String?, /** False: its programmes were not kept by the last import. */ val loaded: Boolean = true) : GuideChoice
+}
+
+/** [all] (in rail order) with category [id] moved [delta] steps; at the end of its placement one step takes it to the next placement instead. */
+internal fun moveGroupIn(all: List<CustomGroupEntity>, id: Long, delta: Int, shown: (CustomGroupEntity) -> Boolean): List<CustomGroupEntity> {
+    val g = all.find { it.id == id } ?: return all
+    val peers = all.filter { it.placement == g.placement && shown(it) }
+    if (delta == 0 || peers.indexOf(g) + delta in peers.indices) return stepAmong(all, g, delta) { it in peers } ?: all
+    val to = org.imdtv.iptvtv.data.db.GroupPlacement.entries.getOrNull(g.placement.ordinal + Integer.signum(delta)) ?: return all
+    return all.map { if (it.id == id) it.copy(placement = to) else it }
 }
 
 /** [all] with [item] moved [delta] steps among its [peer]s (others are stepped over); null when it can't move. */

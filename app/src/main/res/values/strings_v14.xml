@@ -144,4 +144,8 @@
     <string name="drive_disconnect">Disconnect Google Drive</string>
     <string name="drive_failed">Couldn’t connect to Google Drive. Press OK to try again.</string>
     <string name="drive_expired">Google Drive has signed this TV out. Connect it again.</string>
+    <string name="groups_above">Favourites and Your Categories First</string>
+    <string name="groups_above_expl">They stay above the playlists in the category list, also when a playlist is closed</string>
+    <string name="subtitle_background">Subtitle Background</string>
+    <string name="subtitle_background_expl">The dark box behind subtitles. Off shows white text with a black outline</string>
 </resources>

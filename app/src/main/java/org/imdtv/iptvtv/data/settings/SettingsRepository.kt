@@ -178,6 +178,8 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val autoGuideCountry = stringPreferencesKey("auto_guide_country")
     private val onlineSubs = stringPreferencesKey("online_subs")
     private val globalGroups = booleanPreferencesKey("global_groups")
+    private val groupsAbovePlaylists = booleanPreferencesKey("groups_above_playlists")
+    private val subtitleBackground = booleanPreferencesKey("subtitle_background")
     private val favouritesPerPlaylist = booleanPreferencesKey("favourites_per_playlist")
     private val customColours = stringPreferencesKey("custom_colours")
     private val railOtherPlaylists = booleanPreferencesKey("rail_other_playlists")
@@ -368,6 +370,8 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             autoGuide = this[autoGuide] ?: d.autoGuide, autoGuideCountry = this[autoGuideCountry] ?: d.autoGuideCountry,
             onlineSubs = this[onlineSubs] ?: d.onlineSubs,
             globalGroups = this[globalGroups] ?: d.globalGroups,
+            groupsAbovePlaylists = this[groupsAbovePlaylists] ?: d.groupsAbovePlaylists,
+            subtitleBackground = this[subtitleBackground] ?: d.subtitleBackground,
             favouritesPerPlaylist = this[favouritesPerPlaylist] ?: d.favouritesPerPlaylist,
             customColours = this[customColours] ?: d.customColours,
             railOtherPlaylists = this[railOtherPlaylists] ?: d.railOtherPlaylists,
@@ -537,6 +541,8 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[autoGuide] = s.autoGuide; this[autoGuideCountry] = s.autoGuideCountry
         this[onlineSubs] = s.onlineSubs
         this[globalGroups] = s.globalGroups
+        this[groupsAbovePlaylists] = s.groupsAbovePlaylists
+        this[subtitleBackground] = s.subtitleBackground
         this[favouritesPerPlaylist] = s.favouritesPerPlaylist
         this[customColours] = s.customColours
         this[railOtherPlaylists] = s.railOtherPlaylists

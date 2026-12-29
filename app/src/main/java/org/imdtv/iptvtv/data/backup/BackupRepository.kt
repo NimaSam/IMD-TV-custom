@@ -45,7 +45,18 @@ class BackupRepository(
         playlists = all.map { export(it, logins = withLogins) },
         settings = BSettings.of(settings.settings.first()),
         crossMerges = crossMerges(all.map { it.id }),
+        playlistOrder = playlistOrder(all.map { it.id }),
     ) }
+
+    private suspend fun playlistOrder(playlists: List<Long>) = orderedIds().map(playlists::indexOf).filter { it >= 0 }
+    private suspend fun orderedIds() = settings.settings.first().playlistOrder.split(',').mapNotNull { it.toLongOrNull() }
+
+    /** [ids] as for [putCrossMerges]; playlists the backup doesn't know come after its own. */
+    private suspend fun putPlaylistOrder(b: Backup, ids: Map<Int, Long>) {
+        val order = b.playlistOrder.mapNotNull(ids::get).ifEmpty { return }
+        val all = (order + orderedIds()).distinct().joinToString(",")
+        settings.update { it.copy(playlistOrder = all) }
+    }
 
     private suspend fun crossMerges(playlists: List<Long>) = db.channelDao().crossMerges().map {
         BCrossMerge(playlists.indexOf(it.memberProvider), it.member, playlists.indexOf(it.headProvider), it.head) }.filter { it.from >= 0 && it.to >= 0 }
@@ -208,6 +219,7 @@ class BackupRepository(
         }
         putCrossMerges(b, ids)
         restoreSettings(b.settings)
+        putPlaylistOrder(b, ids)
         // The first one added is in use, and may be one the backup has switched off.
         val all = db.providerDao().all()
         if (all.find { it.id == providers.activeProviderId.first() }?.enabled == false) all.filter { it.enabled }.minByOrNull { it.type.mediaServer }?.let { providers.setActive(it.id) }
@@ -219,7 +231,8 @@ class BackupRepository(
         val all = db.providerDao().all()
         val active = providers.activeProviderId.first()
         return org.imdtv.iptvtv.data.sync.SyncSnapshot(
-            Backup(playlists = all.map { export(it, withProgress) }, settings = BSettings.of(settings.settings.first()), crossMerges = crossMerges(all.map { it.id })),
+            Backup(playlists = all.map { export(it, withProgress) }, settings = BSettings.of(settings.settings.first()), crossMerges = crossMerges(all.map { it.id }),
+                playlistOrder = playlistOrder(all.map { it.id })),
             all.map { p ->
                 if (p.type == ProviderType.M3U) m3uLogin(p.url)?.let { org.imdtv.iptvtv.data.sync.SLogin(it.username, it.password) }
                 else p.username?.let { org.imdtv.iptvtv.data.sync.SLogin(it, p.password.orEmpty()) }
@@ -251,7 +264,8 @@ class BackupRepository(
         if (wasActive !in keep) s.active?.let(ids::get)?.let { providers.setActive(it) }
         db.providerDao().ids().filter { it !in keep }.forEach { providers.remove(it) }
         putCrossMerges(s.backup, ids)
-        restoreSettings(s.backup.settings)
+        restoreSettings(s.backup.settings, mirror = true)
+        putPlaylistOrder(s.backup, ids)
         return MirrorResult(keep.filter { it !in before }, failed, guideInputs() != guideBefore)
     }
 
@@ -372,6 +386,7 @@ class BackupRepository(
             if (g.channels.isNotEmpty() && g.channels.none { it in channels } && g.name !in groups) { skipped += g.channels.size; return@forEach }
             val gid = groups[g.name]?.id ?: db.customGroupDao().create(id, g.name)
             org.imdtv.iptvtv.data.db.GroupPlacement.entries.find { it.name == g.placement }?.let { db.customGroupDao().setPlacement(gid, it) }
+            db.customGroupDao().setSortOrder(gid, g.sortOrder) // its place among every playlist's categories
             // From before Sort by: your categories were always in their own order.
             db.customGroupDao().setSortBy(gid, org.imdtv.iptvtv.data.db.SortBy.entries.find { it.name == g.sortBy } ?: org.imdtv.iptvtv.data.db.SortBy.MANUAL)
             g.channels.forEach { r -> channels[r]?.let { db.customGroupDao().addChannel(gid, it); applied++ } ?: skipped++ }
@@ -401,8 +416,15 @@ class BackupRepository(
         return RestoreResult(applied, skipped)
     }
 
-    suspend fun restoreSettings(s: BSettings) {
-        settings.update { s.toAppSettings(it.lastLiveChannelId).copy(backupFolder = it.backupFolder, recordUsbPath = it.recordUsbPath, smbPassword = it.smbPassword) }
+    /** What a backup doesn't hold stays as it is here (#289: it went back to its default, on a follower at every sync). */
+    suspend fun restoreSettings(s: BSettings, mirror: Boolean = false) {
+        settings.update { s.toAppSettings(it.lastLiveChannelId).copy(backupFolder = it.backupFolder, recordUsbPath = it.recordUsbPath, smbPassword = it.smbPassword,
+            onlineSubsKey = it.onlineSubsKey, tmdbOn = it.tmdbOn, tmdbKey = it.tmdbKey, seenThemes = it.seenThemes, nameGuideChannels = it.nameGuideChannels,
+            playlistOrder = it.playlistOrder, channelAudioDelays = it.channelAudioDelays, lastLiveEntryKey = it.lastLiveEntryKey,
+            // These depend on the box (its storage, sound and speed), so a follower keeps its own.
+            timeshiftMinutes = s.timeshiftMinutes.takeUnless { mirror } ?: it.timeshiftMinutes,
+            bufferSeconds = s.bufferSeconds.takeUnless { mirror } ?: it.bufferSeconds,
+            audioDelayMs = s.audioDelayMs.takeUnless { mirror } ?: it.audioDelayMs) }
         // Merging follows the restored settings; a mirror skips the playlist sync that would have run it (#22).
         val m = settings.settings.first()
         val opts = org.imdtv.iptvtv.data.repo.MergeOptions(m.mergeChannels, m.mergeAcross, m.mergeBy == org.imdtv.iptvtv.data.settings.MergeBy.RESOLUTION)
