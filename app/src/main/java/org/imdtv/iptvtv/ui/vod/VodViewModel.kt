@@ -108,16 +108,21 @@ fun progressFraction(item: VodItem, rows: List<ProgressEntity>): Float? =
     rows.firstOrNull { it.kind == item.kind && it.itemId == item.id }?.takeIf { !it.completed && it.durationMs > 0 }
         ?.let { (it.positionMs.toFloat() / it.durationMs).coerceIn(0f, 1f) }
 
+/** The playlist Movies or Series shows: [active] if it has the kind ([filled]: the playlists that do), else the first that does; while none has any, the first that loads it. */
+internal fun vodPlaylist(active: ProviderEntity?, ordered: List<ProviderEntity>, k: Kind, filled: List<Long>): ProviderEntity? {
+    val loading = (listOfNotNull(active) + ordered.filter { it.enabled }).filter { it.loads(k) }
+    return loading.firstOrNull { it.id in filled } ?: loading.firstOrNull() ?: active
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     private val c = (app as IptvApp).container
     val player get() = c.playerManager
 
     val kind = MutableStateFlow(Kind.MOVIE)
-    /** The playlist in use; one with this tab's kind switched off gives way to the first that has it (#251: Live and films from two playlists). */
-    private val provider: StateFlow<ProviderEntity?> = combine(c.providerRepository.activeProviderId, kind, c.db.providerDao().observeAll(), c.settings.settings.map { it.playlistOrder }.distinctUntilChanged()) { id, k, all, order ->
-        val active = all.find { it.id == id }
-        active?.takeIf { it.loads(k) } ?: all.inPlaylistOrder(order).firstOrNull { it.enabled && it.loads(k) } ?: active
+    /** The playlist in use; one with this tab's kind switched off, or none of it, gives way to the first that has it (#251: Live and films from two playlists). */
+    private val provider: StateFlow<ProviderEntity?> = combine(c.providerRepository.activeProviderId,
+        kind.flatMapLatest { k -> (if (k == Kind.MOVIE) c.db.providerDao().observeWithMovies() else c.db.providerDao().observeWithSeries()).distinctUntilChanged().map { k to it } }, c.db.providerDao().observeAll(), c.settings.settings.map { it.playlistOrder }.distinctUntilChanged()) { id, (k, filled), all, order -> vodPlaylist(all.find { it.id == id }, all.inPlaylistOrder(order), k, filled)
     }.distinctUntilChanged() // an edit applies at once
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
