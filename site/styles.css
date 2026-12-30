@@ -145,7 +145,7 @@ h3 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8
 
 /* Theme gallery */
 .themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 40px; }
-.themes .wide { grid-column: 1 / -1; }
+@media (min-width: 1101px) { .themes .shot:last-child:nth-child(3n+1) { grid-column: 2; } } /* a lone last picture sits in the middle */
 .shot { margin: 0; position: relative; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .14);
   background: rgba(255, 255, 255, .04); transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
 .shot:hover { transform: scale(1.02); }
