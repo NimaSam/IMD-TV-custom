@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
             hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
         } }
         CatalogueSyncWorker.runOnLaunch(this)
-        lifecycleScope.launch { (application as IptvApp).container.updater.checkWhatsNew() }
+        // Updates for this integration build are signed and managed with FireFrame.
         // Audio decoder (spec §4.4): the player rebuilds when idle, else from the next stream.
         lifecycleScope.launch {
             (application as IptvApp).container.settings.settings.map { it.audioDecoder }.distinctUntilChanged()
@@ -245,6 +245,10 @@ class MainActivity : ComponentActivity() {
                 }
                 BackHandler {
                     when {
+                        org.imdtv.iptvtv.connect.FireFrameConnect.returnToWidget && (top is Screen.Player || top == Screen.Sports) -> {
+                            org.imdtv.iptvtv.connect.FireFrameConnect.returnToWidget = false
+                            app.player.stop(); exiting = true; finishAndRemoveTask()
+                        }
                         top == Screen.Live && app.cancelMultiPick() -> Unit
                         // Back in the live guide opens the playing channel (menu focused keeps the usual Back).
                         inGuide && settings.backToFullScreen && !menuFocused -> guideToFull()
@@ -259,6 +263,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 val selectTab = { t: Tab ->
+                    org.imdtv.iptvtv.connect.FireFrameConnect.returnToWidget = false
                     if (t == Tab.MOVIES) vod.setKind(Kind.MOVIE)
                     if (t == Tab.SERIES) vod.setKind(Kind.SERIES)
                     app.selectTab(t)
@@ -338,6 +343,29 @@ class MainActivity : ComponentActivity() {
                 val searchChannel = { ch: org.imdtv.iptvtv.data.db.ChannelEntity ->
                     live.startOn(ch); app.playFullScreen(ch.displayName(live.strip.value), live = true)
                 }
+                val connectRequest by org.imdtv.iptvtv.connect.FireFrameConnect.pending.collectAsState()
+                LaunchedEffect(connectRequest?.nonce) {
+                    val request = connectRequest ?: return@LaunchedEffect
+                    val c = (application as IptvApp).container
+                    try {
+                        app.player.stop()
+                        app.startChannel.value = null
+                        app.stack.value = listOf(Screen.Loading)
+                        val ch = org.imdtv.iptvtv.connect.FireFrameConnect.resolve(c, request)
+                        if (org.imdtv.iptvtv.connect.FireFrameConnect.pending.value?.nonce != request.nonce) return@LaunchedEffect
+                        app.connectedProviderReady()
+                        app.selectTab(if (request.sports) Tab.SPORTS else Tab.LIVE)
+                        if (ch != null) searchChannel(ch)
+                        org.imdtv.iptvtv.connect.FireFrameConnect.complete(request)
+                    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (e: Exception) {
+                        android.util.Log.w("FireFrameConnect", "Channel open failed: ${e.javaClass.simpleName}")
+                        app.selectTab(Tab.SPORTS)
+                        android.widget.Toast.makeText(this@MainActivity, "Channel unavailable. Choose a channel in IMD TV Connect.", android.widget.Toast.LENGTH_LONG).show()
+                        org.imdtv.iptvtv.connect.FireFrameConnect.complete(request)
+                    }
+                }
+
                 // Recording switched off while its tab is open: back to Live.
                 LaunchedEffect(settings.recordingOn) { if (!settings.recordingOn && tab == Tab.RECORDINGS) selectTab(Tab.LIVE) }
                 LaunchedEffect(settings.homeOn) { if (!settings.homeOn && tab == Tab.HOME) selectTab(Tab.LIVE) }

@@ -94,6 +94,10 @@ class Updater(private val context: Context, private val http: OkHttpClient, priv
 
     /** Asks GitHub for the latest release; [manual] ignores the 1-hour spacing and "Later". Returns false on failure. */
     suspend fun check(manual: Boolean = false): Boolean = withContext(Dispatchers.IO) {
+        if (context.packageName.endsWith(".fireframe")) {
+            if (manual) error.value = "Updates for this edition are managed with FireFrame."
+            return@withContext false
+        }
         if (!manual && System.currentTimeMillis() - lastCheck < CHECK_EVERY_MS) return@withContext true
         val release = try {
             release("latest")
@@ -118,6 +122,10 @@ class Updater(private val context: Context, private val http: OkHttpClient, priv
     }
 
     suspend fun install(u: Update) = withContext(Dispatchers.IO) {
+        if (context.packageName.endsWith(".fireframe")) {
+            error.value = "Updates for this edition are managed with FireFrame."
+            return@withContext
+        }
         if (progress.value != null) return@withContext
         error.value = null
         val file = File(context.cacheDir, APK_NAME)

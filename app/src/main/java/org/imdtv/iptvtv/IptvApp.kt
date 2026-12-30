@@ -9,6 +9,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.imdtv.iptvtv.data.db.login
 
 class IptvApp : Application(), coil.ImageLoaderFactory {
+    val containerReady = kotlinx.coroutines.CompletableDeferred<Unit>()
     lateinit var container: AppContainer
         private set
 
@@ -18,6 +19,7 @@ class IptvApp : Application(), coil.ImageLoaderFactory {
         super.onCreate()
         org.imdtv.iptvtv.data.support.CrashReport.install(this)
         container = AppContainer(this)
+        containerReady.complete(Unit)
         org.imdtv.iptvtv.data.net.LenientTls.forPlayer()
         // Once per old playlist: encrypt its login and take it out of saved links (no-op afterwards).
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {

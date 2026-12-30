@@ -1,3 +1,5 @@
+> **FireFrame integration edition:** See [CONNECT.md](CONNECT.md) for this fork's application ID, protected widget connection, maintenance and validation. The upstream README below is retained for reference.
+
 <p align="center">
 <a href="https://imd-tv.com"><picture><source media="(prefers-color-scheme: dark)" srcset="art/logo.svg"><img src="art/logo_on_light.svg" width="300" alt="IMD TV logo"></picture></a>
 </p>

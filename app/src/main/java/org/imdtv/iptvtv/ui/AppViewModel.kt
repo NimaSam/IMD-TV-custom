@@ -110,6 +110,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var hasProvider = false
 
     init {
+        val connectLaunch = org.imdtv.iptvtv.connect.FireFrameConnect.pending.value != null
         // EPG schedule follows the interval setting (re-enqueued with UPDATE when it changes).
         viewModelScope.launch {
             c.settings.settings.map { it.epgUpdateIntervalHours }.distinctUntilChanged()
@@ -129,6 +130,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val link = homeCard.also { homeCard = null }
             val active = c.providerRepository.activeProviderId.first()
             hasProvider = active != null
+            if (connectLaunch) return@launch // Connect resolves the requested channel before any playback.
             // A home screen card (#67): its channel plays, whatever Last channel on start says.
             val s = c.settings.settings.first().let { if (link == org.imdtv.iptvtv.home.WatchNext.LIVE) it.copy(lastChannelOnStart = true) else it }
             // Must belong to the active playlist: the id may be left over from one since switched or deleted.
@@ -172,6 +174,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (c.parental.allow(true, "settings", 0, ask = true)) stack.value = stack.value + s
         } else stack.value = stack.value + s
     }
+
+    fun connectedProviderReady() { hasProvider = true }
 
     fun selectTab(t: Tab) {
         if (pickingMulti && t != Tab.LIVE) { pickingMulti = false; dropTiles() } // gave up adding: the hidden tiles stop
